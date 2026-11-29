@@ -1,0 +1,8 @@
+{
+  "portal": "https://realizacoesimoveismongagua.com.br/",
+  "paginas_listagem": [],
+  "intervalo_s": 900,
+  "ollama_url": "http://127.0.0.1:11434",
+  "modelo": "qwen2.5vl:7b",
+  "porta": 8765
+}

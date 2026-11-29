@@ -1,0 +1,124 @@
+"""Controle Android via ADB + visão via Ollama. Toda ação passa por KillSwitch.check()."""
+import subprocess, shutil, threading, base64, json, urllib.request, time, re
+
+
+class Interrompido(Exception):
+    pass
+
+
+class KillSwitch:
+    """INTERROMPER IMEDIATAMENTE: bloqueia qualquer nova ação no celular até reset explícito."""
+    def __init__(self):
+        self._stop = threading.Event()
+        self._pausa = threading.Event()
+
+    def interromper(self): self._stop.set()
+    def resetar(self): self._stop.clear(); self._pausa.clear()
+    def pausar(self): self._pausa.set()
+    def continuar(self): self._pausa.clear()
+    @property
+    def parado(self): return self._stop.is_set()
+    @property
+    def pausado(self): return self._pausa.is_set()
+
+    def check(self):
+        while self._pausa.is_set() and not self._stop.is_set():
+            time.sleep(0.2)
+        if self._stop.is_set():
+            raise Interrompido("interrupção imediata acionada")
+
+
+class ADB:
+    def __init__(self, kill: KillSwitch, serial=None, on_acao=None):
+        self.kill, self.serial, self.on_acao = kill, serial, on_acao or (lambda *a: None)
+        self.bin = shutil.which("adb")
+
+    def _cmd(self, *args, binary=False, timeout=20):
+        if not self.bin:
+            raise RuntimeError("adb não encontrado no PATH")
+        base = [self.bin] + (["-s", self.serial] if self.serial else [])
+        r = subprocess.run(base + list(args), capture_output=True, timeout=timeout)
+        if r.returncode != 0:
+            raise RuntimeError(r.stderr.decode(errors="replace").strip() or "adb falhou")
+        return r.stdout if binary else r.stdout.decode(errors="replace")
+
+    def status(self):
+        if not self.bin:
+            return {"adb": False, "dispositivo": None, "estado": "adb ausente"}
+        try:
+            linhas = self._cmd("devices").strip().splitlines()[1:]
+            devs = [l.split("\t") for l in linhas if "\t" in l]
+            ok = [d for d in devs if d[1] == "device"]
+            if ok:
+                return {"adb": True, "dispositivo": ok[0][0], "estado": "conectado"}
+            if devs:
+                return {"adb": True, "dispositivo": devs[0][0], "estado": devs[0][1]}  # unauthorized/offline
+            return {"adb": True, "dispositivo": None, "estado": "sem dispositivo USB"}
+        except Exception as e:
+            return {"adb": True, "dispositivo": None, "estado": f"erro: {e}"}
+
+    # --- ações (cada uma checa o kill switch ANTES de executar) ---
+    def screenshot(self):
+        self.kill.check(); self.on_acao("observando")
+        return self._cmd("exec-out", "screencap", "-p", binary=True)
+
+    def tap(self, x, y):
+        self.kill.check(); self.on_acao("tocando")
+        self._cmd("shell", "input", "tap", str(int(x)), str(int(y)))
+
+    def swipe(self, x1, y1, x2, y2, ms=300):
+        self.kill.check(); self.on_acao("rolando")
+        self._cmd("shell", "input", "swipe", *map(str, map(int, (x1, y1, x2, y2, ms))))
+
+    def texto(self, s):
+        """`input text` não aceita acentos/emoji; para texto original fiel usamos o clipboard via ADBKeyboard
+        se instalado, senão escapamos ASCII e avisamos."""
+        self.kill.check(); self.on_acao("digitando")
+        if re.search(r"[^\x20-\x7e]", s):
+            try:
+                self._cmd("shell", "am", "broadcast", "-a", "ADB_INPUT_B64", "--es", "msg",
+                          base64.b64encode(s.encode()).decode())
+                return
+            except RuntimeError:
+                raise RuntimeError("Texto com acentos exige o app ADBKeyboard (open source) ativo como teclado")
+        self._cmd("shell", "input", "text", s.replace(" ", "%s").replace("'", "\\'"))
+
+    def tecla(self, code):
+        self.kill.check(); self._cmd("shell", "input", "keyevent", str(code))
+
+    def enviar_fotos(self, caminhos, destino="/sdcard/Pictures/CasaFlow"):
+        self.kill.check(); self.on_acao("carregando imagens")
+        self._cmd("shell", "mkdir", "-p", destino)
+        for c in caminhos:
+            self.kill.check()
+            self._cmd("push", str(c), destino + "/", timeout=120)
+        self._cmd("shell", "am", "broadcast", "-a", "android.intent.action.MEDIA_SCANNER_SCAN_FILE",
+                  "-d", f"file://{destino}")
+
+
+class Ollama:
+    def __init__(self, url="http://127.0.0.1:11434", modelo="qwen2.5vl:7b"):
+        self.url, self.modelo = url.rstrip("/"), modelo
+
+    def status(self):
+        try:
+            with urllib.request.urlopen(self.url + "/api/tags", timeout=3) as r:
+                modelos = [m["name"] for m in json.load(r).get("models", [])]
+            try:
+                with urllib.request.urlopen(self.url + "/api/ps", timeout=3) as r:
+                    carregados = [m["name"] for m in json.load(r).get("models", [])]
+            except Exception:
+                carregados = []
+            return {"online": True, "modelos": modelos, "carregado": carregados,
+                    "modelo_configurado": self.modelo, "modelo_disponivel": self.modelo in modelos}
+        except Exception as e:
+            return {"online": False, "erro": str(e), "modelo_configurado": self.modelo}
+
+    def ver(self, png_bytes, pergunta):
+        """Pergunta ao modelo multimodal. Pede JSON estrito; quem chama valida."""
+        body = json.dumps({"model": self.modelo, "prompt": pergunta, "stream": False, "format": "json",
+                           "images": [base64.b64encode(png_bytes).decode()],
+                           "options": {"temperature": 0}}).encode()
+        req = urllib.request.Request(self.url + "/api/generate", body, {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=180) as r:
+            return json.loads(json.load(r)["response"])

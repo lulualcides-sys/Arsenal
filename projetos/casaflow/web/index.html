@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CasaFlow</title>
+<style>
+:root{--bg:#070b14;--panel:rgba(13,20,36,.86);--line:#1e2b45;--txt:#e2e8f0;--mut:#8394b3;--ok:#4ade80;--warn:#facc15;--err:#f87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:13px/1.4 system-ui,Segoe UI,sans-serif;overflow:hidden}
+#cena{position:fixed;inset:0}
+.p{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);padding:12px}
+#topo{top:12px;left:12px;right:372px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#topo h1{font-size:16px;margin:0 8px 0 0;letter-spacing:.5px}
+button{background:#14213b;color:var(--txt);border:1px solid #2a3b60;border-radius:8px;padding:7px 12px;cursor:pointer;font-weight:600}
+button:hover{background:#1c2d50}#bStop{background:#5b1111;border-color:#a32020}#bStop:hover{background:#7f1d1d}
+.chip{padding:3px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);font-size:12px}
+.chip.ok{color:var(--ok);border-color:#1f5f3a}.chip.err{color:var(--err);border-color:#6b2121}.chip.warn{color:var(--warn);border-color:#6b5a14}
+#kpis{top:118px;left:12px;display:grid;grid-template-columns:repeat(4,auto);gap:6px 18px}
+.k b{display:block;font-size:20px}.k span{color:var(--mut);font-size:11px}
+#cel{top:12px;right:12px;width:348px;bottom:12px;display:flex;flex-direction:column;gap:8px}
+#tela{flex:1;background:#000;border-radius:22px;border:6px solid #1b2236;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+#tela img{max-width:100%;max-height:100%}#acao{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:#065f46;padding:3px 10px;border-radius:99px;font-size:12px;display:none}
+#tela .vazio{color:var(--mut);padding:20px;text-align:center}
+#log{left:12px;bottom:12px;width:420px;max-height:34vh;overflow:auto;font-size:12px}
+#log div{padding:2px 0;border-bottom:1px solid #111a2c}.erro{color:var(--err)}.aviso{color:var(--warn)}
+#det{left:444px;bottom:12px;right:372px;max-height:34vh;overflow:auto;display:none}
+#det h2{margin:0 0 4px;font-size:15px}table{width:100%;border-collapse:collapse;font-size:12px}td{padding:2px 4px;border-bottom:1px solid #111a2c}
+@media (max-width:900px){#cel{display:none}#topo,#det{right:12px}#log{width:auto;right:12px}#det{left:12px}}
+</style>
+</head>
+<body>
+<div id="cena"></div>
+<div id="topo" class="p">
+  <h1>🏢 CasaFlow</h1>
+  <button id="bIni">▶ INICIAR</button><button id="bPau">⏸ PAUSAR</button><button id="bCon">⏵ CONTINUAR</button>
+  <button id="bStop">■ INTERROMPER IMEDIATAMENTE</button>
+  <span id="cRun" class="chip">—</span><span id="cUsb" class="chip">USB —</span><span id="cOll" class="chip">Ollama —</span><span id="cMod" class="chip">modelo —</span>
+</div>
+<div id="kpis" class="p"></div>
+<div id="cel" class="p"><div style="display:flex;justify-content:space-between"><b>📱 Android</b><span id="celEst" class="chip">—</span></div>
+  <div id="tela"><span id="acao"></span><div class="vazio">Sem celular conectado.<br>Conecte via USB com depuração ativada.</div></div>
+  <small style="color:var(--mut)">Espelho via ADB screencap (~1 fps). Para 60 fps, rode o scrcpy ao lado.</small></div>
+<div id="log" class="p"></div>
+<div id="det" class="p"></div>
+
+<script type="importmap">{"imports":{"three":"/vendor/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from '/vendor/OrbitControls.js';
+const $ = s => document.querySelector(s);
+const api = (p, b) => fetch(p, b ? {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(b)} : {}).then(r => r.json());
+
+// ---------- cena ----------
+const el = $('#cena'), r = new THREE.WebGLRenderer({antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.shadowMap.enabled = true; el.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x070b14); scene.fog = new THREE.Fog(0x070b14, 40, 90);
+const cam = new THREE.PerspectiveCamera(45, 1, .1, 200); cam.position.set(9, 7.5, 25);
+const ctl = new OrbitControls(cam, r.domElement); ctl.target.set(0, 6, 0); ctl.enableDamping = true; ctl.maxPolarAngle = 1.45;
+scene.add(new THREE.HemisphereLight(0xc7d6ff, 0x1a2238, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(15, 30, 10); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-20,right:20,top:20,bottom:-20}); scene.add(sun);
+const M = c => new THREE.MeshStandardMaterial({color:c, roughness:.6});
+const luzAndar = y => { const l = new THREE.PointLight(0xbfe3ff, 18, 14); l.position.set(0, y + 3.6, 1.5); scene.add(l); };
+const box = (w,h,d,m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), m); o.castShadow = o.receiveShadow = true; return o; };
+
+const ANDAR_H = 4.2, ANDARES = ['Publicação & Guarda', 'Imagem & Conferência', 'Inteligência de Mercado'];
+const ground = box(60, .2, 60, M(0x0c1322)); ground.position.y = -.1; scene.add(ground);
+for (let i = 0; i < 3; i++) {
+  const y = i * ANDAR_H;
+  luzAndar(y);
+  const laje = box(16, .25, 10, M(0x2a3550)); laje.position.set(0, y, 0); scene.add(laje);
+  const fundo = box(16, ANDAR_H, .2, M(0x1b2540)); fundo.position.set(0, y + ANDAR_H/2, -5); scene.add(fundo);
+  const lado = box(.2, ANDAR_H, 10, M(0x1b2540)); lado.position.set(-8, y + ANDAR_H/2, 0); scene.add(lado);
+  const vidro = new THREE.Mesh(new THREE.BoxGeometry(.05, ANDAR_H, 10), new THREE.MeshPhysicalMaterial({color:0x7dd3fc, transparent:true, opacity:.08, roughness:0}));
+  vidro.position.set(8, y + ANDAR_H/2, 0); scene.add(vidro);
+  const faixa = box(16, .08, .08, new THREE.MeshBasicMaterial({color:0x38bdf8})); faixa.position.set(0, y + ANDAR_H - .1, -4.85); scene.add(faixa);
+  scene.add(rotulo(ANDARES[i], 0, y + ANDAR_H - .55, -4.8, 4, '#7dd3fc'));
+}
+const teto = box(16, .25, 10, M(0x2a3550)); teto.position.y = 3 * ANDAR_H; scene.add(teto);
+
+function rotulo(txt, x, y, z, w = 2.6, cor = '#fff') {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 96; const g = c.getContext('2d');
+  g.fillStyle = cor; let fs = 48; do { g.font = `bold ${fs}px system-ui`; fs -= 2; } while (g.measureText(txt).width > 500 && fs > 16); g.textAlign = 'center'; g.fillText(txt, 256, 64);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c), transparent:true, depthWrite:false}));
+  s.scale.set(w, w * 96/512, 1); s.position.set(x, y, z); return s;
+}
+
+// ---------- estações e personagens ----------
+const agentes = {}, clicaveis = [];
+function estacao(id, info, slot) {
+  const g = new THREE.Group(); const y = info.andar * ANDAR_H; g.position.set(slot ? 3.5 : -3.5, y, -1); scene.add(g);
+  const mesa = box(3, .12, 1.4, M(0x334155)); mesa.position.y = 1.0; g.add(mesa);
+  for (const sx of [-1.35, 1.35]) { const p = box(.1, 1, 1.2, M(0x1e293b)); p.position.set(sx, .5, 0); g.add(p); }
+  const telaMat = new THREE.MeshBasicMaterial({color:0x0f172a});
+  const mon = box(1.4, .85, .06, M(0x0b1220)); mon.position.set(0, 1.62, -.45); g.add(mon);
+  const tela = new THREE.Mesh(new THREE.PlaneGeometry(1.3, .75), telaMat); tela.position.set(0, 1.62, -.415); g.add(tela);
+  const teclado = box(.8, .03, .25, M(0x475569)); teclado.position.set(0, 1.08, .1); g.add(teclado);
+  const cadeira = box(.7, .1, .7, M(0x1f2937)); cadeira.position.set(0, .6, 1.05); g.add(cadeira);
+  // personagem low-poly com identidade própria (cor + acessório)
+  const cor = new THREE.Color(info.cor), p = new THREE.Group(); p.position.set(0, .65, 1.05); g.add(p);
+  const corpo = new THREE.Mesh(new THREE.CapsuleGeometry(.28, .5, 4, 10), M(cor)); corpo.position.y = .62; corpo.castShadow = true; p.add(corpo);
+  const cabeca = new THREE.Mesh(new THREE.SphereGeometry(.24, 20, 16), M(0xf1c9a5)); cabeca.position.y = 1.22; cabeca.castShadow = true; p.add(cabeca);
+  const cabelo = new THREE.Mesh(new THREE.SphereGeometry(.25, 16, 8, 0, Math.PI*2, 0, Math.PI/2), M(cor.clone().multiplyScalar(.45))); cabelo.position.y = 1.26; p.add(cabelo);
+  const acess = {radar:()=>{const a=box(.04,.35,.04,M(0xffffff));a.position.set(.12,1.55,0);return a},
+    fotografo:()=>{const a=box(.22,.15,.12,M(0x111111));a.position.set(0,.8,-.3);return a},
+    conferente:()=>{const a=new THREE.Mesh(new THREE.TorusGeometry(.08,.015,6,16),M(0x222222));a.position.set(.09,1.24,-.22);return a},
+    guardiao:()=>{const a=box(.3,.32,.05,M(0xfbbf24));a.position.set(0,.7,-.3);return a},
+    publicador:()=>{const a=box(.1,.18,.02,M(0x0f172a));a.position.set(.32,.75,-.15);return a},
+    captador:()=>{const a=box(.22,.28,.02,M(0xe2e8f0));a.position.set(-.32,.75,-.1);return a}}[id];
+  if (acess) p.add(acess());
+  const bracos = [-1, 1].map(s => { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .4, 3, 6), M(cor)); b.position.set(s*.33, .7, -.15); b.rotation.x = -1.1; p.add(b); return b; });
+  p.rotation.y = Math.PI;
+  const anel = new THREE.Mesh(new THREE.RingGeometry(.55, .65, 32), new THREE.MeshBasicMaterial({color:0x334155, side:2}));
+  anel.rotation.x = -Math.PI/2; anel.position.set(0, .14, 1.05); g.add(anel);
+  const nome = rotulo(info.nome, 0, 2.55, 0, 2.2, info.cor); g.add(nome);
+  const st = rotulo('ocioso', 0, 2.25, 0, 2.2, '#94a3b8'); g.add(st);
+  g.traverse(o => { o.userData.agente = id; if (o.isMesh) clicaveis.push(o); });
+  agentes[id] = {g, p, corpo, cabeca, bracos, tela: telaMat, anel, st, info, estado:'ocioso', ultimo:''};
+}
+
+// ---------- celular físico na estação do Publicador (textura = tela real) ----------
+const telaTex = new THREE.Texture(); telaTex.colorSpace = THREE.SRGBColorSpace;
+const celMesh = new THREE.Mesh(new THREE.PlaneGeometry(.5, 1), new THREE.MeshBasicMaterial({color:0x111111}));
+celMesh.position.set(0, 1.4, -.2);
+
+function setStatus(a, est, acao) {
+  const txt = acao ? `${est} · ${acao}` : est;
+  if (a.ultimo === txt) return; a.ultimo = txt; a.estado = est;
+  const pos = a.st.position.clone(); a.g.remove(a.st);
+  const cor = {trabalhando:'#4ade80', erro:'#f87171', interrompido:'#f87171', ocioso:'#94a3b8'}[est] || '#facc15';
+  a.st = rotulo(txt, pos.x, pos.y, pos.z, 2.2, cor); a.g.add(a.st);
+  a.anel.material.color.set(cor); a.tela.color.set(est === 'trabalhando' ? 0x0ea5e9 : est === 'erro' ? 0x7f1d1d : 0x0f172a);
+}
+
+// ---------- interação ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+r.domElement.addEventListener('click', e => {
+  mouse.set(e.clientX / innerWidth * 2 - 1, -e.clientY / innerHeight * 2 + 1); ray.setFromCamera(mouse, cam);
+  const hit = ray.intersectObjects(clicaveis)[0]; if (hit) abrir(hit.object.userData.agente);
+});
+let foco = null;
+async function abrir(id) {
+  foco = id; const a = agentes[id], d = await api('/api/agente/' + id);
+  const alvo = a.g.position.clone().add(new THREE.Vector3(0, 1.5, 0)); ctl.target.copy(alvo); cam.position.copy(alvo.clone().add(new THREE.Vector3(4, 2.5, 6)));
+  $('#det').style.display = 'block';
+  $('#det').innerHTML = `<h2 style="color:${a.info.cor}">${a.info.nome}</h2><div style="color:var(--mut)">${a.info.papel}</div>
+   <p>Estado: <b>${a.ultimo}</b> · fila ${a.info.fila ?? 0} · erros ${a.info.erros ?? 0}</p>
+   <b>Tarefas</b><table>${d.tarefas.map(t => `<tr><td>${new Date(t.criado_em*1000).toLocaleTimeString()}</td><td>${t.tipo}</td><td class="${t.status==='erro'?'erro':''}">${t.status}</td><td>${t.detalhe||''}</td></tr>`).join('') || '<tr><td>Nenhuma tarefa ainda</td></tr>'}</table>`;
+}
+
+// ---------- dados ----------
+$('#bIni').onclick = () => api('/api/iniciar', {}); $('#bPau').onclick = () => api('/api/pausar', {});
+$('#bCon').onclick = () => api('/api/continuar', {}); $('#bStop').onclick = () => api('/api/interromper', {});
+const chip = (el, txt, cls) => { el.textContent = txt; el.className = 'chip ' + (cls || ''); };
+const NOMES_KPI = {imoveis:'imóveis encontrados', captados:'captados', fotos:'fotos baixadas', conferidos:'conferidos', reprovados:'reprovados', publicacoes_confirmadas:'publicações confirmadas', destinos_processados:'grupos processados', erros:'erros'};
+let celular = false;
+async function poll() {
+  try {
+    const s = await api('/api/estado');
+    if (!Object.keys(agentes).length) { const porAndar = {}; s.agentes.forEach(a => { const i = porAndar[a.andar] = (porAndar[a.andar] ?? -1) + 1; estacao(a.id, a, i); }); agentes.publicador.g.add(celMesh); }
+    s.agentes.forEach(a => { agentes[a.id].info = a; setStatus(agentes[a.id], a.estado, a.acao); });
+    chip($('#cRun'), s.interrompido ? 'INTERROMPIDO' : s.pausado ? 'pausado' : s.rodando ? 'rodando' : 'parado', s.interrompido ? 'err' : s.rodando ? 'ok' : '');
+    const an = s.android || {}; celular = an.estado === 'conectado';
+    chip($('#cUsb'), 'USB: ' + (an.estado || '—'), celular ? 'ok' : 'err'); chip($('#celEst'), an.dispositivo || an.estado || '—', celular ? 'ok' : 'err');
+    const ol = s.ollama || {}; chip($('#cOll'), 'Ollama: ' + (ol.online ? 'online' : 'offline'), ol.online ? 'ok' : 'err');
+    chip($('#cMod'), (ol.carregado && ol.carregado[0]) || (ol.modelo_configurado + (ol.modelo_disponivel ? ' (não carregado)' : ' (não baixado)')), ol.modelo_disponivel ? 'ok' : 'warn');
+    $('#kpis').innerHTML = Object.entries(s.contadores).map(([k, v]) => `<div class="k"><b>${v}</b><span>${NOMES_KPI[k]||k}</span></div>`).join('');
+    const ac = s.agentes.find(a => a.id === 'publicador').acao; $('#acao').style.display = ac ? 'block' : 'none'; $('#acao').textContent = ac || '';
+    const h = await api('/api/historico');
+    $('#log').innerHTML = '<b>Histórico</b>' + h.slice(0, 60).map(e => `<div class="${e.nivel}">${new Date(e.ts*1000).toLocaleTimeString()} <b>${e.agente}</b> ${e.mensagem}</div>`).join('');
+    if (foco) abrir(foco);
+  } catch (e) { chip($('#cRun'), 'servidor offline', 'err'); }
+}
+async function pollTela() {
+  if (celular) {
+    const img = new Image(); img.onload = () => {
+      const t = $('#tela'); t.querySelector('.vazio')?.remove(); let i = t.querySelector('img'); if (!i) { i = new Image(); t.appendChild(i); } i.src = img.src;
+      telaTex.image = img; telaTex.needsUpdate = true; celMesh.material.map = telaTex; celMesh.material.color.set(0xffffff); celMesh.material.needsUpdate = true;
+    }; img.src = '/api/tela.png?t=' + Date.now();
+  }
+  setTimeout(pollTela, 1200);
+}
+window.__abrir = abrir;
+poll(); setInterval(poll, 2000); pollTela();
+
+// ---------- animação ----------
+const clock = new THREE.Clock();
+function resize() { r.setSize(innerWidth, innerHeight); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+(function loop() {
+  const t = clock.getElapsedTime();
+  for (const [id, a] of Object.entries(agentes)) {
+    const k = id.length;
+    if (a.estado === 'trabalhando') { a.bracos.forEach((b, i) => b.rotation.x = -1.1 + Math.sin(t * 14 + i * Math.PI) * .18); a.cabeca.rotation.y = Math.sin(t * 2 + k) * .15; a.p.position.y = .65; }
+    else if (a.estado === 'erro' || a.estado === 'interrompido') { a.cabeca.rotation.y = Math.sin(t * 6) * .4; a.anel.scale.setScalar(1 + Math.sin(t * 8) * .08); }
+    else { a.p.position.y = .65 + Math.sin(t * 1.5 + k) * .02; a.bracos.forEach(b => b.rotation.x = -1.1); a.cabeca.rotation.y = Math.sin(t * .5 + k) * .3; }
+  }
+  ctl.update(); r.render(scene, cam); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
