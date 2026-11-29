@@ -10,7 +10,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 CFG = {"portal": "https://realizacoesimoveismongagua.com.br/", "paginas_listagem": ["https://realizacoesimoveismongagua.com.br/p-imoveis-todos-ordenacao-7.html?page={n}"], "max_paginas": 100, "pausa_portal_s": 1.0,
        "dados": str(RAIZ / "dados"), "intervalo_s": 900, "ollama_url": "http://127.0.0.1:11434",
        "modelo": "qwen2.5vl:7b", "porta": 8765,
-       "publicacao_automatica": True, "nota_minima": 75, "min_fotos": 3, "curadoria_visual": True, "verificacao_visual": True, "max_fotos": 10,
+       "publicacao_automatica": True, "nota_minima": 75, "publicar_com_divergencia": False, "min_fotos": 3, "curadoria_visual": True, "verificacao_visual": True, "max_fotos": 10,
        "limites": {"max_por_dia": 10, "intervalo_min_s": 600}, "pausa_humana_s": [0.8, 2.0]}
 if (RAIZ / "config.json").exists():
     CFG.update(json.loads((RAIZ / "config.json").read_text(encoding="utf-8")))
@@ -70,7 +70,7 @@ def handler_para(eq):
             elif p == "/api/destinos":
                 self._json(eq.db.q("SELECT * FROM destinos"))
             elif p == "/api/oportunidades":
-                self._json(eq.db.q("SELECT id,codigo,titulo,tipo,cidade,bairro,preco,nota,nota_motivos,alerta,status,url "
+                self._json(eq.db.q("SELECT id,codigo,titulo,tipo,cidade,bairro,preco,nota,nota_motivos,alerta,divergencia,status,url "
                                    "FROM imoveis WHERE nota IS NOT NULL ORDER BY nota DESC LIMIT 50"))
             elif p == "/api/tela.png":
                 # espelho da tela; não passa pelo kill switch pois é só leitura e não age no celular

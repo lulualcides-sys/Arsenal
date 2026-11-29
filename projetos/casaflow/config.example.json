@@ -9,6 +9,7 @@
   "porta": 8765,
   "publicacao_automatica": true,
   "nota_minima": 75,
+  "publicar_com_divergencia": false,
   "min_fotos": 3,
   "curadoria_visual": true,
   "verificacao_visual": true,

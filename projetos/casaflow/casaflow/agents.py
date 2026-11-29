@@ -217,9 +217,13 @@ class Equipe:
                 continue
             fotos = [(r["qualidade"] or 0, bool(r["aprovada"])) for r in self.db.q(
                 "SELECT qualidade, aprovada FROM fotos WHERE imovel_id=? AND caminho_local IS NOT NULL", (im["id"],))]
-            nota, motivos, alerta = curador.nota_imovel(im, fotos, med)
-            self.db.x("UPDATE imoveis SET nota=?, nota_motivos=?, alerta=? WHERE id=?",
-                      (nota, json.dumps(motivos, ensure_ascii=False), alerta, im["id"]))
+            interp = curador.interpretar(im["descricao"], im["preco"])
+            nota, motivos, alerta = curador.nota_imovel(im, fotos, med, interp)
+            if interp["divergencia"] and im["divergencia"] != interp["divergencia"]:
+                c.log(f"{im['codigo']}: {interp['divergencia']} — não publica até corrigirem no portal", "aviso", im["id"])
+            self.db.x("UPDATE imoveis SET nota=?, nota_motivos=?, alerta=?, interpretacao=?, divergencia=? WHERE id=?",
+                      (nota, json.dumps(motivos, ensure_ascii=False), alerta,
+                       json.dumps(interp, ensure_ascii=False), interp["divergencia"], im["id"]))
         top = self.db.q("SELECT codigo, nota FROM imoveis WHERE nota IS NOT NULL ORDER BY nota DESC LIMIT 3")
         c.log(f"{len(med)} grupos de comparação; top: " + ", ".join(f"{t['codigo']} ({t['nota']})" for t in top))
         if visual_ok is False:
@@ -238,7 +242,11 @@ class Equipe:
     # ---------- publicação autônoma (fase 4/6) ----------
     def _texto(self, im):
         """Somente informação original do portal — nada é reescrito."""
-        return "\n".join(filter(None, [im["titulo"], im["preco"], im["descricao"],
+        from .curador import interpretar
+        preco = im["preco"]
+        if any("ENTRADA" in o for o in interpretar(im["descricao"], im["preco"])["observacoes"]):
+            preco = f"Entrada de {preco}"  # a própria descrição diz que o valor do site é a entrada
+        return "\n".join(filter(None, [im["titulo"], preco, im["descricao"],
                                         f"Ref: {im['codigo']}" if im["codigo"] else None]))
 
     def _pode_publicar_agora(self):
@@ -257,10 +265,10 @@ class Equipe:
             return
         pend = self.db.q("""SELECT i.id iid, d.id did, d.nome FROM imoveis i CROSS JOIN destinos d
                             WHERE i.status IN ('conferido','publicado') AND d.ativo=1
-                            AND i.nota >= ? AND i.alerta IS NULL
+                            AND i.nota >= ? AND (i.divergencia IS NULL OR ?)
                             AND NOT EXISTS (SELECT 1 FROM publicacoes p WHERE p.imovel_id=i.id AND p.destino_id=d.id
                                             AND p.status IN ('confirmado','bloqueado'))
-                            ORDER BY i.nota DESC, d.id""", (self.cfg.get("nota_minima", 75),))
+                            ORDER BY i.nota DESC, d.id""", (self.cfg.get("nota_minima", 75), int(self.cfg.get("publicar_com_divergencia", False))))
         for p in pend:
             ok, motivo = self._pode_publicar_agora()
             if not ok:

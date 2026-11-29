@@ -44,7 +44,19 @@ Agente 07. Roda depois do Conferente e define **o que** sai e **com quais fotos*
 | Qualidade das fotos | 20 | Média das 6 melhores |
 | Ficha completa | 15 | Dormitórios, banheiros, vagas, bairro, descrição |
 
-- Preço/m² abaixo de 50% da mediana gera **alerta** (provável erro de cadastro) e o imóvel não é publicado.
+- Preço/m² abaixo de 50% da mediana gera só um **aviso** (⚑) no painel — o portal é a fonte oficial, então publica.
+
+**Interpretação da descrição** (`curador.interpretar`): lê a descrição original e extrai entrada, nº e valor das
+parcelas, saldo devedor, valor à vista/financiado/permuta, “Valor Total do Imóvel”, condições aceitas (financiamento,
+FGTS, entrada + parcelas direto, permuta, carro, carta de crédito) e documentação (escritura definitiva, contrato,
+cessão de direitos). A comparação de preço usa o **custo real**:
+- preço do site = entrada → custo = entrada + parcelas; se o total não for informado, não compara (neutro). O post
+  mostra “Entrada de R$ …”, não o valor solto.
+- saldo devedor a quitar → custo = preço + saldo.
+- “Valor Total” da descrição ≠ preço do site → ⛔ **não publica** (o post sairia com dois preços).
+  Para publicar mesmo assim: `publicar_com_divergencia: true`.
+Real (29/11): 11.475 “R$ 550 mil” era R$ 200 mil + 100×4.999 = R$ 699.900 → caiu de oportunidade para 15% acima
+da mediana; 11.794 R$ 160 mil + R$ 36 mil de saldo = R$ 196 mil; 12.013 e 12.009 com divergência site × descrição.
 - Só publica com `nota_minima` (75) e pelo menos `min_fotos` (3) fotos aprovadas; a melhor nota sai primeiro.
 
 **Fotos**: resolução, iluminação, contraste e nitidez (Pillow). Reprova foto escura, estourada, borrada, minúscula
@@ -53,8 +65,8 @@ nitidez das reais ≥ 155, das borradas artificialmente ≤ 53 → corte em 90.
 Com Ollama ligado, a nota também inclui a **atratividade** avaliada pelo modelo de visão (fachada/vista/lazer valem
 mais que banheiro/corredor): 40% técnica + 60% visão. Sem Ollama, só a nota técnica (o painel avisa).
 
-**Teste real (29/11/2026, 55 imóveis, 980 fotos do portal):** corte 75 → 16 imóveis publicáveis (29%), todos com
-preço/m² abaixo da mediana (melhor: casa em Itanhaém 41% abaixo); 2 alertas de provável erro de cadastro; 14 fotos
+**Teste real (29/11/2026, 55 imóveis, 980 fotos do portal):** corte 75 → 18 imóveis publicáveis, todos com
+preço/m² real abaixo da mediana (melhor: casa em Itanhaém 41% abaixo); 2 bloqueados por divergência de preço; 14 fotos
 reprovadas (desfocadas/sem contraste). O teste revelou e corrigiu 3 bugs: área do terreno usada como área da casa,
 “63.55 m²” lido como 6.355, e aluguel comparado com venda.
 

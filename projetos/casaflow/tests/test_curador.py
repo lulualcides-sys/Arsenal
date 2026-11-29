@@ -61,4 +61,35 @@ class Oportunidade(unittest.TestCase):
         ruim = curador.nota_imovel(s.im("R$ 1", "1"), [(30, False)] * 8, med)[0]
         s.assertGreater(boa, ruim + 25)
 
+class Descricao(unittest.TestCase):
+    """Trechos REAIS de descrições do portal (29/11/2026) + o exemplo do usuário."""
+    def test_entrada_mais_parcelas_real_11475(s):
+        r = curador.interpretar("699.000 R$ -200.000 ENTRADA , 100X PARCELAS DE 4.999", "R$ 550.000,00")
+        s.assertEqual(r["preco_efetivo"], 699900)
+    def test_saldo_devedor_real_11794(s):
+        r = curador.interpretar("Condição Financeira / Saldo Devedor: Faltam R$ 36.000,00 para quitação "
+                                "(Divididos em 72 parcelas de R$ 450,00).", "R$ 160.000,00")
+        s.assertEqual(r["preco_efetivo"], 196000)
+    def test_divergencia_real_12013(s):
+        r = curador.interpretar("Valor Total do Imóvel: R$ 320.000,00 (Porteira Fechada). Documentação 100% "
+                                "Regularizada, Aceita Financiamento Bancário", "R$ 230.000,00")
+        s.assertIn("R$ 320.000", r["divergencia"]); s.assertIsNone(r["valor_financiado"])  # '100%' não é valor
+    def test_avista_e_financiado_real_10329(s):
+        r = curador.interpretar("A VISTA R$175.000,00\nFINANCXIAMENTO BANCARIO R$180.000,00\nESCRITURA DEFINITIVA", "R$ 180.000,00")
+        s.assertEqual((r["valor_avista"], r["preco_efetivo"], r["documentacao"]), (175000, 180000, "escritura definitiva"))
+    def test_exemplo_do_usuario_75_mil_de_entrada(s):
+        r = curador.interpretar("Entrada de R$ 75 mil + 120 parcelas de R$ 1.200,00 direto com o proprietário.", "R$ 75.000,00")
+        s.assertEqual(r["preco_efetivo"], 219000); s.assertTrue(any("ENTRADA" in o for o in r["observacoes"]))
+    def test_so_entrada_sem_total_nao_compara(s):
+        r = curador.interpretar("Apenas 75 mil de entrada e o restante financiado.", "R$ 75.000,00")
+        s.assertIsNone(r["preco_efetivo"])
+        n, m, _ = curador.nota_imovel(dict(preco="R$ 75.000,00", descricao="Apenas 75 mil de entrada", tipo="Casa",
+                                           cidade="X", area_construida="60 m²"), [], {("casa", "x", "venda"): (3000, 9)})
+        s.assertTrue(any("não comparável" in x for x in m))
+    def test_condicoes(s):
+        r = curador.interpretar("Aceita Financiamento Bancário, FGTS, Estuda Carro como Parte de Pagamento e Aceita "
+                                "Entrada + Parcelas. Contrato de Compra e Venda", "R$ 1")
+        s.assertEqual(r["aceita"], ["financiamento bancário", "FGTS", "entrada + parcelas direto", "carro na negociação"])
+        s.assertEqual(r["documentacao"], "contrato de compra e venda")
+
 if __name__ == "__main__": unittest.main()

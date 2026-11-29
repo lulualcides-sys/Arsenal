@@ -58,7 +58,7 @@ class DB:
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
         for tabela, col in (("fotos", "qualidade REAL"), ("fotos", "aprovada INTEGER"), ("fotos", "motivos TEXT"),
-                            ("imoveis", "nota REAL"), ("imoveis", "nota_motivos TEXT"), ("imoveis", "alerta TEXT")):
+                            ("imoveis", "nota REAL"), ("imoveis", "nota_motivos TEXT"), ("imoveis", "alerta TEXT"), ("imoveis", "interpretacao TEXT"), ("imoveis", "divergencia TEXT")):
             try:
                 self.conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {col}")
             except sqlite3.OperationalError:
@@ -118,7 +118,7 @@ class DB:
             "captados": one("SELECT COUNT(*) n FROM imoveis WHERE status NOT IN ('encontrado')"),
             "fotos": one("SELECT COUNT(*) n FROM fotos WHERE caminho_local IS NOT NULL"),
             "conferidos": one("SELECT COUNT(*) n FROM imoveis WHERE status IN ('conferido','publicado')"),
-            "oportunidades": self.q("SELECT COUNT(*) n FROM imoveis WHERE status IN ('conferido','publicado') AND nota >= ? AND alerta IS NULL", (nota_minima,))[0]["n"],
+            "oportunidades": self.q("SELECT COUNT(*) n FROM imoveis WHERE status IN ('conferido','publicado') AND nota >= ? AND divergencia IS NULL", (nota_minima,))[0]["n"],
             "reprovados": one("SELECT COUNT(*) n FROM imoveis WHERE status='reprovado'"),
             "publicacoes_confirmadas": one("SELECT COUNT(*) n FROM publicacoes WHERE status='confirmado'"),
             "destinos_processados": one("SELECT COUNT(DISTINCT destino_id) n FROM publicacoes WHERE status='confirmado'"),
