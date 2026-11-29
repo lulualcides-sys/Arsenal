@@ -31,7 +31,10 @@ class KillSwitch:
 class ADB:
     def __init__(self, kill: KillSwitch, serial=None, on_acao=None):
         self.kill, self.serial, self.on_acao = kill, serial, on_acao or (lambda *a: None)
-        self.bin = shutil.which("adb")
+        from pathlib import Path
+        import sys
+        local = Path(__file__).resolve().parent.parent / "ferramentas" / "platform-tools" / ("adb.exe" if sys.platform == "win32" else "adb")
+        self.bin = str(local) if local.exists() else shutil.which("adb")  # o instalar.bat baixa em ferramentas/
 
     def _cmd(self, *args, binary=False, timeout=20):
         if not self.bin:
@@ -95,6 +98,14 @@ class ADB:
         self.kill.check(); self.on_acao("observando")
         self._cmd("shell", "uiautomator", "dump", "/sdcard/casaflow_ui.xml", timeout=30)
         return self._cmd("exec-out", "cat", "/sdcard/casaflow_ui.xml")
+
+    def tamanho_tela(self, padrao=(1080, 2400)):
+        try:
+            out = self._cmd("shell", "wm", "size")
+            m = re.findall(r"(\d+)x(\d+)", out)
+            return tuple(map(int, m[-1])) if m else padrao  # último = override, se houver
+        except Exception:
+            return padrao
 
     def abrir_app(self, pacote):
         self.kill.check(); self.on_acao("abrindo app")

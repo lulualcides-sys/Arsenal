@@ -19,6 +19,9 @@ class Operacao(unittest.TestCase):
         self.adb = ADBSimulado(self.kill, self.cel)
         return Operador(self.adb, ollama, pausa=(0, 0))
 
+    def test_le_tamanho_real_da_tela(self):
+        self.assertEqual(self.op().tela, (1080, 2400))
+
     def test_arvore_ui(self):
         o = self.op(); self.adb.abrir_app("x")
         nos = ler_arvore(self.adb.dump_ui())

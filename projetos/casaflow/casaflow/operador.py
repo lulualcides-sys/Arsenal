@@ -49,7 +49,7 @@ class FalhaOperacao(Exception):
 class Operador:
     def __init__(self, adb, ollama=None, log=lambda m, n="info": None, pausa=(0.8, 2.0)):
         self.adb, self.ollama, self.log, self.pausa = adb, ollama, log, pausa
-        self.tela = (1080, 2400)
+        self.tela = adb.tamanho_tela() if hasattr(adb, "tamanho_tela") else (1080, 2400)
 
     def _respirar(self):
         a, b = self.pausa

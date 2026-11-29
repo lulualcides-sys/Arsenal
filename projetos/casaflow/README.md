@@ -4,16 +4,20 @@ Python (somente biblioteca padrão) + SQLite + Three.js (embutido em `web/vendor
 Nenhuma dependência Python para instalar.
 
 ## Rodar (Windows)
-```
-copy config.example.json config.json
-python -m casaflow.server
-```
-Abrir http://127.0.0.1:8765 · Testes: `python -m unittest tests.test_core -v`
+1. Baixe o repositório e abra a pasta `projetos/casaflow`.
+2. Conecte o celular por USB com a **Depuração USB** ativada (Configurações › Sobre o telefone › toque 7× em
+   “Número da versão” › Opções do desenvolvedor › Depuração USB) e aceite “Permitir depuração” na tela do celular.
+3. Dois cliques em **`instalar.bat`**: instala Pillow, adb (platform-tools oficial do Google, dentro de `ferramentas/`),
+   Ollama (winget), baixa o modelo (~6 GB), instala o ADBKeyboard no celular e roda o diagnóstico.
+4. Dois cliques em **`iniciar.bat`**: abre o painel em http://127.0.0.1:8765.
 
-Pré-requisitos externos (gratuitos): Python 3.11+, [platform-tools (adb)](https://developer.android.com/tools/releases/platform-tools) no PATH,
-[scrcpy](https://github.com/Genymobile/scrcpy) (espelho 60 fps, opcional), [Ollama](https://ollama.com) com `ollama pull qwen2.5vl:7b`
-(~6 GB; cabe nos 6 GB da RTX 2060 apertado — se faltar VRAM, testar `qwen2.5vl:3b`). Acentos via ADB exigem o app
-open source **ADBKeyboard** como teclado ativo (`input text` do Android não aceita acentos).
+A qualquer momento: `python -m casaflow.diagnostico` mostra o que está pronto e como corrigir o que falta
+(celular, Facebook, teclado de acentos, leitura de tela, Ollama, modelo, GPU, portal).
+Testes: `python -m unittest tests.test_curador tests.test_portal_real tests.test_core tests.test_android`
+
+**Primeiro teste no celular — recomendado:** cadastre **um** grupo de teste seu (ou um grupo vazio criado por você),
+deixe `limites.max_por_dia` em 1 e acompanhe a tela. Os rótulos do app (“Escreva algo…”, “Publicar”) ficam em
+`FB` em `casaflow/operador.py`; se o app do seu celular usar outro texto, é ali que se ajusta.
 
 ## O que existe e foi testado
 | Parte | Estado |

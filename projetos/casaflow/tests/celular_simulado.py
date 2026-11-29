@@ -118,5 +118,6 @@ class ADBSimulado(ADB):
         elif a[:2] == ("exec-out", "screencap"): return b"\x89PNG-simulado-" + c.tela.encode()
         elif a[0] == "push": c.galeria += 1
         elif a[:3] == ("shell", "rm", "-rf"): c.galeria = 0
+        elif a == ("shell", "wm", "size"): return f"Physical size: {W}x{H}"
         elif a == ("devices",): return "List of devices attached\nSIMULADO\tdevice\n"
         return b"" if binary else ""
