@@ -13,7 +13,7 @@ Nenhuma dependência Python para instalar.
 
 A qualquer momento: `python -m casaflow.diagnostico` mostra o que está pronto e como corrigir o que falta
 (celular, Facebook, teclado de acentos, leitura de tela, Ollama, modelo, GPU, portal).
-Testes: `python -m unittest tests.test_marketplace tests.test_curador tests.test_portal_real tests.test_core tests.test_android` (46 testes)
+Testes: `python -m unittest tests.test_marketplace tests.test_curador tests.test_portal_real tests.test_core tests.test_android` (49 testes)
 
 **Primeiro teste no celular — recomendado:** cadastre **um** grupo de teste seu (ou um grupo vazio criado por você),
 deixe `limites.max_por_dia` em 1 e acompanhe a tela. Os rótulos do app (“Escreva algo…”, “Publicar”) ficam em
@@ -78,7 +78,8 @@ Dependência nova: `pip install pillow` (gratuita, única dependência Python).
 
 ## Publicação no Marketplace + grupos (fluxo principal)
 Caminho no app (prints do usuário, 29/11/2026): **Marketplace › Vender › Criar classificado › Imóvel residencial para
-venda ou locação › formulário › Avançar › marcar Marketplace e grupos › Publicar**. Um anúncio por imóvel,
+venda ou locação › formulário (“Para venda”, tipo, quartos, banheiros, preço, endereço, descrição, detalhes) › Avançar ›
+“Anunciar em mais locais” (Marketplace + grupos) › Postar**. Um anúncio por imóvel,
 compartilhado nos grupos marcados (não um post por grupo).
 
 O formulário é preenchido só com dados do portal: fotos (ordem da curadoria, capa primeiro), tipo de propriedade
@@ -86,6 +87,12 @@ O formulário é preenchido só com dados do portal: fotos (ordem da curadoria, 
 endereço (bairro + cidade, escolhendo a sugestão do app), descrição original, m², IPTU, condomínio e vagas.
 Campo ausente no portal fica em branco. Na tela final, só toca nas caixas que ainda não estão marcadas e confere o
 resultado; grupo não encontrado é registrado no histórico e o anúncio sai nos demais.
+
+O app lembra os grupos marcados da última vez; o sistema só marca os que você cadastrou e nunca desmarca nada.
+Sem grupos cadastrados, publica com a seleção que já estiver na tela.
+
+**Já publicados à mão:** coloque os códigos em `ja_publicados` no `config.json` (ex.: `["12.025"]`) e o sistema
+nunca os publica.
 
 Configuração: o destino “Marketplace” é criado automaticamente (`usar_marketplace: true`). Cadastre no painel os
 grupos com o **nome exato** como aparecem na tela de Publicar. Rótulos do app ficam em `MKT` em `casaflow/operador.py`.

@@ -219,6 +219,8 @@ MKT = {
     "fotos": r"Adicionar fotos|Add photos",
     "galeria_item": r"Foto|Imagem|Photo|Image",
     "galeria_ok": r"^Conclu[íi]do$|^Avançar$|^Próximo$|^Adicionar$|^Done$|^Next$",
+    "categoria": r"^Im[óo]veis residenciais para venda",
+    "venda": r"^Para venda$", "locacao": r"^Para (?:alugar|loca[çc][ãa]o)$",
     "tipo": r"^Tipo de propriedade",
     "quartos": r"^Quartos",
     "banheiros": r"^Banheiros",
@@ -231,7 +233,7 @@ MKT = {
     "condominio": r"^Condom[íi]nio",
     "vagas": r"^Vagas de estacionamento",
     "avancar": r"^Avançar$|^Next$",
-    "publicar": r"^Publicar$|^Publish$",
+    "publicar": r"^Postar$|^Publicar$|^Publish$|^Post$",  # tela "Anunciar em mais locais"
     "sucesso": r"Seus classificados|classificado (?:foi )?publicado|em an[áa]lise|Ver classificado|Your listings",
 }
 TIPOS_FB = {  # tipo do portal -> opção do Facebook (regex); a primeira que existir é usada
@@ -305,6 +307,9 @@ def publicar_marketplace(op: Operador, d, n_fotos, grupos=(), ui=MKT, log=lambda
             raise FalhaOperacao("formulário não voltou após escolher as fotos")
 
     # campos na ordem da tela, de cima para baixo
+    fin = ui["locacao"] if "loca" in (d.get("finalidade") or "").lower() else ui["venda"]
+    if not _escolher(op, ui["categoria"], fin, log):
+        raise FalhaOperacao("não consegui escolher 'Para venda/locação'")
     tipo_rx = TIPOS_FB.get((d.get("tipo") or "").lower(), r"^Casa$")
     _escolher(op, ui["tipo"], tipo_rx, log)
     _preencher(op, ui["quartos"], d.get("quartos"), log)
@@ -319,8 +324,9 @@ def publicar_marketplace(op: Operador, d, n_fotos, grupos=(), ui=MKT, log=lambda
             if campo and "EditText" in campo.classe:
                 op.adb.tap(*campo.centro)
             op.adb.texto(d["local"]); time.sleep(2)
+            cidade = d["local"].split(",")[0].strip()
             nos = [x for x in op.observar() if x.clicavel and "EditText" not in x.classe
-                   and re.search(re.escape(d["local"].split(",")[-1].strip()[:12]), x.rotulo(), re.I)]
+                   and re.search(re.escape(cidade), x.rotulo(), re.I)]
             if nos:
                 op.adb.tap(*nos[0].centro); op._respirar()
             else:
@@ -343,7 +349,7 @@ def publicar_marketplace(op: Operador, d, n_fotos, grupos=(), ui=MKT, log=lambda
     # tela final: marcar Marketplace + grupos (só toca no que ainda não está marcado)
     marcados, nao_achados = [], []
     for nome in ["Marketplace"] + list(grupos):
-        rx = rf"^{re.escape(nome)}$"
+        rx = "^" + r"\s+".join(map(re.escape, nome.split())) + "$"  # o app às vezes tem espaços duplos no nome
         n = _rolar_ate(op, rx)
         if not n:
             nao_achados.append(nome); continue

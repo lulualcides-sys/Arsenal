@@ -249,6 +249,14 @@ class Equipe:
         return "\n".join(filter(None, [im["titulo"], preco, im["descricao"],
                                         f"Ref: {im['codigo']}" if im["codigo"] else None]))
 
+    def _marcar_ja_publicados(self):
+        """Códigos publicados à mão pelo usuário (config 'ja_publicados') nunca são publicados pelo sistema."""
+        for cod in self.cfg.get("ja_publicados", []):
+            n = self.db.q("SELECT id FROM imoveis WHERE codigo=? AND status!='publicado'", (cod,))
+            for r in n:
+                self.db.set_status(r["id"], "publicado", "publicado manualmente")
+                self.ag["guardiao"].log(f"{cod} já publicado manualmente: não será republicado", imovel_id=r["id"])
+
     def _pode_publicar_agora(self):
         lim = self.cfg.get("limites", {})
         hoje = time.time() - 86400
@@ -263,8 +271,10 @@ class Equipe:
     def _publicar_pendentes(self):
         if not self.cfg.get("publicacao_automatica", True):
             return
+        self._marcar_ja_publicados()
         pend = self.db.q("""SELECT i.id iid, d.id did, d.nome FROM imoveis i CROSS JOIN destinos d
                             WHERE i.status IN ('conferido','publicado') AND d.ativo=1
+                            AND COALESCE(i.motivo_reprovacao,'') != 'publicado manualmente'
                             AND (d.tipo='marketplace' OR NOT EXISTS (SELECT 1 FROM destinos m WHERE m.tipo='marketplace' AND m.ativo=1))
                             AND i.nota >= ? AND (i.divergencia IS NULL OR ?)
                             AND NOT EXISTS (SELECT 1 FROM publicacoes p WHERE p.imovel_id=i.id AND p.destino_id=d.id
@@ -347,8 +357,8 @@ class Equipe:
         extra = json.loads(im.get("bruto_json") or "{}")
         inteiro = lambda v: str(int(num(v))) if num(v) else None
         area = im.get("area_construida") or extra.get("area_util") or im.get("area_total")
-        local = ", ".join(x for x in (im.get("bairro"), im.get("cidade")) if x) or None
-        return {"tipo": im.get("tipo"), "quartos": inteiro(im.get("dormitorios")), "banheiros": inteiro(im.get("banheiros")),
+        local = f"{im['cidade']}, SP" if im.get("cidade") else None  # o app sugere "CEP Cidade, SP"
+        return {"tipo": im.get("tipo"), "finalidade": extra.get("finalidade"), "quartos": inteiro(im.get("dormitorios")), "banheiros": inteiro(im.get("banheiros")),
                 "preco": inteiro(im.get("preco")), "local": local, "descricao": self._texto(im),
                 "m2": inteiro(area), "iptu": inteiro(extra.get("iptu")), "condominio": inteiro(extra.get("condominio")),
                 "vagas": inteiro(im.get("vagas"))}

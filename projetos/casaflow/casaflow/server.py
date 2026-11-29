@@ -10,7 +10,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 CFG = {"portal": "https://realizacoesimoveismongagua.com.br/", "paginas_listagem": ["https://realizacoesimoveismongagua.com.br/p-imoveis-todos-ordenacao-7.html?page={n}"], "max_paginas": 100, "pausa_portal_s": 1.0,
        "dados": str(RAIZ / "dados"), "intervalo_s": 900, "ollama_url": "http://127.0.0.1:11434",
        "modelo": "qwen2.5vl:7b", "porta": 8765,
-       "publicacao_automatica": True, "nota_minima": 75, "publicar_com_divergencia": False, "min_fotos": 3, "curadoria_visual": True, "verificacao_visual": True, "max_fotos": 10,
+       "publicacao_automatica": True, "nota_minima": 75, "publicar_com_divergencia": False, "ja_publicados": [], "min_fotos": 3, "curadoria_visual": True, "verificacao_visual": True, "max_fotos": 10,
        "limites": {"max_por_dia": 10, "intervalo_min_s": 600}, "pausa_humana_s": [0.8, 2.0]}
 if (RAIZ / "config.json").exists():
     CFG.update(json.loads((RAIZ / "config.json").read_text(encoding="utf-8")))

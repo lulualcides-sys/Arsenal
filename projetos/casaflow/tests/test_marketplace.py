@@ -10,7 +10,8 @@ from tests.celular_simulado import MarketplaceSimulado, ADBMarketplace
 from tests.test_core import FakeSite, LISTA, ficha, FakeOllama, JPG_A, JPG_B
 
 G1, G2 = "Imóveis Mongaguá e Região", "Casas Litoral Sul"
-DADOS = {"tipo": "Casa", "quartos": "2", "banheiros": "1", "preco": "250000", "local": "Itaguaí, Mongaguá",
+G_ESP = "Imóveis  Permutas e Vendas"  # nome real com espaço duplo
+DADOS = {"tipo": "Casa", "quartos": "2", "banheiros": "1", "preco": "250000", "local": "Itanhaém, SP", "finalidade": "Venda",
          "descricao": "CASA EM MONGAGUÁ\nR$ 250.000,00\nCasa com quintal e churrasqueira.", "m2": "80",
          "iptu": "819", "condominio": None, "vagas": "2"}
 
@@ -30,7 +31,8 @@ class Fluxo(unittest.TestCase):
         a = self.cel.anuncios[0]
         self.assertEqual((a["Tipo de propriedade"], a["Quartos"], a["Banheiros"], a["Preço"]), ("Casa", "2", "1", "250000"))
         self.assertEqual((a["Metros quadrados"], a["Imposto Predial e Territorial Urbano"], a["Vagas de estacionamento"]), ("80", "819", "2"))
-        self.assertIn("Mongaguá", a["Endereço da propriedade"])
+        self.assertEqual(a["Endereço da propriedade"], "11740-000 Itanhaém, SP")
+        self.assertEqual(a["Imóveis residenciais para venda ou locação"], "Para venda")
         self.assertEqual(a["Descrição da propriedade"], DADOS["descricao"])  # acentos preservados
         self.assertEqual(a["fotos"], 3); self.assertEqual(a["destinos"], ["Marketplace", G1, G2])
 
@@ -47,9 +49,16 @@ class Fluxo(unittest.TestCase):
         self.assertEqual(r["grupos"], [G1]); self.assertEqual(r["grupos_faltando"], ["Grupo Que Não Existe"])
         self.assertEqual(self.cel.anuncios[0]["destinos"], ["Marketplace", G1])
 
-    def test_nao_desmarca_o_que_ja_estava_marcado(self):
-        o = self.op(); self.cel.marcados["Marketplace"] = True
-        self.pub(o); self.assertIn("Marketplace", self.cel.anuncios[0]["destinos"])
+
+    def test_locacao_escolhe_para_alugar(self):
+        self.pub(self.op(), dados=dict(DADOS, finalidade="Locação"))
+        self.assertEqual(self.cel.anuncios[0]["Imóveis residenciais para venda ou locação"], "Para alugar")
+
+    def test_grupo_ja_marcado_pelo_app_nao_e_desmarcado_e_espaco_duplo(self):
+        o = self.op(); self.cel.grupos_tela.append(G_ESP); self.cel.marcados[G_ESP] = False
+        self.cel.marcados[G1] = True  # o app lembrou da última vez
+        r = self.pub(o, grupos=(G1, "Imóveis Permutas e Vendas"))
+        self.assertEqual(self.cel.anuncios[0]["destinos"], ["Marketplace", G1, G_ESP])
 
     def test_bloqueio_da_meta(self):
         with self.assertRaisesRegex(FalhaOperacao, "Meta"):
@@ -78,6 +87,20 @@ class Pipeline(unittest.TestCase):
         self.assertIn("R$ 450.000,00", a["Descrição da propriedade"])
         self.assertEqual(db.contadores()["publicacoes_confirmadas"], 1)
         eq.ciclo(); self.assertEqual(len(cel.anuncios), 1)
+
+    def test_ja_publicado_manualmente_nao_sai(self):
+        tmp = tempfile.mkdtemp(); site = FakeSite(); base = site.start()
+        site.pages.update({"/": LISTA, "/imovel/casa-1": ficha("A1", "R$ 450.000,00"),
+                           "/imovel/casa-2": ficha("A2", "R$ 300.000,00", foto=False),
+                           "/fotos/a.jpg": JPG_A, "/fotos/b.jpg": JPG_B})
+        kill = KillSwitch(); cel = MarketplaceSimulado(); db = DB(Path(tmp) / "t.db")
+        cfg = {"portal": base, "dados": tmp, "pausa_humana_s": [0, 0], "nota_minima": 0, "min_fotos": 1,
+               "limites": {"max_por_dia": 10, "intervalo_min_s": 0}, "ja_publicados": ["A1"]}
+        eq = Equipe(db, cfg, kill, ADBMarketplace(kill, cel), FakeOllama({}))
+        db.x("INSERT INTO destinos(nome,tipo) VALUES('Marketplace','marketplace')")
+        eq.ciclo()
+        self.assertEqual(cel.anuncios, [])
+        self.assertEqual(db.q("SELECT status FROM imoveis WHERE codigo='A1'")[0]["status"], "publicado")
 
 
 if __name__ == "__main__":

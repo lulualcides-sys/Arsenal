@@ -10,6 +10,7 @@
   "publicacao_automatica": true,
   "nota_minima": 75,
   "publicar_com_divergencia": false,
+  "ja_publicados": ["12.025"],
   "min_fotos": 3,
   "curadoria_visual": true,
   "verificacao_visual": true,

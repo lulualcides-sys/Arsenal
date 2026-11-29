@@ -127,16 +127,19 @@ class MarketplaceSimulado(CelularSimulado):
     """Fluxo real (prints do usuário, 29/11/2026): Marketplace > Vender > Criar classificado > Imóvel residencial >
     formulário longo com rolagem > Avançar > tela com Marketplace + grupos (checkbox) > Publicar.
     Cenários extras: 'sem_preco' (formulário sem campo Preço), 'grupo_inexistente'."""
-    CAMPOS = ["Tipo de propriedade", "Quartos", "Banheiros", "Preço", "Endereço da propriedade",
+    CAMPOS = ["Imóveis residenciais para venda ou locação", "Tipo de propriedade", "Quartos", "Banheiros", "Preço", "Endereço da propriedade",
               "Descrição da propriedade", "Metros quadrados", "Imposto Predial e Territorial Urbano",
               "Condomínio", "Vagas de estacionamento"]
-    LISTAS = {"Tipo de propriedade": ["Apartamento", "Casa", "Casa geminada", "Quarto"],
+    LISTAS = {"Imóveis residenciais para venda ou locação": ["Para venda", "Para alugar"],
+              "Tipo de propriedade": ["Apartamento", "Casa", "Casa geminada", "Quarto"],
               "Vagas de estacionamento": ["0", "1", "2", "3", "4+"]}
 
-    def __init__(self, cenario="normal", fotos_galeria=0, grupos=("Imóveis Mongaguá e Região", "Casas Litoral Sul")):
+    def __init__(self, cenario="normal", fotos_galeria=0, grupos=("Imóveis Mongaguá e Região", "Casas Litoral Sul"),
+                 ja_marcados=()):
         super().__init__(cenario, fotos_galeria)
         self.valores, self.lista_aberta, self.grupos_tela = {}, None, list(grupos)
-        self.marcados = {"Marketplace": False, **{g: False for g in grupos}}
+        # como no app real: Marketplace já vem marcado e o app lembra os grupos da última vez
+        self.marcados = {"Marketplace": True, **{g: g in ja_marcados for g in grupos}}
         self.anuncios = []
         self.rol = 0  # deslocamento vertical do formulário
 
@@ -168,7 +171,7 @@ class MarketplaceSimulado(CelularSimulado):
         if t == "endereco":
             r = [E(self.campos_txt("end") or "Digite o endereço", (40, 200, 1040, 320), "foco_end", "android.widget.EditText")]
             if len(self.campos_txt("end")) > 3:
-                r.append(E(self.campos_txt("end") + ", SP, Brasil", (40, 400, 1040, 520), "escolhe_end"))
+                r.append(E("11740-000 " + self.campos_txt("end"), (40, 400, 1040, 520), "escolhe_end"))
             return r
         if t == "form":
             r = [E("Avançar", (750, 90, 1040, 180), "avancar"), E("Adicionar fotos", (350, 430 - self.rol, 550, 580 - self.rol), "abrir_galeria")]
@@ -180,10 +183,11 @@ class MarketplaceSimulado(CelularSimulado):
                                "android.widget.Button" if lista else "android.widget.EditText"))
             return r
         if t == "publicar":
-            r = [E("Publicar", (750, 90, 1040, 180), "publicar_mkt")]
+            r = [E("Postar", (750, 90, 1040, 180), "publicar_mkt"), E("Anunciar em mais locais", (100, 90, 700, 180), None, "android.widget.TextView")]
             for i, g in enumerate(["Marketplace"] + self.grupos_tela):
                 y = 300 + i * 160
-                r.append(E(g, (40, y, 900, y + 120), f"marca:{g}", "android.widget.TextView"))
+                r.append(E(g, (40, y, 900, y + 80), f"marca:{g}", "android.widget.TextView"))
+                r.append(E("Grupo Público • 9,8 mil membros", (40, y + 80, 900, y + 120), None, "android.widget.TextView"))
                 r.append(E("", (920, y, 1040, y + 120), f"marca:{g}", "android.widget.CheckBox", ck=self.marcados[g]))
             return r
         if t == "sucesso":
@@ -224,7 +228,7 @@ class MarketplaceSimulado(CelularSimulado):
             else: self.foco = c; self.valores[c] = ""
         elif a.startswith("opcao:"): self.valores[self.lista_aberta] = a[6:]; self.tela = "form"
         elif a == "foco_end": self.foco = "end"
-        elif a == "escolhe_end": self.valores["Endereço da propriedade"] = self.campos["end"]; self.tela = "form"
+        elif a == "escolhe_end": self.valores["Endereço da propriedade"] = "11740-000 " + self.campos["end"]; self.tela = "form"
         elif a == "avancar":
             if self.valores.get("Descrição da propriedade"): self.tela = "publicar"
         elif a.startswith("marca:"): g = a[6:]; self.marcados[g] = not self.marcados[g]
