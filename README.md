@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## The Replica skill — 11 skills para recriar apps (29/11/2026)
+
+**[The Replica skill: recon, build, testes, paridade e lançamento](ferramentas/REPLICA-SKILL-CLONAR-APPS-2026-11-29.md)** — [origem oficial Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) (MIT). **Código vinculado como submódulo** em [fontes/ferramentas/replica-skill](fontes/ferramentas/replica-skill) (commit `77c9436`). Recria funcionalidades e fluxos de apps no estilo clean-room. **Não instalado nem executado.** Cautela: não usar para recriar jogos ou apps com nome, personagens ou arte de terceiros.
+
 ## OpenJarvis — agentes de IA locais (19/11/2026)
 
 **[OpenJarvis: framework de agentes pessoais locais — teste, cautelas e piloto](ferramentas/OPENJARVIS-IA-LOCAL-AGENTES-2026-11-19.md)** — [origem oficial open-jarvis/OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (Apache-2.0, Stanford). **Código vinculado como submódulo** em [fontes/ferramentas/openjarvis](fontes/ferramentas/openjarvis) (commit `c3ed63f`). Pacote 1.0.4 instalado e `jarvis doctor` executado em ambiente isolado; **conversa com modelo não testada e nada instalado no PC ou integrado aos projetos**. Cautela: inclui comandos de mineração de cripto (`jarvis mine`/`pearl`), que não devem ser usados.

@@ -105,3 +105,6 @@
 [submodule "fontes/ferramentas/openjarvis"]
 	path = fontes/ferramentas/openjarvis
 	url = https://github.com/open-jarvis/OpenJarvis.git
+[submodule "fontes/ferramentas/replica-skill"]
+	path = fontes/ferramentas/replica-skill
+	url = https://github.com/Jakeschincariol/replica-skill.git
