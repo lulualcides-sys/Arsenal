@@ -13,7 +13,7 @@ Nenhuma dependência Python para instalar.
 
 A qualquer momento: `python -m casaflow.diagnostico` mostra o que está pronto e como corrigir o que falta
 (celular, Facebook, teclado de acentos, leitura de tela, Ollama, modelo, GPU, portal).
-Testes: `python -m unittest tests.test_marketplace tests.test_curador tests.test_portal_real tests.test_core tests.test_android` (49 testes)
+Testes: `python -m unittest tests.test_marketplace tests.test_curador tests.test_portal_real tests.test_core tests.test_android` (48 testes)
 
 **Primeiro teste no celular — recomendado:** cadastre **um** grupo de teste seu (ou um grupo vazio criado por você),
 deixe `limites.max_por_dia` em 1 e acompanhe a tela. Os rótulos do app (“Escreva algo…”, “Publicar”) ficam em
