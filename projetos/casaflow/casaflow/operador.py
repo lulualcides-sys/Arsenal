@@ -21,6 +21,8 @@ class No:
     y1: int
     x2: int
     y2: int
+    marcavel: bool = False
+    marcado: bool = False
 
     @property
     def centro(self):
@@ -38,7 +40,8 @@ def ler_arvore(xml):
         if not m:
             continue
         nos.append(No(n.get("text", ""), n.get("content-desc", ""), n.get("resource-id", ""), n.get("class", ""),
-                      n.get("clickable") == "true", *map(int, m.groups())))
+                      n.get("clickable") == "true", *map(int, m.groups()),
+                      n.get("checkable") == "true", n.get("checked") == "true"))
     return nos
 
 
@@ -115,6 +118,8 @@ class Operador:
         else:
             xy = self.localizar_visual(descricao_visual or padrao)
             if not xy:
+                if self.achar(FB["bloqueio"]):  # a tela mudou para verificação/limite da Meta
+                    raise FalhaOperacao("A Meta exibiu verificação/limite: parado para intervenção humana (não contornamos)")
                 raise FalhaOperacao(f"elemento não encontrado: {padrao}")
             self.adb.tap(*xy)
             self.log(f"toque visual em {descricao_visual or padrao} {xy}", "aviso")
@@ -202,3 +207,169 @@ def publicar_em_grupo(op: Operador, grupo, texto, n_fotos, ui=FB):
     confirmado = op.esperar(trecho, 20, sem_campos=True) is not None
     checar_bloqueio()
     return {"confirmado": confirmado, "metodo": "arvore_ui" if confirmado else None}
+
+
+# ======================= MARKETPLACE: classificado de imóvel =======================
+# Rótulos vistos no app (pt-BR) em 29/11/2026, a partir dos prints do usuário.
+MKT = {
+    "aba": r"^Marketplace$",
+    "vender": r"^Vender$|^Sell$",
+    "criar": r"Criar classificado|Create listing",
+    "imovel": r"Im[óo]vel residencial para venda|Property for sale or rent",
+    "fotos": r"Adicionar fotos|Add photos",
+    "galeria_item": r"Foto|Imagem|Photo|Image",
+    "galeria_ok": r"^Conclu[íi]do$|^Avançar$|^Próximo$|^Adicionar$|^Done$|^Next$",
+    "tipo": r"^Tipo de propriedade",
+    "quartos": r"^Quartos",
+    "banheiros": r"^Banheiros",
+    "preco": r"^Pre[çc]o",
+    "endereco": r"^Endere[çc]o da propriedade",
+    "endereco_busca": r"Endere[çc]o|Pesquis|Digite",
+    "descricao": r"Descri[çc][ãa]o da propriedade",
+    "m2": r"^Metros quadrados",
+    "iptu": r"^Imposto Predial",
+    "condominio": r"^Condom[íi]nio",
+    "vagas": r"^Vagas de estacionamento",
+    "avancar": r"^Avançar$|^Next$",
+    "publicar": r"^Publicar$|^Publish$",
+    "sucesso": r"Seus classificados|classificado (?:foi )?publicado|em an[áa]lise|Ver classificado|Your listings",
+}
+TIPOS_FB = {  # tipo do portal -> opção do Facebook (regex); a primeira que existir é usada
+    "apartamento": r"^Apartamento", "cobertura": r"^Apartamento", "flat": r"^Apartamento", "kitnet": r"^Apartamento",
+    "sobrado": r"^Casa geminada|^Sobrado|^Casa$", "casa": r"^Casa$", "chácara": r"^Casa$", "chacara": r"^Casa$",
+}
+
+
+def _rolar_ate(op, padrao, voltas=8, editavel=False):
+    """Procura descendo e, se não achar, subindo (o formulário é longo)."""
+    n = op.achar(padrao, editavel=editavel)
+    for sentido in (True, False):
+        for _ in range(voltas):
+            if n:
+                return n
+            op.rolar(para_baixo=sentido)
+            n = op.achar(padrao, editavel=editavel)
+    return n
+
+
+def _preencher(op, padrao, valor, log):
+    if valor in (None, ""):
+        return False
+    n = _rolar_ate(op, padrao)
+    if not n:
+        log(f"campo opcional não encontrado: {padrao}", "aviso"); return False
+    op.adb.tap(*n.centro); op._respirar()
+    op.adb.texto(str(valor)); op._respirar()
+    return True
+
+
+def _escolher(op, padrao_campo, padrao_opcao, log):
+    n = _rolar_ate(op, padrao_campo)
+    if not n:
+        log(f"lista não encontrada: {padrao_campo}", "aviso"); return False
+    op.adb.tap(*n.centro); op._respirar()
+    o = op.esperar(padrao_opcao, 6, sem_campos=True)
+    if not o:
+        op.voltar(); log(f"opção '{padrao_opcao}' não existe em {padrao_campo}", "aviso"); return False
+    op.adb.tap(*o.centro); op._respirar()
+    return True
+
+
+def publicar_marketplace(op: Operador, d, n_fotos, grupos=(), ui=MKT, log=lambda m, n="info": None):
+    """d: tipo, quartos, banheiros, preco, local, descricao, m2, iptu, condominio, vagas (strings; None = pula).
+    Só preenche com dados do portal. Retorna {'confirmado': bool, 'metodo': str|None}."""
+    def checar_bloqueio():
+        if op.achar(FB["bloqueio"]):
+            raise FalhaOperacao("A Meta exibiu verificação/limite: parado para intervenção humana (não contornamos)")
+
+    op.adb.abrir_app(FB["pacote"])
+    if not op.esperar(f"{ui['aba']}|{FB['bloqueio']}", 20):
+        raise FalhaOperacao("Facebook não abriu")
+    checar_bloqueio()
+    op.tocar(ui["aba"], "ícone da loja (Marketplace) na barra superior")
+    op.tocar(ui["vender"], "botão Vender")
+    op.tocar(ui["criar"], "botão azul Criar classificado")
+    op.tocar(ui["imovel"], "opção Imóvel residencial para venda ou locação")
+    checar_bloqueio()
+
+    # fotos primeiro (topo do formulário)
+    if n_fotos:
+        op.tocar(ui["fotos"], "botão Adicionar fotos")
+        nos = [n for n in op.observar() if re.search(ui["galeria_item"], n.rotulo(), re.I) and n.clicavel]
+        if len(nos) < n_fotos:
+            raise FalhaOperacao(f"galeria mostra {len(nos)} fotos, esperado {n_fotos}")
+        for n in nos[:n_fotos]:  # mais recentes = as enviadas agora, na ordem da curadoria
+            op.adb.kill.check(); op.adb.tap(*n.centro); time.sleep(0.3)
+        op.tocar(ui["galeria_ok"])
+        if not op.esperar(ui["tipo"], 15):
+            raise FalhaOperacao("formulário não voltou após escolher as fotos")
+
+    # campos na ordem da tela, de cima para baixo
+    tipo_rx = TIPOS_FB.get((d.get("tipo") or "").lower(), r"^Casa$")
+    _escolher(op, ui["tipo"], tipo_rx, log)
+    _preencher(op, ui["quartos"], d.get("quartos"), log)
+    _preencher(op, ui["banheiros"], d.get("banheiros"), log)
+    if d.get("preco") and not _preencher(op, ui["preco"], d["preco"], log):
+        log("sem campo de preço neste formulário: o preço segue na descrição", "aviso")
+    if d.get("local"):
+        n = _rolar_ate(op, ui["endereco"])
+        if n:
+            op.adb.tap(*n.centro); op._respirar()
+            campo = op.esperar(ui["endereco_busca"], 8, editavel=True)
+            if campo and "EditText" in campo.classe:
+                op.adb.tap(*campo.centro)
+            op.adb.texto(d["local"]); time.sleep(2)
+            nos = [x for x in op.observar() if x.clicavel and "EditText" not in x.classe
+                   and re.search(re.escape(d["local"].split(",")[-1].strip()[:12]), x.rotulo(), re.I)]
+            if nos:
+                op.adb.tap(*nos[0].centro); op._respirar()
+            else:
+                op.voltar(); log(f"endereço '{d['local']}' sem sugestão; seguiu sem endereço", "aviso")
+    if not _preencher(op, ui["descricao"], d.get("descricao"), log):
+        raise FalhaOperacao("campo de descrição não encontrado")
+    _preencher(op, ui["m2"], d.get("m2"), log)
+    _preencher(op, ui["iptu"], d.get("iptu"), log)
+    _preencher(op, ui["condominio"], d.get("condominio"), log)
+    if d.get("vagas"):
+        _escolher(op, ui["vagas"], rf"^{re.escape(str(d['vagas']))}\b", log)
+    checar_bloqueio()
+
+    op.tocar(ui["avancar"], "botão Avançar no canto superior direito", rolar=False)
+    if not op.esperar(ui["publicar"], 15, sem_campos=True):
+        faltando = [n.rotulo() for n in op.observar() if re.search(r"obrigat|required|insira|informe", n.rotulo(), re.I)]
+        raise FalhaOperacao("não chegou na tela de publicar" + (f": {faltando[:2]}" if faltando else ""))
+    checar_bloqueio()
+
+    # tela final: marcar Marketplace + grupos (só toca no que ainda não está marcado)
+    marcados, nao_achados = [], []
+    for nome in ["Marketplace"] + list(grupos):
+        rx = rf"^{re.escape(nome)}$"
+        n = _rolar_ate(op, rx)
+        if not n:
+            nao_achados.append(nome); continue
+        if not _marcado(op.observar(), n):
+            op.adb.tap(*n.centro); op._respirar()
+        n2 = op.achar(rx)
+        if n2 and _marcado(op.observar(), n2):
+            marcados.append(nome)
+        else:
+            nao_achados.append(nome)
+    if "Marketplace" not in marcados:
+        raise FalhaOperacao("não consegui marcar o Marketplace na tela de publicar")
+    if nao_achados:
+        log(f"grupos não encontrados/marcados: {', '.join(nao_achados)}", "aviso")
+    pub = _rolar_ate(op, ui["publicar"])
+    op.adb.tap(*pub.centro); op._respirar()
+    if not op.esperar_sumir(ui["publicar"], 20):
+        raise FalhaOperacao("a tela de publicar continua aberta")
+    checar_bloqueio()
+    ok = op.esperar(ui["sucesso"], 20, sem_campos=True) is not None
+    return {"confirmado": ok, "metodo": "arvore_ui" if ok else None, "grupos": [m for m in marcados if m != "Marketplace"],
+            "grupos_faltando": nao_achados}
+
+
+def _marcado(nos, alvo):
+    """Caixa de seleção na mesma linha do rótulo (o app separa texto e checkbox)."""
+    cy = alvo.centro[1]
+    linha = [n for n in nos if n.marcavel and n.y1 <= cy <= n.y2]
+    return any(n.marcado for n in linha) or alvo.marcado

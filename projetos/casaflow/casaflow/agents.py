@@ -265,6 +265,7 @@ class Equipe:
             return
         pend = self.db.q("""SELECT i.id iid, d.id did, d.nome FROM imoveis i CROSS JOIN destinos d
                             WHERE i.status IN ('conferido','publicado') AND d.ativo=1
+                            AND (d.tipo='marketplace' OR NOT EXISTS (SELECT 1 FROM destinos m WHERE m.tipo='marketplace' AND m.ativo=1))
                             AND i.nota >= ? AND (i.divergencia IS NULL OR ?)
                             AND NOT EXISTS (SELECT 1 FROM publicacoes p WHERE p.imovel_id=i.id AND p.destino_id=d.id
                                             AND p.status IN ('confirmado','bloqueado'))
@@ -306,7 +307,14 @@ class Equipe:
         op = Operador(self.adb, self.ollama, log, tuple(self.cfg.get("pausa_humana_s", (0.8, 2.0))))
         try:
             self.adb.limpar_fotos(); self.adb.enviar_fotos(fotos)
-            r = publicar_em_grupo(op, dest["nome"], self._texto(im), len(fotos))
+            if dest["tipo"] == "marketplace":
+                from .operador import publicar_marketplace
+                grupos = [g["nome"] for g in self.db.q("SELECT nome FROM destinos WHERE tipo='grupo' AND ativo=1")]
+                r = publicar_marketplace(op, self._dados_marketplace(im), len(fotos), grupos, log=log)
+                if r.get("grupos"):
+                    log(f"compartilhado em {len(r['grupos'])} grupo(s): {', '.join(r['grupos'])}")
+            else:
+                r = publicar_em_grupo(op, dest["nome"], self._texto(im), len(fotos))
         except FalhaOperacao as e:
             bloqueio = "Meta" in str(e)
             pub("bloqueado" if bloqueio else "falhou")
@@ -332,6 +340,18 @@ class Equipe:
             pub("falhou", ev)
             self.ag["guardiao"].log(f"publicação em {dest['nome']} NÃO confirmada", "aviso", iid)
         return r
+
+    def _dados_marketplace(self, im):
+        """Campos do formulário do Marketplace, todos vindos do portal; o que faltar fica em branco."""
+        from .curador import num
+        extra = json.loads(im.get("bruto_json") or "{}")
+        inteiro = lambda v: str(int(num(v))) if num(v) else None
+        area = im.get("area_construida") or extra.get("area_util") or im.get("area_total")
+        local = ", ".join(x for x in (im.get("bairro"), im.get("cidade")) if x) or None
+        return {"tipo": im.get("tipo"), "quartos": inteiro(im.get("dormitorios")), "banheiros": inteiro(im.get("banheiros")),
+                "preco": inteiro(im.get("preco")), "local": local, "descricao": self._texto(im),
+                "m2": inteiro(area), "iptu": inteiro(extra.get("iptu")), "condominio": inteiro(extra.get("condominio")),
+                "vagas": inteiro(im.get("vagas"))}
 
     def _evidencia(self, iid, did, tag):
         try:

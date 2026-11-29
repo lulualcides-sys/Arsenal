@@ -20,6 +20,8 @@ def montar(cfg=CFG):
     db = DB(Path(cfg["dados"]) / "casaflow.db")
     kill = KillSwitch()
     eq = Equipe(db, cfg, kill, ADB(kill), Ollama(cfg["ollama_url"], cfg["modelo"]))
+    if cfg.get("usar_marketplace", True):  # anúncio no Marketplace; grupos são marcados na tela final
+        db.x("INSERT OR IGNORE INTO destinos(nome,tipo) VALUES('Marketplace','marketplace')")
     return eq
 
 
