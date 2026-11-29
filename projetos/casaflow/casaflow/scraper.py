@@ -8,7 +8,7 @@ import re, json, hashlib, html, urllib.request, urllib.parse
 from html.parser import HTMLParser
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) CasaFlow/0.1"
-PADRAO_LINK_IMOVEL = re.compile(r"/(imovel|imoveis|detalhe|propriedade)[/-]", re.I)
+PADRAO_LINK_IMOVEL = re.compile(r"/(imovel|imoveis|detalhe|propriedade)[/-]|/\d{6,}-[a-z0-9-]+\.html$", re.I)
 
 
 def baixar(url, timeout=30):
@@ -86,6 +86,76 @@ def _rotulo(texto, *nomes):
 
 def extrair_imovel(url, html_bytes):
     p = parse(html_bytes)
+    if any(t.startswith("Detalhes do imóvel") for t in p.texto):
+        return _extrair_microsistec(url, p)
+    return _extrair_generico(url, p)
+
+
+# ---------- adaptador do portal (plataforma Microsistec/imob.online), validado em 29/11/2026 ----------
+_ROTULOS = {"dormitório(s)": "dormitorios", "sendo suíte(s)": "suites", "suíte(s)": "suites",
+            "banheiro(s)": "banheiros", "vaga(s)": "vagas", "área (const.)": "area_construida",
+            "área (total)": "area_total", "área (útil)": "area_util", "iptu": "iptu", "dimensões": "dimensoes",
+            "sala(s)": "salas", "cozinha(s)": "cozinhas", "condomínio": "condominio"}
+_FIM_DETALHES = ("Proximidades", "Características", "Valores podem", "Eu quero mais")
+_CONTATO = re.compile(r"im[óo]vel:\s*(?P<tipo>[^,]+),\s*(?P<fin>[^,]+?)\s+em\s+(?P<cidade>.+?)"
+                      r"(?:\s+no bairro\s+(?P<bairro>.+?))?\s+valor:\s*(?P<preco>.+?)\s+Ref\.\s*(?P<ref>[\w.\-]+)", re.I)
+
+
+def _foto_original(u):
+    u = u.replace("/resized/", "/")
+    return re.sub(r"(\.(?:jpe?g|png|webp))/[a-z]+\.(?:jpe?g|png|webp)$", r"\1", u, flags=re.I)
+
+
+def _extrair_microsistec(url, p):
+    d = {k: None for k in ["codigo", "titulo", "descricao", "preco", "cidade", "bairro", "endereco", "tipo",
+                           "dormitorios", "suites", "banheiros", "vagas", "area_construida", "area_total"]}
+    d["url"] = url
+    t = p.texto
+    i = next(k for k, x in enumerate(t) if x.startswith("Detalhes do imóvel"))
+    m = re.search(r"C[óo]d\.\s*(\S+)", t[i])
+    d["codigo"] = m.group(1) if m else None
+    k = i + 1
+    while k + 1 < len(t) and not t[k].startswith(_FIM_DETALHES):
+        campo = _ROTULOS.get(t[k].strip().lower())
+        if campo:
+            v = t[k + 1].strip()
+            if v.lower() in ("m²", "m2"):  # valor vazio no portal: só a unidade
+                d[campo] = None; k += 2
+            elif _ROTULOS.get(v.lower()) or v.startswith(_FIM_DETALHES):
+                d[campo] = None; k += 1  # rótulo sem valor
+            else:
+                d[campo] = v; k += 2
+        else:
+            k += 1
+    for ld in p.jsonld:
+        for item in (ld if isinstance(ld, list) else [ld]):
+            if isinstance(item, dict) and item.get("@type") == "IndividualProduct":
+                d["titulo"] = item.get("name")
+                d["descricao"] = item.get("description")  # descrição original completa
+    for x in t:
+        m = _CONTATO.search(x)
+        if m:
+            d["tipo"], d["finalidade"] = m["tipo"].strip(), m["fin"].strip()
+            d["cidade"], d["bairro"] = m["cidade"].strip(), (m["bairro"] or "").strip() or None
+            d["preco"] = m["preco"].strip()  # exatamente como o portal exibe
+            d["codigo"] = d["codigo"] or m["ref"].strip(" .")
+            break
+    capa = p.meta.get("og:image", "")
+    m = re.search(r"/properties/photos/(\d+)/", capa)
+    fotos = []
+    if m:
+        pasta = f"/properties/photos/{m.group(1)}/"
+        for src in [capa] + p.imgs + re.findall(r"https://vault\.imob\.online/[^\"' )]+", " ".join(p.imgs + list(p.meta.values()))):
+            if pasta in src:
+                u = _foto_original(src)
+                if u not in fotos:
+                    fotos.append(u)
+    d["fotos"] = fotos
+    h = hashlib.sha256(json.dumps({k: v for k, v in d.items()}, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    return d, h
+
+
+def _extrair_generico(url, p):
     texto = html.unescape(" ".join(p.texto))
     d = {k: None for k in ["codigo", "titulo", "descricao", "preco", "cidade", "bairro", "endereco", "tipo",
                            "dormitorios", "suites", "banheiros", "vagas", "area_construida", "area_total"]}

@@ -27,9 +27,10 @@ open source **ADBKeyboard** como teclado ativo (`input text` do Android não ace
 | Ollama: baixar modelo pelo painel (“Preparar modelo”), descarregar da VRAM após publicar | ✅ código; ❌ não testado com Ollama real |
 
 ## NÃO verificado ainda
-- **Portal real**: o ambiente de desenvolvimento não tinha acesso ao site. Os extratores são heurísticos
-  (JSON-LD, `og:`, rótulos em português). Primeiro passo no seu PC: rodar um ciclo e conferir os campos;
-  ajustar `PADRAO_LINK_IMOVEL` e `_rotulo` em `casaflow/scraper.py` se necessário.
+- ~~Portal real~~ **validado em 29/11/2026**: leitor específico da plataforma do site (seção “Detalhes do imóvel”,
+  JSON-LD e mensagem de contato). Radar percorre o catálogo (`?page=N`, ~74 páginas, ~1.300 imóveis, 1 s entre páginas).
+  Fotos originais vêm de `vault.imob.online` (sem a versão reduzida). Observação: muitas fotos do portal já são pequenas
+  (ex.: 345×768) — é o arquivo que a imobiliária enviou; não há versão maior.
 - ADB, scrcpy, Ollama e RTX 2060 reais.
 
 ## Publicação no Facebook (fase 4/6) — automática
@@ -52,7 +53,7 @@ Textos da interface ficam no dicionário `FB` em `casaflow/operador.py`. Se o ap
 (ex.: “Escreva algo…”), ajusta-se ali.
 
 ## Testes
-`python -m unittest tests.test_core tests.test_android -v` — 16 testes. `tests/celular_simulado.py` emula
+`python -m unittest tests.test_portal_real tests.test_core tests.test_android -v` — 19 testes (3 com páginas reais do portal salvas em `tests/fixtures`). `tests/celular_simulado.py` emula
 os comandos adb reais (tap, input text, keyevent, swipe, uiautomator dump, monkey, push, ADBKeyboard),
 cobrindo: publicação com acentos e fotos, grupo abaixo da dobra, campo de busca com texto antigo, botão
 Publicar que não responde (não vira sucesso), tela de verificação da Meta (pausa a equipe), galeria incompleta,

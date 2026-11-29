@@ -1,6 +1,8 @@
 {
   "portal": "https://realizacoesimoveismongagua.com.br/",
-  "paginas_listagem": [],
+  "paginas_listagem": ["https://realizacoesimoveismongagua.com.br/p-imoveis-todos-ordenacao-7.html?page={n}"],
+  "max_paginas": 100,
+  "pausa_portal_s": 1.0,
   "intervalo_s": 900,
   "ollama_url": "http://127.0.0.1:11434",
   "modelo": "qwen2.5vl:7b",

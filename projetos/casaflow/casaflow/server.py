@@ -7,7 +7,7 @@ from .android import KillSwitch, ADB, Ollama, Interrompido
 from .agents import Equipe
 
 RAIZ = Path(__file__).resolve().parent.parent
-CFG = {"portal": "https://realizacoesimoveismongagua.com.br/", "paginas_listagem": [],
+CFG = {"portal": "https://realizacoesimoveismongagua.com.br/", "paginas_listagem": ["https://realizacoesimoveismongagua.com.br/p-imoveis-todos-ordenacao-7.html?page={n}"], "max_paginas": 100, "pausa_portal_s": 1.0,
        "dados": str(RAIZ / "dados"), "intervalo_s": 900, "ollama_url": "http://127.0.0.1:11434",
        "modelo": "qwen2.5vl:7b", "porta": 8765,
        "publicacao_automatica": True, "verificacao_visual": True, "max_fotos": 10,

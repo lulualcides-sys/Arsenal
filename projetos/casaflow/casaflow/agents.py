@@ -107,15 +107,28 @@ class Equipe:
         self._publicar_pendentes()
         return len(urls)
 
+    def _paginas(self, base):
+        yield base
+        for p in self.cfg.get("paginas_listagem", []):
+            if "{n}" not in p:
+                yield p; continue
+            for n in range(1, int(self.cfg.get("max_paginas", 100)) + 1):
+                yield p.replace("{n}", str(n))
+
     def _radar(self, base):
-        paginas = [base] + self.cfg.get("paginas_listagem", [])
-        achados, novos = [], 0
-        for p in paginas:
+        achados, novos, vazias = [], 0, 0
+        for p in self._paginas(base):
             self.kill.check()
-            for u in scraper.listar_imoveis(p, scraper.baixar(p)):
+            links = [u for u in scraper.listar_imoveis(p, scraper.baixar(p)) if u not in achados]
+            if "{n}" in "".join(self.cfg.get("paginas_listagem", [])) and p != base:
+                vazias = vazias + 1 if not links else 0
+                if vazias >= 2:  # fim da paginação
+                    break
+            for u in links:
                 iid, novo = self.db.registrar_url(u)
                 novos += novo
                 achados.append(u)
+            time.sleep(self.cfg.get("pausa_portal_s", 1.0))  # educado com o servidor da imobiliária
         self.ag["radar"].log(f"{len(achados)} anúncios no portal, {novos} novos")
         return achados
 
