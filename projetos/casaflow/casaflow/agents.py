@@ -9,6 +9,7 @@ AGENTES = {
     "captador":   {"nome": "Captador",   "papel": "Extrai texto, preço, local e características originais", "cor": "#a78bfa", "andar": 2},
     "fotografo":  {"nome": "Fotógrafo",  "papel": "Baixa fotos originais e elimina duplicadas", "cor": "#f472b6", "andar": 1},
     "conferente": {"nome": "Conferente", "papel": "Reconfere dados com o portal e barra anúncios incompletos", "cor": "#facc15", "andar": 1},
+    "curador":    {"nome": "Curador",    "papel": "Ranqueia oportunidades (R$/m² vs mercado) e escolhe as melhores fotos", "cor": "#2dd4bf", "andar": 1},
     "publicador": {"nome": "Publicador", "papel": "Prepara a publicação no Android e verifica o resultado", "cor": "#4ade80", "andar": 0},
     "guardiao":   {"nome": "Guardião",   "papel": "Duplicidade, histórico, falhas e recuperação", "cor": "#fb923c", "andar": 0},
 }
@@ -103,6 +104,7 @@ class Equipe:
             self._trabalhar("fotografo", f"fotos do imóvel #{iid}", lambda: self._fotos(iid), iid)
         for iid in [r["id"] for r in self.db.q("SELECT id FROM imoveis WHERE status='fotografado'")]:
             self._trabalhar("conferente", f"conferir imóvel #{iid}", lambda: self._conferir(iid), iid)
+        self._trabalhar("curador", "ranquear oportunidades", self._curar)
         self._trabalhar("guardiao", "auditar pendências", self._auditar)
         self._publicar_pendentes()
         return len(urls)
@@ -179,6 +181,50 @@ class Equipe:
             self.db.set_status(iid, "conferido")
             self.ag["conferente"].log("conferido e aprovado", imovel_id=iid)
 
+    def _nota_visual(self, caminho):
+        """Atratividade da foto para anúncio (0-100) pelo modelo de visão; None se indisponível."""
+        if not self.cfg.get("curadoria_visual", True):
+            return None
+        try:
+            r = self.ollama.ver(Path(caminho).read_bytes(),
+                "Avalie esta foto para um anúncio de venda de imóvel. Considere se mostra algo atrativo (fachada, "
+                "vista, sala, área de lazer, varanda) e se está bem enquadrada. Banheiro/corredor vazio valem menos. "
+                'Responda JSON {"nota": 0..10, "o_que_mostra": "..."}')
+            return max(0.0, min(10.0, float(r["nota"]))) * 10
+        except Exception:
+            return None
+
+    def _curar(self):
+        from . import curador
+        c = self.ag["curador"]
+        # 1) fotos ainda não avaliadas
+        visual_ok = None
+        for f in self.db.q("SELECT id, caminho_local FROM fotos WHERE caminho_local IS NOT NULL AND qualidade IS NULL"):
+            self.kill.check()
+            nota, ok, motivos = curador.avaliar_foto(f["caminho_local"])
+            if ok and visual_ok is not False:
+                v = self._nota_visual(f["caminho_local"])
+                visual_ok = v is not None
+                if v is not None:
+                    nota = round(nota * 0.4 + v * 0.6, 1); motivos.append(f"visão: {v:.0f}")
+            self.db.x("UPDATE fotos SET qualidade=?, aprovada=?, motivos=? WHERE id=?",
+                      (nota, int(ok), "; ".join(motivos), f["id"]))
+        # 2) nota de oportunidade (recalcula todos: a mediana muda conforme o catálogo cresce)
+        todos = self.db.q("SELECT * FROM imoveis WHERE status NOT IN ('encontrado')")
+        med = curador.comparaveis(todos)
+        for im in todos:
+            if im["status"] not in ("conferido", "publicado"):
+                continue
+            fotos = [(r["qualidade"] or 0, bool(r["aprovada"])) for r in self.db.q(
+                "SELECT qualidade, aprovada FROM fotos WHERE imovel_id=? AND caminho_local IS NOT NULL", (im["id"],))]
+            nota, motivos, alerta = curador.nota_imovel(im, fotos, med)
+            self.db.x("UPDATE imoveis SET nota=?, nota_motivos=?, alerta=? WHERE id=?",
+                      (nota, json.dumps(motivos, ensure_ascii=False), alerta, im["id"]))
+        top = self.db.q("SELECT codigo, nota FROM imoveis WHERE nota IS NOT NULL ORDER BY nota DESC LIMIT 3")
+        c.log(f"{len(med)} grupos de comparação; top: " + ", ".join(f"{t['codigo']} ({t['nota']})" for t in top))
+        if visual_ok is False:
+            c.log("modelo de visão indisponível: notas de foto só técnicas", "aviso")
+
     def _auditar(self):
         presas = self.db.q("SELECT COUNT(*) n FROM tarefas WHERE status='executando' AND iniciado_em < ?", (time.time() - 3600,))[0]["n"]
         if presas:
@@ -211,9 +257,10 @@ class Equipe:
             return
         pend = self.db.q("""SELECT i.id iid, d.id did, d.nome FROM imoveis i CROSS JOIN destinos d
                             WHERE i.status IN ('conferido','publicado') AND d.ativo=1
+                            AND i.nota >= ? AND i.alerta IS NULL
                             AND NOT EXISTS (SELECT 1 FROM publicacoes p WHERE p.imovel_id=i.id AND p.destino_id=d.id
                                             AND p.status IN ('confirmado','bloqueado'))
-                            ORDER BY i.id, d.id""")
+                            ORDER BY i.nota DESC, d.id""", (self.cfg.get("nota_minima", 75),))
         for p in pend:
             ok, motivo = self._pode_publicar_agora()
             if not ok:
@@ -234,8 +281,11 @@ class Equipe:
             raise ValueError("imóvel não está conferido")
         im = im[0]
         dest = self.db.q("SELECT * FROM destinos WHERE id=?", (destino_id,))[0]
-        fotos = [r["caminho_local"] for r in self.db.q(
-            "SELECT caminho_local FROM fotos WHERE imovel_id=? AND caminho_local IS NOT NULL ORDER BY id", (iid,))]
+        fotos = [r["caminho_local"] for r in self.db.q(  # só aprovadas, a melhor primeiro (vira a capa)
+            "SELECT caminho_local FROM fotos WHERE imovel_id=? AND caminho_local IS NOT NULL AND aprovada=1 "
+            "ORDER BY qualidade DESC", (iid,))]
+        if len(fotos) < self.cfg.get("min_fotos", 3):
+            raise ValueError(f"só {len(fotos)} fotos boas; mínimo {self.cfg.get('min_fotos', 3)}")
         fotos = fotos[: self.cfg.get("max_fotos", 10)]
         agora = time.time()
         self.db.x("INSERT INTO publicacoes(imovel_id,destino_id,status,criado_em) VALUES(?,?,'executando',?) "

@@ -6,6 +6,13 @@ from casaflow import scraper
 from casaflow.android import KillSwitch, Interrompido, ADB
 from casaflow.agents import Equipe
 
+import io
+from PIL import Image as _I, ImageDraw as _D
+def _jpg(cor):
+    im = _I.new("RGB", (1280, 960), (200, 200, 200)); d = _D.Draw(im)
+    for i in range(0, 1280, 40): d.rectangle([i, 0, i + 20, 960], fill=cor)
+    b = io.BytesIO(); im.save(b, "JPEG"); return b.getvalue()
+JPG_A, JPG_B = _jpg((40, 60, 90)), _jpg((90, 40, 60))
 LISTA = b'<a href="/imovel/casa-1">c1</a><a href="/imovel/casa-2">c2</a><a href="/contato">x</a><a href="https://outro.com/imovel/z">y</a>'
 def ficha(cod, preco, foto=True):
     img = '<img src="/fotos/a.jpg"><img src="/fotos/b.jpg"><img src="/logo.png">' if foto else ''
@@ -43,7 +50,7 @@ class T(unittest.TestCase):
         s.base = s.site.start()
         s.site.pages.update({"/": LISTA, "/imovel/casa-1": ficha("A1", "R$ 450.000,00"),
                              "/imovel/casa-2": ficha("A2", "R$ 300.000,00", foto=False),
-                             "/fotos/a.jpg": b"\xff\xd8img-a", "/fotos/b.jpg": b"\xff\xd8img-a"})  # b duplicada de a
+                             "/fotos/a.jpg": JPG_A, "/fotos/b.jpg": JPG_A})  # b duplicada de a
         s.kill = KillSwitch(); s.db = DB(Path(s.tmp)/"t.db")
         s.eq = Equipe(s.db, {"portal": s.base, "dados": s.tmp}, s.kill, FakeADB(s.kill), FakeOllama({"publicado": True}))
 

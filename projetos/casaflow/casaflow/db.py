@@ -57,6 +57,13 @@ class DB:
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA journal_mode=WAL")
         self.conn.executescript(SCHEMA)
+        for tabela, col in (("fotos", "qualidade REAL"), ("fotos", "aprovada INTEGER"), ("fotos", "motivos TEXT"),
+                            ("imoveis", "nota REAL"), ("imoveis", "nota_motivos TEXT"), ("imoveis", "alerta TEXT")):
+            try:
+                self.conn.execute(f"ALTER TABLE {tabela} ADD COLUMN {col}")
+            except sqlite3.OperationalError:
+                pass  # já existe
+        self.conn.commit()
         self.lock = threading.RLock()
 
     def q(self, sql, args=()):
@@ -104,13 +111,14 @@ class DB:
         return bool(self.q("SELECT 1 FROM publicacoes WHERE imovel_id=? AND destino_id=? AND status='confirmado'",
                            (imovel_id, destino_id)))
 
-    def contadores(self):
+    def contadores(self, nota_minima=75):
         one = lambda s: self.q(s)[0]["n"]
         return {
             "imoveis": one("SELECT COUNT(*) n FROM imoveis"),
             "captados": one("SELECT COUNT(*) n FROM imoveis WHERE status NOT IN ('encontrado')"),
             "fotos": one("SELECT COUNT(*) n FROM fotos WHERE caminho_local IS NOT NULL"),
             "conferidos": one("SELECT COUNT(*) n FROM imoveis WHERE status IN ('conferido','publicado')"),
+            "oportunidades": self.q("SELECT COUNT(*) n FROM imoveis WHERE status IN ('conferido','publicado') AND nota >= ? AND alerta IS NULL", (nota_minima,))[0]["n"],
             "reprovados": one("SELECT COUNT(*) n FROM imoveis WHERE status='reprovado'"),
             "publicacoes_confirmadas": one("SELECT COUNT(*) n FROM publicacoes WHERE status='confirmado'"),
             "destinos_processados": one("SELECT COUNT(DISTINCT destino_id) n FROM publicacoes WHERE status='confirmado'"),

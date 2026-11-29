@@ -7,7 +7,7 @@ from casaflow.android import KillSwitch, Interrompido
 from casaflow.agents import Equipe
 from casaflow.operador import Operador, publicar_em_grupo, FalhaOperacao, ler_arvore
 from tests.celular_simulado import CelularSimulado, ADBSimulado
-from tests.test_core import FakeSite, LISTA, ficha, FakeOllama
+from tests.test_core import FakeSite, LISTA, ficha, FakeOllama, JPG_A, JPG_B
 
 GRUPO = "Imóveis Mongaguá e Região"
 TEXTO = "Casa A1 Mongaguá\nR$ 450.000,00\nLinda casa perto da praia."
@@ -69,11 +69,11 @@ class PipelineCompleto(unittest.TestCase):
         self.tmp = tempfile.mkdtemp(); site = FakeSite(); base = site.start()
         site.pages.update({"/": LISTA, "/imovel/casa-1": ficha("A1", "R$ 450.000,00"),
                            "/imovel/casa-2": ficha("A2", "R$ 300.000,00", foto=False),
-                           "/fotos/a.jpg": b"\xff\xd8img-a", "/fotos/b.jpg": b"\xff\xd8img-b"})
+                           "/fotos/a.jpg": JPG_A, "/fotos/b.jpg": JPG_B})
         self.kill = KillSwitch(); self.cel = CelularSimulado()
         self.db = DB(Path(self.tmp) / "t.db")
         self.cfg = {"portal": base, "dados": self.tmp, "pausa_humana_s": [0, 0],
-                    "limites": {"max_por_dia": 10, "intervalo_min_s": 0}}
+                    "limites": {"max_por_dia": 10, "intervalo_min_s": 0}, "nota_minima": 0, "min_fotos": 1}
         self.eq = Equipe(self.db, self.cfg, self.kill, ADBSimulado(self.kill, self.cel), FakeOllama({"publicado": False}))
         self.g1 = self.db.x("INSERT INTO destinos(nome,tipo) VALUES(?, 'grupo')", (GRUPO,))
         self.g2 = self.db.x("INSERT INTO destinos(nome,tipo) VALUES('Casas Litoral Sul', 'grupo')")

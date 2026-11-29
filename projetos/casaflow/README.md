@@ -33,6 +33,33 @@ open source **ADBKeyboard** como teclado ativo (`input text` do Android não ace
   (ex.: 345×768) — é o arquivo que a imobiliária enviou; não há versão maior.
 - ADB, scrcpy, Ollama e RTX 2060 reais.
 
+## Curador — só publica o que vale a pena
+Agente 07. Roda depois do Conferente e define **o que** sai e **com quais fotos**.
+
+**Nota de oportunidade (0–100)**, sempre com os motivos visíveis no painel “🏆 Oportunidades”:
+| Critério | Peso | Como |
+|---|---|---|
+| Preço/m² vs mercado | até 50 | Mediana de R$/m² do mesmo tipo, cidade e finalidade (venda/locação) no catálogo do portal (mín. 5 comparáveis; senão neutro = 20). Casa/apto usam área construída/útil; terreno/chácara usam área total — nunca mistura |
+| Fotos boas | 15 | Quantidade de fotos aprovadas (até 8) |
+| Qualidade das fotos | 20 | Média das 6 melhores |
+| Ficha completa | 15 | Dormitórios, banheiros, vagas, bairro, descrição |
+
+- Preço/m² abaixo de 50% da mediana gera **alerta** (provável erro de cadastro) e o imóvel não é publicado.
+- Só publica com `nota_minima` (75) e pelo menos `min_fotos` (3) fotos aprovadas; a melhor nota sai primeiro.
+
+**Fotos**: resolução, iluminação, contraste e nitidez (Pillow). Reprova foto escura, estourada, borrada, minúscula
+ou chapada. Ordem de envio = melhor nota primeiro (a 1ª vira capa). Calibrado com fotos reais do portal:
+nitidez das reais ≥ 155, das borradas artificialmente ≤ 53 → corte em 90.
+Com Ollama ligado, a nota também inclui a **atratividade** avaliada pelo modelo de visão (fachada/vista/lazer valem
+mais que banheiro/corredor): 40% técnica + 60% visão. Sem Ollama, só a nota técnica (o painel avisa).
+
+**Teste real (29/11/2026, 55 imóveis, 980 fotos do portal):** corte 75 → 16 imóveis publicáveis (29%), todos com
+preço/m² abaixo da mediana (melhor: casa em Itanhaém 41% abaixo); 2 alertas de provável erro de cadastro; 14 fotos
+reprovadas (desfocadas/sem contraste). O teste revelou e corrigiu 3 bugs: área do terreno usada como área da casa,
+“63.55 m²” lido como 6.355, e aluguel comparado com venda.
+
+Dependência nova: `pip install pillow` (gratuita, única dependência Python).
+
 ## Publicação no Facebook (fase 4/6) — automática
 O Publicador opera o app do Facebook no celular sozinho: limpa a galeria do CasaFlow, envia as fotos, abre o app,
 busca o grupo pelo **nome exato** (cadastrado no painel em “+ Grupo”), escreve o texto original, seleciona as fotos,

@@ -33,7 +33,7 @@ button:hover{background:#1c2d50}#bStop{background:#5b1111;border-color:#a32020}#
   <h1>🏢 CasaFlow</h1>
   <button id="bIni">▶ INICIAR</button><button id="bPau">⏸ PAUSAR</button><button id="bCon">⏵ CONTINUAR</button>
   <button id="bStop">■ INTERROMPER IMEDIATAMENTE</button>
-  <input id="dNome" placeholder="Nome exato do grupo" style="background:#0b1324;border:1px solid #2a3b60;color:#e2e8f0;border-radius:8px;padding:6px 8px;width:180px"><button id="bDest">+ Grupo</button><button id="bOll">Preparar modelo</button>
+  <input id="dNome" placeholder="Nome exato do grupo" style="background:#0b1324;border:1px solid #2a3b60;color:#e2e8f0;border-radius:8px;padding:6px 8px;width:180px"><button id="bDest">+ Grupo</button><button id="bOll">Preparar modelo</button><button id="bOpo">🏆 Oportunidades</button>
   <span id="cRun" class="chip">—</span><span id="cUsb" class="chip">USB —</span><span id="cOll" class="chip">Ollama —</span><span id="cMod" class="chip">modelo —</span>
 </div>
 <div id="kpis" class="p"></div>
@@ -88,7 +88,7 @@ function rotulo(txt, x, y, z, w = 2.6, cor = '#fff') {
 // ---------- estações e personagens ----------
 const agentes = {}, clicaveis = [];
 function estacao(id, info, slot) {
-  const g = new THREE.Group(); const y = info.andar * ANDAR_H; g.position.set(slot ? 3.5 : -3.5, y, -1); scene.add(g);
+  const g = new THREE.Group(); const y = info.andar * ANDAR_H; g.position.set([-4.8, 4.8, 0][slot] ?? 0, y, -1); scene.add(g);
   const mesa = box(3, .12, 1.4, M(0x334155)); mesa.position.y = 1.0; g.add(mesa);
   for (const sx of [-1.35, 1.35]) { const p = box(.1, 1, 1.2, M(0x1e293b)); p.position.set(sx, .5, 0); g.add(p); }
   const telaMat = new THREE.MeshBasicMaterial({color:0x0f172a});
@@ -104,6 +104,7 @@ function estacao(id, info, slot) {
   const acess = {radar:()=>{const a=box(.04,.35,.04,M(0xffffff));a.position.set(.12,1.55,0);return a},
     fotografo:()=>{const a=box(.22,.15,.12,M(0x111111));a.position.set(0,.8,-.3);return a},
     conferente:()=>{const a=new THREE.Mesh(new THREE.TorusGeometry(.08,.015,6,16),M(0x222222));a.position.set(.09,1.24,-.22);return a},
+    curador:()=>{const a=new THREE.Mesh(new THREE.OctahedronGeometry(.12),M(0x5eead4));a.position.set(0,1.65,0);return a},
     guardiao:()=>{const a=box(.3,.32,.05,M(0xfbbf24));a.position.set(0,.7,-.3);return a},
     publicador:()=>{const a=box(.1,.18,.02,M(0x0f172a));a.position.set(.32,.75,-.15);return a},
     captador:()=>{const a=box(.22,.28,.02,M(0xe2e8f0));a.position.set(-.32,.75,-.1);return a}}[id];
@@ -151,10 +152,12 @@ async function abrir(id) {
 // ---------- dados ----------
 $('#bIni').onclick = () => api('/api/iniciar', {}); $('#bPau').onclick = () => api('/api/pausar', {});
 $('#bDest').onclick = async () => { const n = $('#dNome').value.trim(); if (n) { await api('/api/destinos', {nome:n}); $('#dNome').value=''; } };
+$('#bOpo').onclick = async () => { foco = null; const o = await api('/api/oportunidades'); $('#det').style.display = 'block';
+  $('#det').innerHTML = '<h2>🏆 Melhores oportunidades</h2>' + (o.length ? '<table>' + o.map(i => `<tr><td><b>${i.nota}</b></td><td><a style="color:#7dd3fc" href="${i.url}" target="_blank">${i.codigo}</a></td><td>${i.tipo||''} · ${i.bairro||''}, ${i.cidade||''}</td><td>${i.preco||''}</td><td style="color:var(--mut)">${JSON.parse(i.nota_motivos||'[]').join(' · ')}${i.alerta?' <span class=erro>⚠ '+i.alerta+'</span>':''}</td></tr>`).join('') + '</table>' : 'Nenhum imóvel avaliado ainda — clique em INICIAR.'); };
 $('#bOll').onclick = () => api('/api/ollama/preparar', {});
 $('#bCon').onclick = () => api('/api/continuar', {}); $('#bStop').onclick = () => api('/api/interromper', {});
 const chip = (el, txt, cls) => { el.textContent = txt; el.className = 'chip ' + (cls || ''); };
-const NOMES_KPI = {imoveis:'imóveis encontrados', captados:'captados', fotos:'fotos baixadas', conferidos:'conferidos', reprovados:'reprovados', publicacoes_confirmadas:'publicações confirmadas', destinos_processados:'grupos processados', erros:'erros'};
+const NOMES_KPI = {oportunidades:'oportunidades', imoveis:'imóveis encontrados', captados:'captados', fotos:'fotos baixadas', conferidos:'conferidos', reprovados:'reprovados', publicacoes_confirmadas:'publicações confirmadas', destinos_processados:'grupos processados', erros:'erros'};
 let celular = false;
 async function poll() {
   try {
