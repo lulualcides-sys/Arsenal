@@ -35,6 +35,7 @@ class FakeOllama:
     def __init__(s, resp): s.resp = resp
     def ver(s, png, q): return s.resp
     def status(s): return {"online": False}
+    def descarregar(s): pass
 
 class T(unittest.TestCase):
     def setUp(s):
@@ -70,23 +71,6 @@ class T(unittest.TestCase):
         s.site.pages["/imovel/casa-1"] = ficha("A1", "R$ 999.000,00")
         s.eq._conferir(iid)
         s.assertEqual(s.db.q("SELECT status FROM imoveis WHERE id=?", (iid,))[0]["status"], "reprovado")
-
-    def test_publicacao_exige_evidencia_e_bloqueia_duplicada(s):
-        s.eq.ciclo(); iid = s.db.q("SELECT id FROM imoveis WHERE status='conferido'")[0]["id"]
-        did = s.db.x("INSERT INTO destinos(nome,tipo) VALUES('Grupo X','grupo')")
-        r = s.eq.preparar_publicacao(iid, did)
-        s.assertIn("R$ 450.000,00", r["texto_original"])
-        s.assertEqual(s.db.q("SELECT status FROM publicacoes")[0]["status"], "aguardando_humano")
-        s.eq.verificar_publicacao(iid, did)
-        p = s.db.q("SELECT * FROM publicacoes")[0]; s.assertEqual(p["status"], "confirmado"); s.assertTrue(Path(p["evidencia"]).exists())
-        with s.assertRaises(ValueError): s.eq.preparar_publicacao(iid, did)
-
-    def test_visao_negativa_nao_registra_sucesso(s):
-        s.eq.ollama = FakeOllama({"publicado": False, "motivo": "formulário aberto"})
-        s.eq.ciclo(); iid = s.db.q("SELECT id FROM imoveis WHERE status='conferido'")[0]["id"]
-        did = s.db.x("INSERT INTO destinos(nome,tipo) VALUES('G','grupo')")
-        s.eq.preparar_publicacao(iid, did); s.eq.verificar_publicacao(iid, did)
-        s.assertEqual(s.db.contadores()["publicacoes_confirmadas"], 0)
 
     def test_guardiao_rebaixa_sucesso_sem_evidencia(s):
         s.eq.ciclo(); iid = s.db.q("SELECT id FROM imoveis")[0]["id"]

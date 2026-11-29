@@ -83,8 +83,26 @@ class ADB:
                 raise RuntimeError("Texto com acentos exige o app ADBKeyboard (open source) ativo como teclado")
         self._cmd("shell", "input", "text", s.replace(" ", "%s").replace("'", "\\'"))
 
+    def limpar_campo(self, n):
+        self.kill.check(); self.on_acao("digitando")
+        self._cmd("shell", "input", "keyevent", "123", *(["67"] * min(int(n) + 5, 500)))  # fim + apagar
+
     def tecla(self, code):
         self.kill.check(); self._cmd("shell", "input", "keyevent", str(code))
+
+    def dump_ui(self):
+        """Árvore de interface com texto e coordenadas de cada elemento (leitura, sem agir)."""
+        self.kill.check(); self.on_acao("observando")
+        self._cmd("shell", "uiautomator", "dump", "/sdcard/casaflow_ui.xml", timeout=30)
+        return self._cmd("exec-out", "cat", "/sdcard/casaflow_ui.xml")
+
+    def abrir_app(self, pacote):
+        self.kill.check(); self.on_acao("abrindo app")
+        self._cmd("shell", "monkey", "-p", pacote, "-c", "android.intent.category.LAUNCHER", "1")
+
+    def limpar_fotos(self, destino="/sdcard/Pictures/CasaFlow"):
+        self.kill.check()
+        self._cmd("shell", "rm", "-rf", destino)
 
     def enviar_fotos(self, caminhos, destino="/sdcard/Pictures/CasaFlow"):
         self.kill.check(); self.on_acao("carregando imagens")
@@ -114,11 +132,34 @@ class Ollama:
         except Exception as e:
             return {"online": False, "erro": str(e), "modelo_configurado": self.modelo}
 
+    def _post(self, rota, corpo, timeout=180):
+        req = urllib.request.Request(self.url + rota, json.dumps(corpo).encode(), {"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read()
+
+    def garantir_modelo(self, log=print):
+        """Baixa o modelo se faltar (fase 3). Retorna True se disponível."""
+        st = self.status()
+        if not st.get("online"):
+            log(f"Ollama offline: {st.get('erro')}"); return False
+        if st["modelo_disponivel"]:
+            return True
+        log(f"baixando {self.modelo} (pode levar minutos)…")
+        self._post("/api/pull", {"model": self.modelo, "stream": False}, timeout=7200)
+        return self.status().get("modelo_disponivel", False)
+
+    def descarregar(self):
+        """Libera a VRAM (a RTX 2060 tem 6 GB) quando não há publicação em andamento."""
+        try:
+            self._post("/api/generate", {"model": self.modelo, "keep_alive": 0}, timeout=30)
+        except Exception:
+            pass
+
     def ver(self, png_bytes, pergunta):
         """Pergunta ao modelo multimodal. Pede JSON estrito; quem chama valida."""
         body = json.dumps({"model": self.modelo, "prompt": pergunta, "stream": False, "format": "json",
                            "images": [base64.b64encode(png_bytes).decode()],
-                           "options": {"temperature": 0}}).encode()
+                           "options": {"temperature": 0}, "keep_alive": "5m"}).encode()
         req = urllib.request.Request(self.url + "/api/generate", body, {"Content-Type": "application/json"})
         with urllib.request.urlopen(req, timeout=180) as r:
             return json.loads(json.load(r)["response"])

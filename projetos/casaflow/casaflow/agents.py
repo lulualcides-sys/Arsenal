@@ -104,6 +104,7 @@ class Equipe:
         for iid in [r["id"] for r in self.db.q("SELECT id FROM imoveis WHERE status='fotografado'")]:
             self._trabalhar("conferente", f"conferir imóvel #{iid}", lambda: self._conferir(iid), iid)
         self._trabalhar("guardiao", "auditar pendências", self._auditar)
+        self._publicar_pendentes()
         return len(urls)
 
     def _radar(self, base):
@@ -175,47 +176,97 @@ class Equipe:
             self.db.x("UPDATE publicacoes SET status='falhou' WHERE id=?", (p["id"],))
             self.ag["guardiao"].log(f"publicação {p['id']} sem evidência rebaixada para 'falhou'", "erro")
 
-    # ---------- publicação (humano no circuito) ----------
-    def preparar_publicacao(self, iid, destino_id):
-        """Envia fotos ao celular e retorna o texto ORIGINAL para colar. O toque final em 'Publicar'
-        é do humano: automação de postagem no Facebook viola os Termos da Meta e derruba contas."""
+    # ---------- publicação autônoma (fase 4/6) ----------
+    def _texto(self, im):
+        """Somente informação original do portal — nada é reescrito."""
+        return "\n".join(filter(None, [im["titulo"], im["preco"], im["descricao"],
+                                        f"Ref: {im['codigo']}" if im["codigo"] else None]))
+
+    def _pode_publicar_agora(self):
+        lim = self.cfg.get("limites", {})
+        hoje = time.time() - 86400
+        feitas = self.db.q("SELECT COUNT(*) n, MAX(criado_em) u FROM publicacoes WHERE criado_em>?", (hoje,))[0]
+        if feitas["n"] >= lim.get("max_por_dia", 10):
+            return False, f"limite diário ({lim.get('max_por_dia', 10)}) atingido"
+        espera = lim.get("intervalo_min_s", 600) - (time.time() - (feitas["u"] or 0))
+        if espera > 0:
+            return False, f"aguardando intervalo mínimo ({int(espera)}s)"
+        return True, ""
+
+    def _publicar_pendentes(self):
+        if not self.cfg.get("publicacao_automatica", True):
+            return
+        pend = self.db.q("""SELECT i.id iid, d.id did, d.nome FROM imoveis i CROSS JOIN destinos d
+                            WHERE i.status IN ('conferido','publicado') AND d.ativo=1
+                            AND NOT EXISTS (SELECT 1 FROM publicacoes p WHERE p.imovel_id=i.id AND p.destino_id=d.id
+                                            AND p.status IN ('confirmado','bloqueado'))
+                            ORDER BY i.id, d.id""")
+        for p in pend:
+            ok, motivo = self._pode_publicar_agora()
+            if not ok:
+                self.ag["publicador"].acao = "aguardando"
+                self.ag["publicador"].log(motivo); return
+            r = self._trabalhar("publicador", f"publicar #{p['iid']} em {p['nome']}",
+                                lambda: self.publicar(p["iid"], p["did"]), p["iid"])
+            if r and r.get("parar"):
+                return
+        self.ollama.descarregar()
+
+    def publicar(self, iid, destino_id):
+        from .operador import Operador, publicar_em_grupo, FalhaOperacao
         if self.db.ja_publicado(iid, destino_id):
             raise ValueError("já publicado neste destino (bloqueado pelo Guardião)")
-        im = self.db.q("SELECT * FROM imoveis WHERE id=? AND status='conferido'", (iid,))
+        im = self.db.q("SELECT * FROM imoveis WHERE id=? AND status IN ('conferido','publicado')", (iid,))
         if not im:
             raise ValueError("imóvel não está conferido")
         im = im[0]
-        fotos = [r["caminho_local"] for r in self.db.q("SELECT caminho_local FROM fotos WHERE imovel_id=? AND caminho_local IS NOT NULL", (iid,))]
+        dest = self.db.q("SELECT * FROM destinos WHERE id=?", (destino_id,))[0]
+        fotos = [r["caminho_local"] for r in self.db.q(
+            "SELECT caminho_local FROM fotos WHERE imovel_id=? AND caminho_local IS NOT NULL ORDER BY id", (iid,))]
+        fotos = fotos[: self.cfg.get("max_fotos", 10)]
+        agora = time.time()
+        self.db.x("INSERT INTO publicacoes(imovel_id,destino_id,status,criado_em) VALUES(?,?,'executando',?) "
+                  "ON CONFLICT(imovel_id,destino_id) DO UPDATE SET status='executando', criado_em=?",
+                  (iid, destino_id, agora, agora))
+        pub = lambda st, ev=None: self.db.x(
+            "UPDATE publicacoes SET status=?, evidencia=?, confirmado_em=? WHERE imovel_id=? AND destino_id=?",
+            (st, ev, time.time() if st == "confirmado" else None, iid, destino_id))
+        log = lambda m, n="info": self.ag["publicador"].log(m, n, iid)
+        op = Operador(self.adb, self.ollama, log, tuple(self.cfg.get("pausa_humana_s", (0.8, 2.0))))
+        try:
+            self.adb.limpar_fotos(); self.adb.enviar_fotos(fotos)
+            r = publicar_em_grupo(op, dest["nome"], self._texto(im), len(fotos))
+        except FalhaOperacao as e:
+            bloqueio = "Meta" in str(e)
+            pub("bloqueado" if bloqueio else "falhou")
+            self._evidencia(iid, destino_id, "falha")
+            if bloqueio:  # para TUDO e espera humano; nada de insistir
+                self.kill.pausar()
+                self.ag["guardiao"].log(str(e), "erro", iid)
+                return {"parar": True}
+            raise
+        ev = self._evidencia(iid, destino_id, "ok")
+        if not r["confirmado"] and self.cfg.get("verificacao_visual", True):
+            try:
+                v = self.ollama.ver(Path(ev).read_bytes(), "Esta tela mostra uma publicação já publicada num grupo do "
+                                    f"Facebook (não formulário) com o título {im['titulo']!r}? JSON "
+                                    '{"publicado": true|false, "motivo": "..."}')
+                r["confirmado"], r["metodo"] = v.get("publicado") is True, "visao"
+            except Exception as e:
+                log(f"verificação visual indisponível: {e}", "aviso")
+        if r["confirmado"]:
+            pub("confirmado", ev); self.db.set_status(iid, "publicado")
+            self.ag["guardiao"].log(f"publicação em {dest['nome']} confirmada ({r['metodo']})", imovel_id=iid)
+        else:
+            pub("falhou", ev)
+            self.ag["guardiao"].log(f"publicação em {dest['nome']} NÃO confirmada", "aviso", iid)
+        return r
 
-        def run():
-            self.adb.enviar_fotos(fotos)
-            self.db.x("INSERT INTO publicacoes(imovel_id,destino_id,status,criado_em) VALUES(?,?,?,?) "
-                      "ON CONFLICT(imovel_id,destino_id) DO UPDATE SET status='aguardando_humano'",
-                      (iid, destino_id, "aguardando_humano", time.time()))
-            self.ag["publicador"].log(f"{len(fotos)} fotos no celular; aguardando humano publicar", imovel_id=iid)
-        self._trabalhar("publicador", f"preparar #{iid}", run, iid)
-        self.ag["publicador"].acao = "aguardando"
-        texto = "\n".join(filter(None, [im["titulo"], im["preco"], im["descricao"], f"Ref: {im['codigo']}" if im["codigo"] else None]))
-        return {"texto_original": texto, "fotos": len(fotos)}
-
-    def verificar_publicacao(self, iid, destino_id):
-        """Captura a tela e pede ao modelo de visão para confirmar. Sem confirmação = não registra sucesso."""
-        im = self.db.q("SELECT titulo FROM imoveis WHERE id=?", (iid,))[0]
-
-        def run():
+    def _evidencia(self, iid, did, tag):
+        try:
             png = self.adb.screenshot()
-            self.ag["publicador"].acao = "verificando"
-            ev = Path(self.cfg["dados"]) / "evidencias" / f"{iid}_{destino_id}_{int(time.time())}.png"
-            ev.parent.mkdir(parents=True, exist_ok=True); ev.write_bytes(png)
-            r = self.ollama.ver(png, "Esta tela mostra uma publicação já publicada (não um rascunho/formulário) "
-                                     f"contendo o título {im['titulo']!r}? Responda JSON: "
-                                     '{"publicado": true|false, "motivo": "..."}')
-            if r.get("publicado") is True:
-                self.db.x("UPDATE publicacoes SET status='confirmado', evidencia=?, confirmado_em=? WHERE imovel_id=? AND destino_id=?",
-                          (str(ev), time.time(), iid, destino_id))
-                self.db.set_status(iid, "publicado")
-                self.ag["guardiao"].log(f"publicação confirmada com evidência {ev.name}", imovel_id=iid)
-            else:
-                self.ag["guardiao"].log(f"NÃO confirmada: {r.get('motivo')}", "aviso", iid)
-            return r
-        return self._trabalhar("publicador", f"verificar #{iid}", run, iid)
+        except Exception:
+            return None
+        ev = Path(self.cfg["dados"]) / "evidencias" / f"{iid}_{did}_{tag}_{int(time.time())}.png"
+        ev.parent.mkdir(parents=True, exist_ok=True); ev.write_bytes(png)
+        return str(ev)

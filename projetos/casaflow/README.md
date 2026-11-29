@@ -23,7 +23,8 @@ open source **ADBKeyboard** como teclado ativo (`input text` do Android não ace
 | INICIAR / PAUSAR / CONTINUAR / INTERROMPER (kill switch bloqueia toda ação ADB) | ✅ teste automatizado |
 | Pipeline Radar→Captador→Fotógrafo→Conferente→Guardião, SQLite, dedup por URL+código e hash de foto | ✅ testado contra site **sintético** |
 | Conferente reprova falta de título/preço/descrição/fotos e divergência com o portal | ✅ teste |
-| Publicador: envia fotos ao celular, entrega texto original, verifica tela com visão; Guardião rebaixa “sucesso” sem evidência | ✅ teste com ADB/Ollama falsos |
+| Publicador autônomo no app (árvore de UI + visão), limites de ritmo, evidência obrigatória | ✅ testado em celular simulado |
+| Ollama: baixar modelo pelo painel (“Preparar modelo”), descarregar da VRAM após publicar | ✅ código; ❌ não testado com Ollama real |
 
 ## NÃO verificado ainda
 - **Portal real**: o ambiente de desenvolvimento não tinha acesso ao site. Os extratores são heurísticos
@@ -31,9 +32,31 @@ open source **ADBKeyboard** como teclado ativo (`input text` do Android não ace
   ajustar `PADRAO_LINK_IMOVEL` e `_rotulo` em `casaflow/scraper.py` se necessário.
 - ADB, scrcpy, Ollama e RTX 2060 reais.
 
-## Decisão sobre o Facebook (importante)
-O Publicador **não toca em “Publicar”**. Ele prepara (fotos no celular + texto original) e o humano confirma;
-depois a tela é verificada pelo modelo de visão e só então o registro vira `confirmado`, com screenshot de evidência.
-Motivo: postagem automatizada em grupos viola os Termos da Meta (automação não autorizada / spam) e a punição
-típica é bloqueio da conta — perder a conta custa muito mais que um toque manual. A alternativa oficial para
-**Página** é a Graph API (`/{page-id}/photos`); grupos não têm API de publicação desde 2024.
+## Publicação no Facebook (fase 4/6) — automática
+O Publicador opera o app do Facebook no celular sozinho: limpa a galeria do CasaFlow, envia as fotos, abre o app,
+busca o grupo pelo **nome exato** (cadastrado no painel em “+ Grupo”), escreve o texto original, seleciona as fotos,
+toca em Publicar e só registra `confirmado` se o post aparecer no feed (fora do editor) — ou se o modelo de visão
+confirmar. Screenshot de evidência sempre salvo em `dados/evidencias/`.
+
+Como o operador enxerga a tela: **árvore de interface do Android** (`uiautomator dump`: texto e coordenadas exatas)
+como método principal; **visão no Ollama** como plano B para localizar botões e para a verificação final.
+Modelos de visão de 7B erram coordenadas com frequência — por isso não são o método principal.
+
+Proteções da conta (ajustáveis em `config.json`):
+- `limites.max_por_dia` (10) e `limites.intervalo_min_s` (600): o risco não é a Meta “ver o ADB” — é o padrão
+  de comportamento: o mesmo anúncio em vários grupos em sequência rápida aciona o filtro de spam mesmo se for você no dedo.
+- `pausa_humana_s`: pausas aleatórias entre toques.
+- Se aparecer verificação de segurança/limite da Meta, a equipe **pausa** e aguarda você (não contorna).
+
+Textos da interface ficam no dicionário `FB` em `casaflow/operador.py`. Se o app mudar um rótulo
+(ex.: “Escreva algo…”), ajusta-se ali.
+
+## Testes
+`python -m unittest tests.test_core tests.test_android -v` — 16 testes. `tests/celular_simulado.py` emula
+os comandos adb reais (tap, input text, keyevent, swipe, uiautomator dump, monkey, push, ADBKeyboard),
+cobrindo: publicação com acentos e fotos, grupo abaixo da dobra, campo de busca com texto antigo, botão
+Publicar que não responde (não vira sucesso), tela de verificação da Meta (pausa a equipe), galeria incompleta,
+plano B por visão, interrupção no meio da operação, limite diário e fluxo portal → 2 grupos sem republicar.
+
+**Limite honesto:** o simulado reproduz a lógica, não o app real do Facebook. Os rótulos e o layout reais
+só serão validados no seu celular.

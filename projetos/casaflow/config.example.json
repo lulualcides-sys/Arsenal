@@ -4,5 +4,10 @@
   "intervalo_s": 900,
   "ollama_url": "http://127.0.0.1:11434",
   "modelo": "qwen2.5vl:7b",
-  "porta": 8765
+  "porta": 8765,
+  "publicacao_automatica": true,
+  "verificacao_visual": true,
+  "max_fotos": 10,
+  "limites": {"max_por_dia": 10, "intervalo_min_s": 600},
+  "pausa_humana_s": [0.8, 2.0]
 }

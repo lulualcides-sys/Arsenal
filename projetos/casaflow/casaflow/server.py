@@ -9,7 +9,9 @@ from .agents import Equipe
 RAIZ = Path(__file__).resolve().parent.parent
 CFG = {"portal": "https://realizacoesimoveismongagua.com.br/", "paginas_listagem": [],
        "dados": str(RAIZ / "dados"), "intervalo_s": 900, "ollama_url": "http://127.0.0.1:11434",
-       "modelo": "qwen2.5vl:7b", "porta": 8765}
+       "modelo": "qwen2.5vl:7b", "porta": 8765,
+       "publicacao_automatica": True, "verificacao_visual": True, "max_fotos": 10,
+       "limites": {"max_por_dia": 10, "intervalo_min_s": 600}, "pausa_humana_s": [0.8, 2.0]}
 if (RAIZ / "config.json").exists():
     CFG.update(json.loads((RAIZ / "config.json").read_text(encoding="utf-8")))
 
@@ -93,10 +95,15 @@ def handler_para(eq):
                     eq.interromper(); self._json({"ok": True})
                 elif p == "/api/destinos":
                     self._json({"id": eq.db.x("INSERT INTO destinos(nome,tipo) VALUES(?,?)", (body["nome"], body.get("tipo", "grupo")))})
-                elif p == "/api/preparar":
-                    self._json(eq.preparar_publicacao(int(body["imovel_id"]), int(body["destino_id"])))
-                elif p == "/api/verificar":
-                    self._json({"resultado": eq.verificar_publicacao(int(body["imovel_id"]), int(body["destino_id"]))})
+                elif p == "/api/publicar":
+                    eq.kill.check()
+                    self._json({"resultado": eq.publicar(int(body["imovel_id"]), int(body["destino_id"]))})
+                elif p == "/api/destinos/ativo":
+                    eq.db.x("UPDATE destinos SET ativo=? WHERE id=?", (1 if body.get("ativo") else 0, int(body["id"])))
+                    self._json({"ok": True})
+                elif p == "/api/ollama/preparar":
+                    threading.Thread(target=lambda: eq.ollama.garantir_modelo(lambda m: eq.db.log("guardiao", m)), daemon=True).start()
+                    self._json({"ok": True})
                 else:
                     self._json({"erro": "não encontrado"}, 404)
             except Interrompido as e:
