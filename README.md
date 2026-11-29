@@ -8,6 +8,14 @@
 
 **[OpenJarvis: framework de agentes pessoais locais — teste, cautelas e piloto](ferramentas/OPENJARVIS-IA-LOCAL-AGENTES-2026-11-19.md)** — [origem oficial open-jarvis/OpenJarvis](https://github.com/open-jarvis/OpenJarvis) (Apache-2.0, Stanford). **Código vinculado como submódulo** em [fontes/ferramentas/openjarvis](fontes/ferramentas/openjarvis) (commit `c3ed63f`). Pacote 1.0.4 instalado e `jarvis doctor` executado em ambiente isolado; **conversa com modelo não testada e nada instalado no PC ou integrado aos projetos**. Cautela: inclui comandos de mineração de cripto (`jarvis mine`/`pearl`), que não devem ser usados.
 
+## Estudo comparativo: Pokeborne Android → controles e desempenho do Pokémon Torre 2 (25/11/2026)
+
+**[Auditoria técnica e plano de melhorias](ferramentas/POKEBORNE-TORRE2-ESTUDO-CONTROLES-DESEMPENHO-2026-11-25.md)** — análise do editor de layout touch, curva do analógico e ajuste de renderização do Pokeborne contra o joystick, controles, testes e pipeline Phaser/PixiJS do Torre 2. **Recomendações priorizadas:** editor de controles, calibração opcional do analógico, perfis de qualidade, carregamento tardio de efeitos e validação de gamepad físico. **Pesquisa apenas:** nenhum código do jogo foi alterado; o relatório distingue a campanha Phaser gerada no workflow do laboratório PixiJS mantido em `/lab.html`.
+
+## Pokeborne Android — port para Android (25/11/2026)
+
+**[Estudo técnico, recursos, requisitos e cautelas de licença](ferramentas/POKEBORNE-ANDROID-ANDROID-PORT-2026-11-25.md)** — [JayElDragon/Pokeborne-Android](https://github.com/JayElDragon/Pokeborne-Android), wrapper Android em WebView para o jogo web Pokeborne, com execução offline após preparar o espelho local, controles touch/gamepad e ajustes de 60/120 Hz. **Somente catalogado como referência:** o repositório contém o código do port, não os arquivos do jogo; não identificamos licença na raiz. Não copiamos código, ativos, APK ou espelho do jogo, não criamos submódulo e não alteramos Pokémon Torre 2.
+
 ## AutoClip e Postiz — Nexus Clips BR (16/11/2026)
 
 **[Curadoria técnica: AutoClip (MIT) + Postiz (AGPL-3.0)](ferramentas/AUTOCLIP-POSTIZ-NEXUS-CLIPS-2026-11-16.md)** — edição local de clipes e agendamento/publicação social como opções para o projeto GTA-6-clips do Astra. **Catalogados, sem instalação ou integração**; piloto isolado, direitos, testes, comparação com o editor e a fila existentes e controle de custos são obrigatórios.

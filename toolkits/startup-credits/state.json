@@ -1,10 +1,11 @@
 {
   "aws-activate": {
-    "sha256": "cef27b42dd61d7310eee1c67406db7c52b7bb217cdbe064fafb13c652ccf3019",
+    "sha256": "e456edeb2a4c7171ad99748fffde51037829e2b679a83f51ee5cdc36776ed0cb",
     "samples": [
-      "$200,000+ in AWS Credits",
+      "$200,000+ USD in AWS Credits",
       "(Available to eligible startups without current Activate Credits)",
       "*All AWS Activate Credits are in USD and subject to the",
+      "*Our investment scales with the size of the startup's workload. We have deployed credit offers to startups ranging from thousands into the millions.",
       "*Start with $1,000 USD in Activate Credits. Select participants may qualify for additional credits up to $5,000",
       "AI for Startups",
       "AI-powered assessments and end-to-end expert guidance make moving to AWS simple. Get AWS investments, in the form AWS credits or partner investments, to help customers offset one-time migration expenses. Focus on building, not logistics.",
@@ -28,7 +29,6 @@
       "From startups to enterprises, find AWS solutions scaled to your needs. Access tailored resources, pricing models, and support levels.",
       "Here's what you need to know to apply for Activate Credits:",
       "How today’s startups build for tomorrow",
-      "Invite only for startups ready to scale post Activate Portfolio",
       "Move from prototype to production faster. Apply for up to $200,000 in AWS Activate Credits, with additional credits available for AI startups ready to scale.",
       "See what founders are building with AWS Activate Credits",
       "Self-funded? Apply for Activate Founders. Backed by a VC or accelerator? Check if they're an Activate Provider and use their Org ID to apply for the Activate Portfolio.",
@@ -41,11 +41,11 @@
       "We'll ask a few details about your product, funding stage, and company profile to confirm eligibility.",
       "Whether you're building an AI-native product with Amazon Bedrock or using Kiro to accelerate development, promotional credits help you get from idea to launch. Start building on day one."
     ],
-    "checked_utc": "2026-11-18T19:10:10.443307+00:00",
+    "checked_utc": "2026-11-28T18:33:31.689072+00:00",
     "url": "https://aws.amazon.com/startups/credits/"
   },
   "google-start": {
-    "sha256": "659b9214a98020f8f6b47e5d0238552b3047c416ab5fcc97da0543734d19da52",
+    "sha256": "a22b6d7fa932669cb250fbd03afafb5fe5d01c0d1194dcfbc17a0a46202bf297",
     "samples": [
       "$300 in free credits and 20+ free products.",
       "*Credits can be applied toward eligible products in the",
@@ -72,7 +72,6 @@
       "Get best-practices, technical insights and a community of fellow founders and Google experts building the future of AI at the Gemini Startup Forum.",
       "Get financial, business, and technical support to take your startup to the next level.",
       "Google Cloud assesses startups based on funding stage, funding type, business model, founder experience, and product usage. We also consider additional information like your company vertical, age, growth trajectory, and so on. Our program e",
-      "Google Cloud for Startups",
       "Google for Startups Cloud Program",
       "Google for Startups Cloud Program | Google Cloud",
       "How does Google Cloud decide whether my startup gets accepted and how many credits it receives?",
@@ -103,11 +102,11 @@
       "domain, to ensure the account receiving credits is the same as the company applying. Please check to ensure you are using the right email address and billing account before you submit your application.",
       "where you can review your past and current credits. Program qualifications change annually, and enrollment in a previous year does not guarantee re-enrollment or eligibility for the current year."
     ],
-    "checked_utc": "2026-11-18T19:10:10.443307+00:00",
+    "checked_utc": "2026-11-28T18:33:31.689072+00:00",
     "url": "https://cloud.google.com/startup/pre-funded"
   },
   "cloudflare-startups": {
-    "sha256": "55e14cbc0e0cbfbcf5e2ec8986e672c5ee9de15d6e49228f8a5ee60d78a90b7b",
+    "sha256": "7696aa468c4706655d426ef5452a15e2559c0b704fdc0506ca2c5aee0f9e066f",
     "samples": [
       "Access expanded $100k in credits, an account manager, and technical sessions with Cloudflare experts.",
       "All tiers include priority ticket support and chat. If you ever need help escalating an issue, simply share your ticket number with the startup team. Additional support varies by tier:",
@@ -116,7 +115,8 @@
       "Can I get upgraded to the new credit tiers?",
       "Cloudflare for Startups gives early-stage companies up to $350k in credits to build the next big idea. Startups get access to our developer platform and global network to build fast, secure, and scalable applications.",
       "Covered by Credits",
-      "Covered up to a $10,000 cap.",
+      "Covered up to a $2,500 cap for Tier 3, $10,000 for Tier 2, and $50,000 for Tier 1.",
+      "Covered up to a $2,500 cap for Tier 3, $5,000 for Tier 2, and $10,000 for Tier 1.",
       "Credits are valid for one year or until fully consumed, whichever comes first. We are not able to approve extensions at this time. Mark the date you received your confirmation email on your calendar, so you're not caught off guard when you ",
       "Credits cover usage-based services. Core security and networking features are included at no cost, regardless of tier.",
       "Credits: $100k",
@@ -137,6 +137,7 @@
       "If your startup has scaled and you would like to remain on an Enterprise plan, please reach out to our team prior to graduation to discuss pricing and options.",
       "Is the program available more than once, or can I transfer my credits?",
       "No Expiry Extension:",
+      "Not covered by credits.",
       "Once your credits are confirmed, all eligible usage-based features will be automatically deducted from your credit balance or applied at no cost as a program benefit. Core security and networking features are included entirely for free acro",
       "Our team will always provide a reason for the decision. If you believe you qualify and can provide supporting information, we're happy to re-evaluate your application.",
       "R2 (up to $10,000)",
@@ -159,11 +160,10 @@
       "Your startup has a public social media presence",
       "covered by credits. For existing startups until Dec 1: Workers AI is covered up to a $2,500 cap for Tier 3, $10,000 for Tier 2, and $50,000 for Tier 1 (standard partner model pricing applies).",
       "including these terms) at any time without notice. We reserve the right to suspend or terminate your access to the program. Credits are non-transferable, nonrefundable, non-redeemable for cash, and may not be sold, purchased, or bartered. Y",
-      "not covered by credits. We are actively working to make it accessible.",
       "startups@cloudflare.com",
       "your 1-year program expiration date. The additional credits will still expire at the end of your original 12-month cohort window."
     ],
-    "checked_utc": "2026-11-18T19:10:10.443307+00:00",
+    "checked_utc": "2026-11-28T18:33:31.689072+00:00",
     "url": "https://www.cloudflare.com/startups/"
   },
   "microsoft-startups": {
@@ -189,7 +189,7 @@
       "What is Microsoft for Startups? | Microsoft Learn",
       "startups.microsoft.com"
     ],
-    "checked_utc": "2026-11-18T19:10:10.443307+00:00",
+    "checked_utc": "2026-11-28T18:33:31.689072+00:00",
     "url": "https://learn.microsoft.com/en-us/startups/microsoft-for-startups/overview"
   }
 }
