@@ -19,6 +19,8 @@ class CelularSimulado:
         self.grupo = None
         self.rolagem = 0
         self.cmds = []
+        self.ime = "com.samsung.android.honeyboard/.service.HoneyBoardService"  # teclado do usuário
+        self.trocas_ime = []
 
     # ----- elementos de cada tela: (texto, desc, classe, clicável, bounds, ação) -----
     def elementos(self):
@@ -111,7 +113,12 @@ class ADBSimulado(ADB):
         elif a[:3] == ("shell", "input", "keyevent"):
             for k in a[3:]: c.tecla(k)
         elif a[:3] == ("shell", "input", "swipe"): c.rolagem += 1
-        elif a[:2] == ("shell", "am") and "ADB_INPUT_B64" in a: c.digitar(base64.b64decode(a[-1]).decode())
+        elif a[:2] == ("shell", "am") and "ADB_INPUT_B64" in a:
+            if c.ime == "com.android.adbkeyboard/.AdbIME":  # como no real: sem o teclado ativo, nada é digitado
+                c.digitar(base64.b64decode(a[-1]).decode())
+        elif a[:4] == ("shell", "settings", "get", "secure"): return c.ime
+        elif a[:3] == ("shell", "ime", "set"): c.ime = a[3]; c.trocas_ime.append(a[3])
+        elif a[:3] == ("shell", "ime", "enable"): pass
         elif a[:2] == ("shell", "monkey"): c.tela = "feed"
         elif a[:2] == ("shell", "uiautomator"): pass
         elif a[:2] == ("exec-out", "cat"): return c.dump()

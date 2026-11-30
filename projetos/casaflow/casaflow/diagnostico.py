@@ -90,11 +90,13 @@ def main():
     _, ime, _ = a("shell", "settings", "get", "secure", "default_input_method")
     if "adbkeyboard" not in pk:
         item(FALHA, "ADBKeyboard (acentos)", "não instalado", "rode instalar.bat com o celular conectado")
-    elif "adbkeyboard" not in ime.lower():
-        item(FALHA, "ADBKeyboard (acentos)", f"instalado, mas o teclado ativo é {ime}",
-             "adb shell ime set com.android.adbkeyboard/.AdbIME")
     else:
-        item(OK, "ADBKeyboard (acentos)", "ativo")
+        _, lista, _ = a("shell", "ime", "list", "-a", "-s")
+        if "adbkeyboard" not in lista.lower():
+            item(FALHA, "ADBKeyboard (acentos)", "instalado, mas desabilitado",
+                 "adb shell ime enable com.android.adbkeyboard/.AdbIME")
+        else:
+            item(OK, "ADBKeyboard (acentos)", f"pronto (liga só durante a publicação; teclado atual: {ime.split('/')[0]})")
     t = time.time()
     rc, _, err = a("shell", "uiautomator", "dump", "/sdcard/casaflow_ui.xml", timeout=40)
     _, xml, _ = a("exec-out", "cat", "/sdcard/casaflow_ui.xml")

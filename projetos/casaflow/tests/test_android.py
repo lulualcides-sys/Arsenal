@@ -16,6 +16,7 @@ TEXTO = "Casa A1 Mongaguá\nR$ 450.000,00\nLinda casa perto da praia."
 class Operacao(unittest.TestCase):
     def op(self, cenario="normal", fotos=3, ollama=None):
         self.kill = KillSwitch(); self.cel = CelularSimulado(cenario, fotos)
+        self.cel.ime = "com.android.adbkeyboard/.AdbIME"  # chamada direta = como dentro de teclado_automacao()
         self.adb = ADBSimulado(self.kill, self.cel)
         return Operador(self.adb, ollama, pausa=(0, 0))
 

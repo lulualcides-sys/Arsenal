@@ -86,6 +86,28 @@ class ADB:
                 raise RuntimeError("Texto com acentos exige o app ADBKeyboard (open source) ativo como teclado")
         self._cmd("shell", "input", "text", s.replace(" ", "%s").replace("'", "\\'"))
 
+    ADB_IME = "com.android.adbkeyboard/.AdbIME"
+
+    from contextlib import contextmanager
+
+    @contextmanager
+    def teclado_automacao(self):
+        """Liga o ADBKeyboard só durante a publicação e SEMPRE devolve o teclado original do usuário
+        (inclusive em erro ou INTERROMPER): um teclado vê o que é digitado, então não fica ativo à toa."""
+        anterior = None
+        try:
+            anterior = self._cmd("shell", "settings", "get", "secure", "default_input_method").strip()
+            if anterior != self.ADB_IME:
+                self._cmd("shell", "ime", "enable", self.ADB_IME)
+                self._cmd("shell", "ime", "set", self.ADB_IME)
+            yield
+        finally:
+            if anterior and anterior != self.ADB_IME and anterior != "null":
+                try:
+                    self._cmd("shell", "ime", "set", anterior)  # sem kill.check: restaurar é obrigatório
+                except Exception:
+                    pass
+
     def limpar_campo(self, n):
         self.kill.check(); self.on_acao("digitando")
         self._cmd("shell", "input", "keyevent", "123", *(["67"] * min(int(n) + 5, 500)))  # fim + apagar

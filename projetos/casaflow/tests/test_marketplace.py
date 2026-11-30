@@ -19,6 +19,7 @@ DADOS = {"tipo": "Casa", "quartos": "2", "banheiros": "1", "preco": "250000", "l
 class Fluxo(unittest.TestCase):
     def op(self, cenario="normal", fotos=3):
         self.kill = KillSwitch(); self.cel = MarketplaceSimulado(cenario, fotos)
+        self.cel.ime = "com.android.adbkeyboard/.AdbIME"  # chamada direta = como dentro de teclado_automacao()
         self.adb = ADBMarketplace(self.kill, self.cel); self.avisos = []
         return Operador(self.adb, None, pausa=(0, 0))
 
@@ -87,6 +88,39 @@ class Pipeline(unittest.TestCase):
         self.assertIn("R$ 450.000,00", a["Descrição da propriedade"])
         self.assertEqual(db.contadores()["publicacoes_confirmadas"], 1)
         eq.ciclo(); self.assertEqual(len(cel.anuncios), 1)
+
+    def _equipe(self, cel, kill):
+        tmp = tempfile.mkdtemp(); site = FakeSite(); base = site.start()
+        site.pages.update({"/": LISTA, "/imovel/casa-1": ficha("A1", "R$ 450.000,00"),
+                           "/imovel/casa-2": ficha("A2", "R$ 300.000,00", foto=False),
+                           "/fotos/a.jpg": JPG_A, "/fotos/b.jpg": JPG_B})
+        db = DB(Path(tmp) / "t.db")
+        cfg = {"portal": base, "dados": tmp, "pausa_humana_s": [0, 0], "nota_minima": 0, "min_fotos": 1,
+               "limites": {"max_por_dia": 10, "intervalo_min_s": 0}}
+        eq = Equipe(db, cfg, kill, ADBMarketplace(kill, cel), FakeOllama({}))
+        db.x("INSERT INTO destinos(nome,tipo) VALUES('Marketplace','marketplace')")
+        return eq, db
+
+    def test_teclado_do_usuario_e_devolvido(self):
+        kill = KillSwitch(); cel = MarketplaceSimulado(); orig = cel.ime
+        eq, db = self._equipe(cel, kill); eq.ciclo()
+        self.assertEqual(len(cel.anuncios), 1)
+        self.assertIn("Linda casa", cel.anuncios[0]["Descrição da propriedade"])  # digitou com ADBKeyboard
+        self.assertEqual(cel.ime, orig); self.assertEqual(cel.trocas_ime, ["com.android.adbkeyboard/.AdbIME", orig])
+
+    def test_teclado_devolvido_mesmo_com_interrupcao(self):
+        kill = KillSwitch(); cel = MarketplaceSimulado(); orig = cel.ime
+        eq, db = self._equipe(cel, kill)
+        t = cel.tap
+        def tap(x, y):
+            t(x, y)
+            if cel.tela == "form": kill.interromper()
+        cel.tap = tap
+        try:
+            eq.ciclo()
+        except Exception:
+            pass
+        self.assertEqual(cel.anuncios, []); self.assertEqual(cel.ime, orig)
 
     def test_ja_publicado_manualmente_nao_sai(self):
         tmp = tempfile.mkdtemp(); site = FakeSite(); base = site.start()

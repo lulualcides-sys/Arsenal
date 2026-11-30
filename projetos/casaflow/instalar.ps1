@@ -61,7 +61,7 @@ if ($dev) {
     }
   }
   & $pt shell ime enable com.android.adbkeyboard/.AdbIME
-  & $pt shell ime set com.android.adbkeyboard/.AdbIME
+  # não troca o teclado do usuário: o CasaFlow liga o ADBKeyboard só durante a publicação e devolve o original
 } else {
   Write-Host "Celular não conectado: conecte via USB (depuração ativada) e rode de novo para instalar o teclado." -ForegroundColor Yellow
 }

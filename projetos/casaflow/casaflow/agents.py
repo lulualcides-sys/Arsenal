@@ -315,7 +315,9 @@ class Equipe:
             (st, ev, time.time() if st == "confirmado" else None, iid, destino_id))
         log = lambda m, n="info": self.ag["publicador"].log(m, n, iid)
         op = Operador(self.adb, self.ollama, log, tuple(self.cfg.get("pausa_humana_s", (0.8, 2.0))))
+        teclado = self.adb.teclado_automacao() if hasattr(self.adb, "teclado_automacao") else __import__("contextlib").nullcontext()
         try:
+          with teclado:
             self.adb.limpar_fotos(); self.adb.enviar_fotos(fotos)
             if dest["tipo"] == "marketplace":
                 from .operador import publicar_marketplace
