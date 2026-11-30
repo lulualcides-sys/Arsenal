@@ -1,5 +1,6 @@
-# CasaFlow — instalação no Windows. Idempotente: pode rodar de novo sem problema.
+﻿# CasaFlow — instalação no Windows. Idempotente: pode rodar de novo sem problema.
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 Set-Location $PSScriptRoot
 function Passo($t) { Write-Host "`n== $t ==" -ForegroundColor Cyan }
 
@@ -44,11 +45,20 @@ $dev = (& $pt devices) | Select-String "`tdevice$"
 if ($dev) {
   $tem = & $pt shell pm list packages com.android.adbkeyboard
   if (-not $tem) {
-    $rel = Invoke-RestMethod "https://api.github.com/repos/senzhk/ADBKeyBoard/releases/latest"
-    $apk = ($rel.assets | Where-Object { $_.name -like "*.apk" } | Select-Object -First 1).browser_download_url
     $dst = Join-Path $env:TEMP "ADBKeyboard.apk"
-    Invoke-WebRequest $apk -OutFile $dst
-    & $pt install -r $dst
+    $urls = @()
+    try {  # 1) alguma versão publicada (o projeto pode não ter "latest")
+      $rels = Invoke-RestMethod "https://api.github.com/repos/senzhk/ADBKeyBoard/releases"
+      $urls += $rels | ForEach-Object { $_.assets } | Where-Object { $_.name -like "*.apk" } | ForEach-Object { $_.browser_download_url }
+    } catch { }
+    $urls += "https://github.com/senzhk/ADBKeyBoard/raw/master/ADBKeyboard.apk"  # 2) APK na raiz do repositório
+    $ok = $false
+    foreach ($u in $urls) {
+      try { Invoke-WebRequest $u -OutFile $dst; $ok = $true; Write-Host "APK baixado de $u"; break } catch { Write-Host "falhou: $u" }
+    }
+    if ($ok) { & $pt install -r $dst } else {
+      Write-Host "Não consegui baixar o ADBKeyboard. Baixe o ADBKeyboard.apk em github.com/senzhk/ADBKeyBoard e rode: ferramentas\platform-tools\adb install ADBKeyboard.apk" -ForegroundColor Yellow
+    }
   }
   & $pt shell ime enable com.android.adbkeyboard/.AdbIME
   & $pt shell ime set com.android.adbkeyboard/.AdbIME
