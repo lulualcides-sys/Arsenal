@@ -108,3 +108,6 @@
 [submodule "fontes/ferramentas/replica-skill"]
 	path = fontes/ferramentas/replica-skill
 	url = https://github.com/Jakeschincariol/replica-skill.git
+[submodule "fontes/ferramentas/homedroid"]
+	path = fontes/ferramentas/homedroid
+	url = https://github.com/sudiptacmd/homedroid.git
