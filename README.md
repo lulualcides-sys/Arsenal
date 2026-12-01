@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## Homedroid — celular Android antigo como servidor (01/12/2026)
+
+**[Homedroid: servidor doméstico sem root — módulos, usos e cautelas](ferramentas/HOMEDROID-SERVIDOR-ANDROID-2026-12-01.md)** — [origem oficial sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid) (GPL-3.0). **Código vinculado como submódulo** em [fontes/ferramentas/homedroid](fontes/ferramentas/homedroid) (`v0.9.6.4-beta`). SSH, NAS, Jellyfin, Immich, Home Assistant, IA local e túneis. **Beta; apenas adicionado, nada instalado.**
+
 ## The Replica skill — 11 skills para recriar apps (29/11/2026)
 
 **[The Replica skill: recon, build, testes, paridade e lançamento](ferramentas/REPLICA-SKILL-CLONAR-APPS-2026-11-29.md)** — [origem oficial Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) (MIT). **Código vinculado como submódulo** em [fontes/ferramentas/replica-skill](fontes/ferramentas/replica-skill) (commit `77c9436`). Recria funcionalidades e fluxos de apps no estilo clean-room. **Não instalado nem executado.** Cautela: não usar para recriar jogos ou apps com nome, personagens ou arte de terceiros.
