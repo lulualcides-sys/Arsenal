@@ -1,6 +1,6 @@
 # Radar de créditos — última execução
 
-Verificado em UTC: 2026-12-02T09:03:58.801390+00:00
+Verificado em UTC: 2026-12-03T13:31:11.863182+00:00
 
 O monitor detecta alterações em páginas públicas. **Não confirma créditos, elegibilidade, valores ou prazos; exige revisão manual.**
 
@@ -8,7 +8,6 @@ O monitor detecta alterações em páginas públicas. **Não confirma créditos,
 - **Possível alteração (revisão manual):** [Google Cloud Free](https://cloud.google.com/free)
 - **Possível alteração (revisão manual):** [Google Cloud Free Trial FAQ](https://cloud.google.com/signup-faqs?hl=pt-BR)
 - **Possível alteração (revisão manual):** [Azure Free Account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account)
-- **Possível alteração (revisão manual):** [Cloudflare Workers Free](https://developers.cloudflare.com/workers/platform/limits/)
 
 ## Fontes
 | Programa | Status de acesso | URL |
