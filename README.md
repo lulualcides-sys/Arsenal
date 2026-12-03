@@ -1,5 +1,11 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## Serial ClipPRO — cortes de VOD com IA local (03/12/2026)
+
+**[Ficha técnica e plano de teste](ferramentas/SERIAL-CLIPPRO-IA-LOCAL-2026-12-03.md)** — [origem oficial denishark333/SerialClipPRO-Local-AI](https://github.com/denishark333/SerialClipPRO-Local-AI) (MIT). Aplicativo Windows para analisar VODs/arquivos locais e gerar cortes verticais com Whisper + Ollama, legendas e galeria de revisão. **Catalogado para testar em casa; não baixado nem instalado.** No PC com RTX 2060 e 16 GB RAM, começar pelo modelo mais leve; Gemma 4 12B requer cerca de 10 GB de VRAM segundo o README do projeto, acima da VRAM típica dessa placa. Teste inicial com vídeo curto e monitoramento de RAM/VRAM.
+
+
+
 ## Homedroid — celular Android antigo como servidor (01/12/2026)
 
 **[Homedroid: servidor doméstico sem root — módulos, usos e cautelas](ferramentas/HOMEDROID-SERVIDOR-ANDROID-2026-12-01.md)** — [origem oficial sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid) (GPL-3.0). **Código vinculado como submódulo** em [fontes/ferramentas/homedroid](fontes/ferramentas/homedroid) (`v0.9.6.4-beta`). SSH, NAS, Jellyfin, Immich, Home Assistant, IA local e túneis. **Beta; apenas adicionado, nada instalado.**
