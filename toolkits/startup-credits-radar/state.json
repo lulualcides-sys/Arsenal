@@ -1,31 +1,31 @@
 {
   "https://aws.amazon.com/free/free-tier-faqs/": {
     "fingerprint": "161e744b6d324e15ce301b8302c8a40f0485a1fb3105ee3bc1f34c67ba3bef6a",
-    "last_checked_utc": "2026-12-05T19:17:27.176226+00:00",
+    "last_checked_utc": "2026-12-06T19:18:40.291692+00:00",
     "length": 16739,
     "name": "AWS Free Tier",
     "status": "ok",
     "url": "https://aws.amazon.com/free/free-tier-faqs/"
   },
   "https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account": {
-    "fingerprint": "89d01bc0bd8d3675f73c2691f60befee176631d62daf6693f2faab3eab0f4c04",
-    "last_checked_utc": "2026-12-05T19:17:27.176226+00:00",
+    "fingerprint": "e37217d22f089d7afdf60661a67adc08633a08759bf93c4811642c577b7fab49",
+    "last_checked_utc": "2026-12-06T19:18:40.291692+00:00",
     "length": 23503,
     "name": "Azure Free Account",
     "status": "ok",
     "url": "https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account"
   },
   "https://cloud.google.com/free": {
-    "fingerprint": "7a73fed3ba738ff9949eb652562c144fe7eb6693e1d60719d293a6d9b4bbc838",
-    "last_checked_utc": "2026-12-05T19:17:27.176226+00:00",
-    "length": 37265,
+    "fingerprint": "903264e6d2005585f4028f1944e659cc1cc9839ee79d89b4d90210459515477c",
+    "last_checked_utc": "2026-12-06T19:18:40.291692+00:00",
+    "length": 44493,
     "name": "Google Cloud Free",
     "status": "ok",
     "url": "https://cloud.google.com/free"
   },
   "https://cloud.google.com/signup-faqs?hl=pt-BR": {
     "fingerprint": "7ab70ad0fffea14953ad065af36dbb77bb21e5aa206093ff8ebbcb4192394592",
-    "last_checked_utc": "2026-12-05T19:17:27.176226+00:00",
+    "last_checked_utc": "2026-12-06T19:18:40.291692+00:00",
     "length": 46283,
     "name": "Google Cloud Free Trial FAQ",
     "status": "ok",
@@ -33,7 +33,7 @@
   },
   "https://developers.cloudflare.com/workers/platform/limits/": {
     "fingerprint": "379acbdc378244528899f03f05c1df90c7c3344c95a3256be9a7456ccbe57502",
-    "last_checked_utc": "2026-12-05T19:17:27.176226+00:00",
+    "last_checked_utc": "2026-12-06T19:18:40.291692+00:00",
     "length": 28211,
     "name": "Cloudflare Workers Free",
     "status": "ok",
@@ -41,7 +41,7 @@
   },
   "https://docs.github.com/pt/education/about-github-education/github-education-for-students/github-terms-and-conditions-for-the-student-developer-pack": {
     "fingerprint": "2a921989e51632307ef550af58715fd22248410a569e60af03121fbc1143c9ae",
-    "last_checked_utc": "2026-12-05T19:17:27.176226+00:00",
+    "last_checked_utc": "2026-12-06T19:18:40.291692+00:00",
     "length": 4629,
     "name": "GitHub Student Developer Pack",
     "status": "ok",
@@ -49,7 +49,7 @@
   },
   "https://www.oracle.com/br/cloud/free/faq/": {
     "fingerprint": "caf7b732459b987ccae103b59b9018fefe553784192d59ab5eebed9c90042148",
-    "last_checked_utc": "2026-12-05T19:17:27.176226+00:00",
+    "last_checked_utc": "2026-12-06T19:18:40.291692+00:00",
     "length": 19736,
     "name": "Oracle Cloud Free Tier Brasil",
     "status": "ok",
