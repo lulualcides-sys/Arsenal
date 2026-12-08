@@ -78,11 +78,12 @@ for idx, (nbeats, big, small) in enumerate(SCRIPT):
     seg = os.path.join(OUT, f'seg{idx:02d}.mp4')
     last = idx == len(SCRIPT) - 1
     # Fundo: o próprio gameplay ampliado, desfocado e escurecido. Frente: ação em 4:3 com "punch-in" no corte.
-    fg_crop = "crop=w='iw*0.75/(1+0.10*exp(-7*t))':h='ih/(1+0.10*exp(-7*t))'"
+    fg_crop = (f"crop=iw*0.75:ih,scale=w='{W}*(1+0.12*exp(-7*t))':h='{int(W*0.75)}*(1+0.12*exp(-7*t))':eval=frame,"
+               f"crop={W}:{int(W*0.75)}")
     vf = [
         f"[0:v]fps={FPS},split=2[a][b]",
         f"[a]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},boxblur=24:2,eq=brightness=-0.28:saturation=1.3[bg]",
-        f"[b]{fg_crop},scale={W}:{int(W*0.75)},setsar=1[fg]",
+        f"[b]{fg_crop},setsar=1[fg]",
         f"[bg][fg]overlay=(W-w)/2:(H-h)/2{'+120' if last else ''}[v0]",
     ]
     cur = 'v0'
