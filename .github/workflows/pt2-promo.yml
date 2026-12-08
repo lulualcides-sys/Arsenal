@@ -1,0 +1,37 @@
+name: pt2-promo
+on:
+  push:
+    branches: [claude/pt2-promo]
+    paths: ['projetos/pt2-promo/*.py', 'projetos/pt2-promo/*.cjs', '.github/workflows/pt2-promo.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+      - run: pip install librosa requests
+      - run: mkdir -p /tmp/clips /tmp/music /tmp/out
+      - run: node projetos/pt2-promo/record.cjs /tmp/clips
+      - run: python projetos/pt2-promo/music.py /tmp/music
+      - run: python projetos/pt2-promo/compose.py /tmp/clips /tmp/music /tmp/out
+      - name: Publica no branch
+        run: |
+          mkdir -p projetos/pt2-promo/out
+          cp /tmp/out/pokemon-torre-2-reels.mp4 projetos/pt2-promo/out/
+          ffmpeg -y -v error -ss 3 -i /tmp/out/pokemon-torre-2-reels.mp4 -frames:v 1 projetos/pt2-promo/out/poster.jpg
+          cp /tmp/music/track.json projetos/pt2-promo/out/musica-creditos.json
+          cp /tmp/clips/clips.json projetos/pt2-promo/out/clips.json
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add projetos/pt2-promo/out && git commit -m "pt2-promo: video renderizado [skip ci]" && git push
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pt2-promo, path: "/tmp/out\n/tmp/clips/*.json\n/tmp/music/track.json" }
