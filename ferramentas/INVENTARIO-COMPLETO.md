@@ -49,7 +49,7 @@
 | 39 | [facebook/react](https://github.com/facebook/react) | Referência catalogada | Interfaces |
 | 40 | [fastapi/fastapi](https://github.com/fastapi/fastapi) | Referência catalogada | Toolbox geral |
 | 41 | [fastapi/sqlmodel](https://github.com/fastapi/sqlmodel) | Referência catalogada | Toolbox geral |
-| 42 | [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) | Referência catalogada | Toolbox WildVox, Toolbox geral |
+| 42 | [FFmpeg/FFmpeg](https://github.com/FFmpeg/FFmpeg) | [Código vinculado](../fontes/ferramentas/ffmpeg) (08/12/2026) | Toolbox WildVox, Toolbox geral |
 | 43 | [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) | Referência catalogada | Toolbox extras |
 | 44 | [GBurgardt/pokemon-emerald-arena](https://github.com/GBurgardt/pokemon-emerald-arena) | Referência catalogada | Catálogo anterior |
 | 45 | [getsentry/sentry](https://github.com/getsentry/sentry) | Referência catalogada | Toolbox geral |
@@ -77,7 +77,7 @@
 | 67 | [louislam/uptime-kuma](https://github.com/louislam/uptime-kuma) | Referência catalogada | Toolbox extras |
 | 68 | [lulualcides-sys/nexus-score-gratis](https://github.com/lulualcides-sys/nexus-score-gratis) | Referência catalogada | Catálogo anterior |
 | 69 | [lulualcides-sys/wildvox-automation](https://github.com/lulualcides-sys/wildvox-automation) | Referência catalogada | Catálogo anterior |
-| 70 | [m-bain/whisperX](https://github.com/m-bain/whisperX) | Referência catalogada | Toolbox WildVox, Toolbox geral |
+| 70 | [m-bain/whisperX](https://github.com/m-bain/whisperX) | [Código vinculado](../fontes/ferramentas/whisperx) (08/12/2026) | Toolbox WildVox, Toolbox geral |
 | 71 | [maplibre/maplibre-gl-js](https://github.com/maplibre/maplibre-gl-js) | Referência catalogada | Radar de novos apps, Mapas |
 | 72 | [meilisearch/meilisearch](https://github.com/meilisearch/meilisearch) | Referência catalogada | Toolbox extras |
 | 73 | [mem0ai/mem0](https://github.com/mem0ai/mem0) | Referência catalogada | Toolbox geral |
@@ -250,7 +250,22 @@ A lista original inclui também ideias de produtos, serviços sem código e prog
 | 206 | [open-jarvis/OpenJarvis](https://github.com/open-jarvis/OpenJarvis) | [Código vinculado](../fontes/ferramentas/openjarvis) · [análise](OPENJARVIS-IA-LOCAL-AGENTES-2026-11-19.md) (não instalado no PC) | Dev/IA, Pokémon Torre, WildVox | Agentes de IA locais sobre Ollama/llama.cpp; piloto com chat-simple |
 | 207 | [Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) | [Código vinculado](../fontes/ferramentas/replica-skill) · [análise](REPLICA-SKILL-CLONAR-APPS-2026-11-29.md) (não instalado) | Dev/IA, Central de Softwares, Pokémon Torre | 11 skills Claude para recriar apps clean-room; imgdiff/contrast para QA visual |
 | 208 | [sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid) | [Código vinculado](../fontes/ferramentas/homedroid) · [análise](HOMEDROID-SERVIDOR-ANDROID-2026-12-01.md) (não instalado) | Infra, NEXUS, WildVox | Celular Android antigo como servidor doméstico (NAS, Jellyfin, IA local) |
+| 209 | [NiazMorshed2007/reanimate](https://github.com/NiazMorshed2007/reanimate) | [Código vinculado](../fontes/ferramentas/reanimate) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Skill Claude que reconstrói animações quadro a quadro |
+| 210 | [remotion-dev/skills](https://github.com/remotion-dev/skills) | [Código vinculado](../fontes/ferramentas/remotion-skills) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Skills oficiais do Remotion (sem licença identificada) |
+| 211 | [LottieFiles/motion-design-skill](https://github.com/LottieFiles/motion-design-skill) | [Código vinculado](../fontes/ferramentas/motion-design-skill) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Princípios de motion design para agentes |
+| 212 | [Tejashmakwana/motionmaxxing](https://github.com/Tejashmakwana/motionmaxxing) | [Código vinculado](../fontes/ferramentas/motionmaxxing) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Refino de animações geradas por IA |
+| 213 | [Leonxlnx/cinetic](https://github.com/Leonxlnx/cinetic) | [Código vinculado](../fontes/ferramentas/cinetic) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Filmes de lançamento em código |
+| 214 | [Vincentwei1021/mg-styles-15](https://github.com/Vincentwei1021/mg-styles-15) | [Código vinculado](../fontes/ferramentas/mg-styles-15) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | 15 estilos de motion design por prompt |
+| 215 | [alchaincyf/huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) | [Código vinculado](../fontes/ferramentas/huashu-art-motion) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | 35 estilos artísticos para animar ilustrações |
+| 216 | [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) | [Código vinculado](../fontes/ferramentas/blender-skills) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Fluxos Blender como Agent Skills |
+| 217 | [ManimCommunity/manim](https://github.com/ManimCommunity/manim) | [Código vinculado](../fontes/ferramentas/manim) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Animações matemáticas em Python |
+| 218 | [alexgreensh/anidoodle](https://github.com/alexgreensh/anidoodle) | [Código vinculado](../fontes/ferramentas/anidoodle) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Ilustrações e loops em código |
+| 219 | [pmndrs/react-postprocessing](https://github.com/pmndrs/react-postprocessing) | [Código vinculado](../fontes/ferramentas/react-postprocessing) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Pós-processamento para react-three-fiber |
+| 220 | [Alchemist0823/three.quarks](https://github.com/Alchemist0823/three.quarks) | [Código vinculado](../fontes/ferramentas/three-quarks) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Partículas/VFX para three.js |
+| 221 | [librosa/librosa](https://github.com/librosa/librosa) | [Código vinculado](../fontes/ferramentas/librosa) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Análise de áudio e batidas |
+| 222 | [WordPress/openverse](https://github.com/WordPress/openverse) | [Código vinculado](../fontes/ferramentas/openverse) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Busca de mídia com licença aberta |
+| 223 | [cocopon/tweakpane](https://github.com/cocopon/tweakpane) | [Código vinculado](../fontes/ferramentas/tweakpane) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Painel de ajuste de parâmetros ao vivo |
 
 **Total documentado até 14/10/2026: 205 repositórios únicos (204 históricos + OmniRoute).**
 
-**Total documentado até 01/12/2026: 208 repositórios únicos** — inclusões do OpenJarvis (nº 206), do Replica skill (nº 207) e do Homedroid (nº 208), todos vinculados como submódulos Git. Os 32 submódulos históricos permanecem inalterados. Esta inclusão não significa instalação ou integração em produção.
+**Total documentado até 08/12/2026: 223 repositórios únicos** — inclusões do OpenJarvis (nº 206), do Replica skill (nº 207), do Homedroid (nº 208) e de 15 ferramentas do kit de animação (nº 209–223; FFmpeg e WhisperX, já catalogados, passaram a ter código vinculado), todos vinculados como submódulos Git. Os 32 submódulos históricos permanecem inalterados. Esta inclusão não significa instalação ou integração em produção.

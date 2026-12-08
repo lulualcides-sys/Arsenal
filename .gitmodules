@@ -111,3 +111,54 @@
 [submodule "fontes/ferramentas/homedroid"]
 	path = fontes/ferramentas/homedroid
 	url = https://github.com/sudiptacmd/homedroid.git
+[submodule "fontes/ferramentas/reanimate"]
+	path = fontes/ferramentas/reanimate
+	url = https://github.com/NiazMorshed2007/reanimate.git
+[submodule "fontes/ferramentas/remotion-skills"]
+	path = fontes/ferramentas/remotion-skills
+	url = https://github.com/remotion-dev/skills.git
+[submodule "fontes/ferramentas/motion-design-skill"]
+	path = fontes/ferramentas/motion-design-skill
+	url = https://github.com/LottieFiles/motion-design-skill.git
+[submodule "fontes/ferramentas/motionmaxxing"]
+	path = fontes/ferramentas/motionmaxxing
+	url = https://github.com/Tejashmakwana/motionmaxxing.git
+[submodule "fontes/ferramentas/cinetic"]
+	path = fontes/ferramentas/cinetic
+	url = https://github.com/Leonxlnx/cinetic.git
+[submodule "fontes/ferramentas/mg-styles-15"]
+	path = fontes/ferramentas/mg-styles-15
+	url = https://github.com/Vincentwei1021/mg-styles-15.git
+[submodule "fontes/ferramentas/huashu-art-motion"]
+	path = fontes/ferramentas/huashu-art-motion
+	url = https://github.com/alchaincyf/huashu-art-motion.git
+[submodule "fontes/ferramentas/blender-skills"]
+	path = fontes/ferramentas/blender-skills
+	url = https://github.com/EL4CTEO/blender-skills.git
+[submodule "fontes/ferramentas/ffmpeg"]
+	path = fontes/ferramentas/ffmpeg
+	url = https://github.com/FFmpeg/FFmpeg.git
+[submodule "fontes/ferramentas/manim"]
+	path = fontes/ferramentas/manim
+	url = https://github.com/ManimCommunity/manim.git
+[submodule "fontes/ferramentas/anidoodle"]
+	path = fontes/ferramentas/anidoodle
+	url = https://github.com/alexgreensh/anidoodle.git
+[submodule "fontes/ferramentas/react-postprocessing"]
+	path = fontes/ferramentas/react-postprocessing
+	url = https://github.com/pmndrs/react-postprocessing.git
+[submodule "fontes/ferramentas/three-quarks"]
+	path = fontes/ferramentas/three-quarks
+	url = https://github.com/Alchemist0823/three.quarks.git
+[submodule "fontes/ferramentas/librosa"]
+	path = fontes/ferramentas/librosa
+	url = https://github.com/librosa/librosa.git
+[submodule "fontes/ferramentas/whisperx"]
+	path = fontes/ferramentas/whisperx
+	url = https://github.com/m-bain/whisperX.git
+[submodule "fontes/ferramentas/openverse"]
+	path = fontes/ferramentas/openverse
+	url = https://github.com/WordPress/openverse.git
+[submodule "fontes/ferramentas/tweakpane"]
+	path = fontes/ferramentas/tweakpane
+	url = https://github.com/cocopon/tweakpane.git
