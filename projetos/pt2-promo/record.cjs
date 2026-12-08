@@ -50,23 +50,25 @@ async function openGame(page) {
     const name = String(i).padStart(2, '0') + '-' + p1 + '-vs-' + p2;
     const ok = await clip(browser, name, async page => {
       await openGame(page);
-      await page.evaluate(([p1, p2]) => window.__pt2Game.scene.getScene('titulo').scene.start('combate',
-        {modo: 'cpu', p1, p2, mandos: ['tactil', 'pad0'], nivel: 'dificil'}), [p1, p2]);
-      await page.waitForFunction(() => {
-        const s = window.__pt2Game.scene.getScene('combate');
-        return s.scene.isActive() && s.fase === 'lucha';
-      }, null, {timeout: 60000}).catch(async e => {
-        const st = await page.evaluate(() => { const g = window.__pt2Game, s = g.scene.getScene('combate');
-          return {ativas: g.scene.getScenes(true).map(x => x.scene.key), fase: s?.fase, auto: !!s?.__torre2AutoMode}; });
-        throw new Error(e.message + ' estado=' + JSON.stringify(st));
-      });
-      await page.evaluate(() => {
-        const s = window.__pt2Game.scene.getScene('combate');
-        s.__torre2AutoMode?.zone.emit('pointerdown', {id: 3}, 0, 0, {stopPropagation() {}});
-        // Batalha longa e cheia de golpes especiais: só para a gravação promocional.
+      await page.evaluate(([p1, p2]) => {
+        const g = window.__pt2Game;
+        g.scene.getScene('titulo').scene.start('combate', {modo: 'cpu', p1, p2, mandos: ['tactil', 'pad0'], nivel: 'dificil'});
+        // Dentro da página (não depende do polling lento): imortais desde o 1º frame e AUTO assim que a luta começa.
+        window.__promo = {auto: false};
         setInterval(() => {
-          for (const l of s.luchadores) { l.inmortal = true; l.energia = 100; }
-        }, 400);
+          const s = g.scene.getScene('combate');
+          if (!s?.scene.isActive()) return;
+          for (const l of s.luchadores || []) { l.inmortal = true; l.energia = 100; }
+          if (!window.__promo.auto && s.fase === 'lucha' && s.__torre2AutoMode) {
+            s.__torre2AutoMode.zone.emit('pointerdown', {id: 3}, 0, 0, {stopPropagation() {}});
+            window.__promo.auto = true;
+          }
+        }, 50);
+      }, [p1, p2]);
+      await page.waitForFunction(() => window.__promo.auto, null, {timeout: 60000, polling: 200}).catch(async e => {
+        const st = await page.evaluate(() => { const g = window.__pt2Game, s = g.scene.getScene('combate');
+          return {ativas: g.scene.getScenes(true).map(x => x.scene.key), fase: s?.fase}; });
+        throw new Error(e.message + ' estado=' + JSON.stringify(st));
       });
       const ids = await page.evaluate(() => window.__pt2Game.scene.getScene('combate').luchadores.map(l => l.def?.id));
       if (ids[0] !== p1 || ids[1] !== p2) throw new Error('espécie diferente: ' + ids.join(','));
