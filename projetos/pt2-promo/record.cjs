@@ -5,7 +5,7 @@ const {chromium} = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const BASE = process.env.PT2_URL || 'https://lulualcides-sys.github.io/Pok-mon-torre-2/arena2d/';
+const BASE = process.env.PT2_URL || 'https://lulualcides-sys.github.io/Pok-mon-torre-2/arena2d/?original=1';
 const OUT = path.resolve(process.argv[2] || 'clips');
 const SECONDS = Number(process.env.CLIP_SECONDS || 9);
 const MATCHUPS = [
@@ -54,11 +54,15 @@ async function openGame(page) {
         {modo: 'cpu', p1, p2, mandos: ['tactil', 'pad0'], nivel: 'dificil'}), [p1, p2]);
       await page.waitForFunction(() => {
         const s = window.__pt2Game.scene.getScene('combate');
-        return s.scene.isActive() && s.fase === 'lucha' && !!s.__torre2AutoMode;
-      }, null, {timeout: 30000});
+        return s.scene.isActive() && s.fase === 'lucha';
+      }, null, {timeout: 60000}).catch(async e => {
+        const st = await page.evaluate(() => { const g = window.__pt2Game, s = g.scene.getScene('combate');
+          return {ativas: g.scene.getScenes(true).map(x => x.scene.key), fase: s?.fase, auto: !!s?.__torre2AutoMode}; });
+        throw new Error(e.message + ' estado=' + JSON.stringify(st));
+      });
       await page.evaluate(() => {
         const s = window.__pt2Game.scene.getScene('combate');
-        s.__torre2AutoMode.zone.emit('pointerdown', {id: 3}, 0, 0, {stopPropagation() {}});
+        s.__torre2AutoMode?.zone.emit('pointerdown', {id: 3}, 0, 0, {stopPropagation() {}});
         // Batalha longa e cheia de golpes especiais: só para a gravação promocional.
         setInterval(() => {
           for (const l of s.luchadores) { l.inmortal = true; l.energia = 100; }
