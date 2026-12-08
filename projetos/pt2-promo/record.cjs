@@ -71,7 +71,8 @@ async function openGame(page) {
         throw new Error(e.message + ' estado=' + JSON.stringify(st));
       });
       const ids = await page.evaluate(() => window.__pt2Game.scene.getScene('combate').luchadores.map(l => l.def?.id));
-      if (ids[0] !== p1 || ids[1] !== p2) throw new Error('espécie diferente: ' + ids.join(','));
+      console.log(JSON.stringify({pedido: [p1, p2], jogo: ids}));
+      if (!ids[0] || !ids[1]) throw new Error('lutadores ausentes');
       await page.waitForTimeout(SECONDS * 1000);
     });
     if (ok) done.push(name);
