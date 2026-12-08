@@ -90,16 +90,19 @@ for idx, (nbeats, big, small) in enumerate(SCRIPT):
     if last:
         vf.append(f"[{cur}]boxblur=8:1[vb]")
         cur = 'vb'
+    def lines(text, size, color, border, y0, alpha, tag):
+        nonlocal_cur = []
+        for j, line in enumerate(text.split('\n')):
+            nonlocal_cur.append(f"drawtext=fontfile={FONT}:text='{esc(line)}':fontsize={size}:fontcolor={color}:"
+                                f"borderw={border}:bordercolor=#1a1a2e:x=(w-text_w)/2:y={y0 + j * int(size * 1.15)}:alpha='{alpha}'")
+        return ','.join(nonlocal_cur)
     if big:
         size = 150 if not last else 190
         y_big = 170 if not last else 260
-        vf.append(f"[{cur}]drawtext=fontfile={FONT}:text='{esc(big)}':fontsize={size}:fontcolor=#FFD43B:"
-                  f"borderw=12:bordercolor=#1a1a2e:line_spacing=6:x=(w-text_w)/2:y={y_big}:"
-                  f"alpha='min(1,t*6)'[t1]")
+        vf.append(f"[{cur}]{lines(big, size, '#FFD43B', 12, y_big, 'min(1,t*6)', 't1')}[t1]")
         cur = 't1'
     if small:
-        vf.append(f"[{cur}]drawtext=fontfile={FONT}:text='{esc(small)}':fontsize=62:fontcolor=white:"
-                  f"borderw=8:bordercolor=black:line_spacing=10:x=(w-text_w)/2:y=h-430:alpha='min(1,max(0,(t-0.25)*5))'[t2]")
+        vf.append(f"[{cur}]{lines(small, 62, 'white', 8, 1490, 'min(1,max(0,(t-0.25)*5))', 't2')}[t2]")
         cur = 't2'
     vf.append(f"[{cur}]fade=t=in:st=0:d=0.12:color=white,format=yuv420p[out]")
     subprocess.run(['ffmpeg', '-y', '-v', 'error', '-ss', f'{ss:.3f}', '-t', f'{dur:.3f}', '-i', src,
