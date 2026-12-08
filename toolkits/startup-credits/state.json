@@ -1,11 +1,10 @@
 {
   "aws-activate": {
-    "sha256": "e456edeb2a4c7171ad99748fffde51037829e2b679a83f51ee5cdc36776ed0cb",
+    "sha256": "cef27b42dd61d7310eee1c67406db7c52b7bb217cdbe064fafb13c652ccf3019",
     "samples": [
-      "$200,000+ USD in AWS Credits",
+      "$200,000+ in AWS Credits",
       "(Available to eligible startups without current Activate Credits)",
       "*All AWS Activate Credits are in USD and subject to the",
-      "*Our investment scales with the size of the startup's workload. We have deployed credit offers to startups ranging from thousands into the millions.",
       "*Start with $1,000 USD in Activate Credits. Select participants may qualify for additional credits up to $5,000",
       "AI for Startups",
       "AI-powered assessments and end-to-end expert guidance make moving to AWS simple. Get AWS investments, in the form AWS credits or partner investments, to help customers offset one-time migration expenses. Focus on building, not logistics.",
@@ -29,6 +28,7 @@
       "From startups to enterprises, find AWS solutions scaled to your needs. Access tailored resources, pricing models, and support levels.",
       "Here's what you need to know to apply for Activate Credits:",
       "How today’s startups build for tomorrow",
+      "Invite only for startups ready to scale post Activate Portfolio",
       "Move from prototype to production faster. Apply for up to $200,000 in AWS Activate Credits, with additional credits available for AI startups ready to scale.",
       "See what founders are building with AWS Activate Credits",
       "Self-funded? Apply for Activate Founders. Backed by a VC or accelerator? Check if they're an Activate Provider and use their Org ID to apply for the Activate Portfolio.",
@@ -41,18 +41,18 @@
       "We'll ask a few details about your product, funding stage, and company profile to confirm eligibility.",
       "Whether you're building an AI-native product with Amazon Bedrock or using Kiro to accelerate development, promotional credits help you get from idea to launch. Start building on day one."
     ],
-    "checked_utc": "2026-12-06T18:56:29.025201+00:00",
+    "checked_utc": "2026-12-08T00:06:10.050103+00:00",
     "url": "https://aws.amazon.com/startups/credits/"
   },
   "google-start": {
-    "sha256": "a22b6d7fa932669cb250fbd03afafb5fe5d01c0d1194dcfbc17a0a46202bf297",
+    "sha256": "74bc288d16c16df623502ed9c4d6adcc54fbc12b85b8ca85025d1071e2f1f982",
     "samples": [
       "$300 in free credits and 20+ free products.",
       "*Credits can be applied toward eligible products in the",
       "2. Third-party models are billed directly and are not covered by the program credits.",
       "3. Company domain must not have been subscribed to a paid Google Workspace plan from within 90 days of applying to the Google for Startups Cloud Program, to the day the benefit is requested. Separate application required .",
       "6. Pre-Seed to Series A funding within the last 3-5 years (depending on program tier).",
-      ": Be sure your email address matches your startup public website domain. If these do match, you may be asked to provide additional supporting information.",
+      ": Be sure your email address matches your startup public website domain. If these do not match, you may be asked to provide additional supporting information.",
       ": This is the 18-character Google Cloud billing account ID which can be found in your console here. Upon approval credits will be issued directly to this account so please be sure you select the correct one for your startup in the applicati",
       "Accelerate startup and SMB growth with tailored solutions and programs.",
       "Access the credits, AI models, and technical guidance built for where you are today",
@@ -102,7 +102,7 @@
       "domain, to ensure the account receiving credits is the same as the company applying. Please check to ensure you are using the right email address and billing account before you submit your application.",
       "where you can review your past and current credits. Program qualifications change annually, and enrollment in a previous year does not guarantee re-enrollment or eligibility for the current year."
     ],
-    "checked_utc": "2026-12-06T18:56:29.025201+00:00",
+    "checked_utc": "2026-12-08T00:06:10.050103+00:00",
     "url": "https://cloud.google.com/startup/pre-funded"
   },
   "cloudflare-startups": {
@@ -163,7 +163,7 @@
       "startups@cloudflare.com",
       "your 1-year program expiration date. The additional credits will still expire at the end of your original 12-month cohort window."
     ],
-    "checked_utc": "2026-12-06T18:56:29.025201+00:00",
+    "checked_utc": "2026-12-08T00:06:10.050103+00:00",
     "url": "https://www.cloudflare.com/startups/"
   },
   "microsoft-startups": {
@@ -189,7 +189,7 @@
       "What is Microsoft for Startups? | Microsoft Learn",
       "startups.microsoft.com"
     ],
-    "checked_utc": "2026-12-06T18:56:29.025201+00:00",
+    "checked_utc": "2026-12-08T00:06:10.050103+00:00",
     "url": "https://learn.microsoft.com/en-us/startups/microsoft-for-startups/overview"
   }
 }
