@@ -6,6 +6,10 @@
 
 
 
+## Kit de animação e vídeo com IA — 18 ferramentas (08/12/2026)
+
+**[Reanimate, Remotion Skills, Motion Design Skill, Motionmaxxing, Cinetic, MG Styles 15, Huashu Art Motion, Blender Skills, FFmpeg, Manim, Anidoodle, React Postprocessing, Three.quarks, Librosa, WhisperX, Openverse, EffectCraft e Tweakpane](ferramentas/KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md)** — **17 submódulos novos** em `fontes/ferramentas/` (o EffectCraft já existia). Fluxo: recriar → estilizar → animar → sonorizar → publicar. **Apenas adicionados, nada instalado.** Cautelas: `remotion-dev/skills` não tem licença identificada; Remotion tem licença paga para empresas; músicas do Openverse têm licenças CC individuais.
+
 ## Homedroid — celular Android antigo como servidor (01/12/2026)
 
 **[Homedroid: servidor doméstico sem root — módulos, usos e cautelas](ferramentas/HOMEDROID-SERVIDOR-ANDROID-2026-12-01.md)** — [origem oficial sudiptacmd/homedroid](https://github.com/sudiptacmd/homedroid) (GPL-3.0). **Código vinculado como submódulo** em [fontes/ferramentas/homedroid](fontes/ferramentas/homedroid) (`v0.9.6.4-beta`). SSH, NAS, Jellyfin, Immich, Home Assistant, IA local e túneis. **Beta; apenas adicionado, nada instalado.**
