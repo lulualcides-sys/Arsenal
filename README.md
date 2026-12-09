@@ -1,5 +1,10 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+
+## NETRUNNER//HUD — painel do PC num tablet velho (09/12/2026)
+
+**[Ficha](ferramentas/NETRUNNER-HUD-PAINEL-TABLET-2026-12-09.md)** — painel cyberpunk (CPU, temperaturas, Docker, GitHub, uso do Claude Code) servido por Python puro e exibido num tablet Android via túnel SSH. MIT. Submódulo em `fontes/ferramentas/netrunner-hud`. **Apenas adicionado, nada instalado.** Só funciona em Linux.
+
 ## Serial ClipPRO — cortes de VOD com IA local (03/12/2026)
 
 **[Ficha técnica e plano de teste](ferramentas/SERIAL-CLIPPRO-IA-LOCAL-2026-12-03.md)** — [origem oficial denishark333/SerialClipPRO-Local-AI](https://github.com/denishark333/SerialClipPRO-Local-AI) (MIT). Aplicativo Windows para analisar VODs/arquivos locais e gerar cortes verticais com Whisper + Ollama, legendas e galeria de revisão. **Catalogado para testar em casa; não baixado nem instalado.** No PC com RTX 2060 e 16 GB RAM, começar pelo modelo mais leve; Gemma 4 12B requer cerca de 10 GB de VRAM segundo o README do projeto, acima da VRAM típica dessa placa. Teste inicial com vídeo curto e monitoramento de RAM/VRAM.
