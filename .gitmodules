@@ -162,3 +162,6 @@
 [submodule "fontes/ferramentas/tweakpane"]
 	path = fontes/ferramentas/tweakpane
 	url = https://github.com/cocopon/tweakpane.git
+[submodule "fontes/ferramentas/netrunner-hud"]
+	path = fontes/ferramentas/netrunner-hud
+	url = https://github.com/matheussliver/NETRUNNER-HUD.git
