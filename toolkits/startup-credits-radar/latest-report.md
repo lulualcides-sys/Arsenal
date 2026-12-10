@@ -1,15 +1,14 @@
 # Radar de créditos — última execução
 
-Verificado em UTC: 2026-12-08T22:26:06.689767+00:00
+Verificado em UTC: 2026-12-10T01:32:11.882776+00:00
 
 O monitor detecta alterações em páginas públicas. **Não confirma créditos, elegibilidade, valores ou prazos; exige revisão manual.**
 
 ## Alterações para verificar
-- **Possível alteração (revisão manual):** [AWS Free Tier](https://aws.amazon.com/free/free-tier-faqs/)
 - **Possível alteração (revisão manual):** [Google Cloud Free](https://cloud.google.com/free)
-- **Possível alteração (revisão manual):** [Oracle Cloud Free Tier Brasil](https://www.oracle.com/br/cloud/free/faq/)
+- **Possível alteração (revisão manual):** [Google Cloud Free Trial FAQ](https://cloud.google.com/signup-faqs?hl=pt-BR)
 - **Possível alteração (revisão manual):** [Azure Free Account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account)
-- **Possível alteração (revisão manual):** [GitHub Student Developer Pack](https://docs.github.com/pt/education/about-github-education/github-education-for-students/github-terms-and-conditions-for-the-student-developer-pack)
+- **Possível alteração (revisão manual):** [Cloudflare Workers Free](https://developers.cloudflare.com/workers/platform/limits/)
 
 ## Fontes
 | Programa | Status de acesso | URL |
