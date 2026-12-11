@@ -288,6 +288,7 @@ v:{
  scared:['Monstros!','Socorro!','Chamem os heróis!','Corram!','Estão invadindo!','Salvem-se quem puder!','Pelos deuses!','Escondam as crianças!'],
  rain:['Lá vem chuva...','Ainda bem que colhi ontem.','Que chuvarada!','Alguém tem um guarda-chuva?','Lama, lama, lama.'],
  night:['Já escureceu...','Hora de fechar tudo.','Boa noite, vila.','Que as tochas não apaguem.'],
+ raid:['Invasores na vila!','Socorro, estão atacando!','Fechem as portas!','Heróis, ajudem!','Estão nas nossas casas!'],
  festa:['Que festa linda!','Viva os heróis!','Alguém dança comigo?','Mais música!','A melhor noite do ano!'],
  hero:['{n} é nosso herói!','Que Deus proteja {n}!','Aí vem {n}!','{n} voltou! Graças aos deuses.','Olhem, é {n}!']
 };
@@ -403,6 +404,7 @@ function heroTick(h){
     moveTo(h,VIL.x+st.x+((h.id*7)%5-2)*.8,VIL.y+st.y+((h.id*3)%3-1)*.7,.5);h.hp=Math.min(mx,h.hp+mx*.0016*st.heal);
     for(const o of S.heroes)if(o!==h&&o.alive&&o.state==='rest'&&dist(o,h)<(st.n==='a taverna'?4:3.2)&&o.id>h.id)bond(h,o,st.n==='a taverna'?.012:.003);
     if(st.n==='a forja'&&dist(h,{x:VIL.x+st.x,y:VIL.y+st.y})<3&&(S.tick+h.id*53)%DAY===0&&h.gear){const ks=Object.keys(h.gear).filter(k=>h.gear[k].p<3).sort((a,b)=>h.gear[a].p-h.gear[b].p);if(ks.length){const it=h.gear[ks[0]];it.p++;it.n=it.n.replace(/ (Gast[oa]|Comum|Fin[oa])/,m=>' '+(it.p===2?(FEM.has(it.n.split(' ')[0])?'Fina':'Fino'):it.p===3?(FEM.has(it.n.split(' ')[0])?'Rúnica':'Rúnico'):'Comum'));mem(h,`Reforçou ${itemTxt(it)} na forja.`);chron('saque',`${h.name} reforçou ${itemTxt(it)} na forja.`);burst(VIL.x+st.x,VIL.y+st.y-1,'#ffb347',12,.14,.05)}}
+    {const rd=S.mon.find(m=>m.alive&&m.raid&&dist(m,h)<14);if(rd&&h.hp>mx*.5){h.tgt=rd.id;h.state='travel';talk(h,'raid',{},1);return}}
     if(RAINY()&&R()<.002)talk(h,'rain',{},1);else if(R()<.0012)talk(h,'rest',{},1);if(R()<.0004){const o=S.heroes.find(o=>o!==h&&o.alive&&o.state==='rest'&&dist(o,h)<3.5);if(o&&talk(h,'chat',{k:kn(pick(Object.keys(MK)))},1))talk(o,'reply',{d:60},1)}
     if(h.hp>=mx*.97){h.tgt=chooseTarget(h);h.state=h.tgt?'travel':'rest';if(h.tgt)talk(h,'depart',{k:(E(h.tgt)?kn(E(h.tgt).kind):'')},1)}return}
   if(h.state==='flee'){moveTo(h,VIL.x+h.ox,VIL.y+h.oy,hspd(h)*1.1);if(inVil(h)){h.state='rest';talk(h,'home',{},1)}return}
@@ -424,7 +426,7 @@ function monTick(m){
   if(!m.hunt&&m.grudge&&R()<.0006){const hh=E(m.grudge);if(hh&&hh.alive&&m.lvl>=hh.lvl-1){m.hunt=hh.id;m.huntEnd=S.tick+2400;mem(m,`Parti atrás de ${hh.name} para acertar contas.`);chron('cicatriz',`${mname(m)} deixou ${c.n.replace(/^(as|os|a|o) /,'')} para caçar ${hh.name}.`)}}
   let t=null,bd=99;const ag=m.hunt?16:5.6;
   if(m.hunt){const hh=E(m.hunt);if(!hh||!hh.alive||S.tick>m.huntEnd){m.hunt=0}else if(inVil(hh)){const a=Math.atan2(m.y-VIL.y,m.x-VIL.x);moveTo(m,VIL.x+Math.cos(a)*(VIL.r+2),VIL.y+Math.sin(a)*(VIL.r+2),mk.spd*.7);return}else t=hh}
-  if(!t)for(const h of S.heroes){if(!h.alive||inVil(h))continue;const d=dist(m,h);if(d<ag&&d<bd){bd=d;t=h}}
+  if(!t)for(const h of S.heroes){if(!h.alive||(inVil(h)&&!m.raid))continue;const d=dist(m,h);if(d<ag&&d<bd){bd=d;t=h}}
   if(t){
     const d=dist(m,t);if(d<4)meet(t,m);
     if(m.hp<mx*.2&&S.tick>(m.fleeAt||0)&&(m.kills.length||R()<.5)){m.fleeAt=S.tick+900;monFlee(m,t);return}
@@ -438,6 +440,14 @@ function daily(){
   const alive=S.heroes.filter(h=>h.alive).length;
   const cap=Math.min(7,3+Math.floor(S.day/12));if(alive<3||(alive<cap&&S.day%5===0&&R()<.7))recruit();
   for(const m of S.mon)if(m.alive&&S.day%10===0&&m.lvl<(CAMPS.find(c=>c.id===m.camp)||{lv:1}).lv+3){m.lvl++;if(m.title)chron('sagrado',`${mname(m)} ficou mais forte (nível ${m.lvl}).`)}
+
+  /* eventos */
+  for(const m of S.mon)m.raid=false;
+  if(S.day>=3&&S.day%11===7){const cs=CAMPS.filter(c=>c.lv<=3+Math.floor(S.day/12)&&!c.boss0).slice(0,6),n=2+Math.min(4,Math.floor(S.day/15));const c=pick(cs.length?cs:CAMPS.slice(0,3));const ang=R()*6.28;
+    for(let i=0;i<n;i++){const m=spawnMon(c,false);m.raid=true;m.x=VIL.x+Math.cos(ang+i*.3)*(VIL.r+4);m.y=VIL.y+Math.sin(ang+i*.3)*(VIL.r+4);if(inOB(m.x,m.y)){m.x=VIL.x;m.y=VIL.y-VIL.r-3}}
+    chron('evento',`Invasão! ${n} monstros ${c.n.replace(/^(as|os|a|o) /,'de ')} atacam a vila.`);for(const v of S.vill)if(R()<.5)talk(v,'raid',{},1)}
+  if(S.day>=2&&S.day%9===4){const hs=S.heroes.filter(h=>h.alive);if(hs.length){const h=pick(hs),it=mkItem(pick(['w','a','h','b','r']),Math.min(4,2+(S.day>25?1:0)+(R()<.3?1:0)),h.cls,'caravana');chron('evento',`Uma caravana de mercadores chegou à vila e presenteou ${h.name}.`);if(!equip(h,it,'Ganhou de uma caravana:'))chron('evento',`${h.name} agradeceu, mas já tinha algo melhor.`);for(const v of S.vill)if(R()<.4)talk(v,'festa',{},1)}}
+  if(S.day>=5&&S.day%15===0){chron('evento','Festival do Reino! A vila celebra e os heróis recuperam as forças.');for(const h of S.heroes)if(h.alive){h.hp=Math.min(heroMax(h),h.hp+heroMax(h)*.4);if(inVil(h)){talk(h,'festa',{force:1},1);burst(h.x,h.y-1.5,['#ff6adf','#ffe066','#6ad0ff'][h.id%3],10,.18,.15)}}for(const v of S.vill)talk(v,'festa',{},1);ef('ring',VIL.x,VIL.y,'#ffe066',{max:60,r:8})}
   S.mon=S.mon.filter(m=>m.alive||S.tick-m.deadAt<DAY);
   const dead=S.heroes.filter(h=>!h.alive);if(dead.length>50)S.heroes=S.heroes.filter(h=>h.alive||dead.indexOf(h)>=dead.length-50);
   idx()}
@@ -755,6 +765,18 @@ cv.addEventListener('pointerdown',ev=>{
   const r=cv.getBoundingClientRect(),x=VX0+(ev.clientX-r.left)/r.width*VW,y=VY0+(ev.clientY-r.top)/r.height*VH;let best=0,bd=2.6;
   for(const e of [...S.mon,...S.heroes,...S.vill]){if(!e.alive)continue;const d=Math.hypot(e.x-x,e.y-.8-y);if(d<bd){bd=d;best=e.id}}
   if(best){sel=best;follow=true;syncCam();setTab('ficha');openSide(true)}});
+
+/* ---------- minimapa ---------- */
+const MM=document.createElement('canvas');MM.id='mini';MM.width=150;MM.height=Math.round(150*H/W);MM.style.cssText='position:absolute;left:10px;bottom:10px;width:150px;height:'+MM.height+'px;border:2px solid #e8b64a;border-radius:6px;background:#0d0a08;z-index:4;opacity:.92;touch-action:none;image-rendering:pixelated';$('stage').appendChild(MM);
+const MMG=MM.getContext('2d');let MMB=null;
+function mmBase(){if(!terr)return;MMB=document.createElement('canvas');MMB.width=MM.width;MMB.height=MM.height;const g=MMB.getContext('2d');g.imageSmoothingEnabled=true;g.drawImage(terr,0,0,MM.width,MM.height)}
+function mmDraw(){if(!terr||!S)return;if(!MMB||MMB._t!==terr){mmBase();if(MMB)MMB._t=terr}if(!MMB)return;const g=MMG,k=MM.width/W;g.drawImage(MMB,0,0);
+  for(const c of CAMPS){g.fillStyle='#b8453a';g.fillRect(c.x*k-2,c.y*k-2,4,4)}g.fillStyle='#e8b64a';g.fillRect(VIL.x*k-3,VIL.y*k-3,6,6);
+  for(const m of S.mon)if(m.alive&&(m.boss||m.title||m.raid||m.state==='fight')){g.fillStyle=m.raid?'#ff3030':'#ff7a6a';g.fillRect(m.x*k-1,m.y*k-1,3,3)}
+  for(const h of S.heroes)if(h.alive){g.fillStyle=sel===h.id?'#fff':'#6ad0ff';g.fillRect(h.x*k-2,h.y*k-2,4,4)}
+  g.strokeStyle='#fff';g.lineWidth=1;g.strokeRect(VX0*k,VY0*k,VW*k,VH*k)}
+function mmGo(ev){const r=MM.getBoundingClientRect();camX=(ev.clientX-r.left)/r.width*W;camY=(ev.clientY-r.top)/r.height*H;follow=false;syncCam()}
+MM.addEventListener('pointerdown',ev=>{ev.preventDefault();ev.stopPropagation();mmGo(ev);MM.setPointerCapture(ev.pointerId);MM._d=1});MM.addEventListener('pointermove',ev=>{if(MM._d)mmGo(ev)});MM.addEventListener('pointerup',()=>MM._d=0);
 function syncCam(){$('zf').setAttribute('aria-pressed',!follow);$('zf').textContent=follow?'Visão geral':'Seguir ação'}
 $('zf').onclick=()=>{follow=!follow;syncCam()};$('zp').onclick=()=>{ZT=Math.min(4.5,ZT*1.25);follow=true;syncCam()};$('zm').onclick=()=>{ZT=Math.max(1.2,ZT/1.25)};
 $('panel').addEventListener('pointerdown',ev=>{
@@ -782,7 +804,7 @@ resize();setTab('diario');document.getElementById('ld')?.remove()}catch(e){const
 let fr=0,ACC=0;const SPM={1:.4,4:2,16:8};(function loop(){
   ACC+=SPM[speed]||speed;while(ACC>=1){step();ACC--}
   updEffects();if(FX.length>40)FX.splice(0,FX.length-40);for(const f of FX)f.ttl--;FX=FX.filter(f=>f.ttl>0);for(const b of BUB){if(b.w>0)b.w--;else b.ttl--}BUB=BUB.filter(b=>b.ttl>0);
-  draw();if(++fr%10===0){header();panel(false)}if(fr%300===0)save();requestAnimationFrame(loop)})();
+  draw();if(fr%6===0)mmDraw();if(++fr%10===0){header();panel(false)}if(fr%300===0)save();requestAnimationFrame(loop)})();
 });
 }
 </script>
