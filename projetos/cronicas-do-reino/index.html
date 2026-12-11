@@ -1,0 +1,413 @@
+<meta charset="utf-8">
+<title>Crônicas do Reino</title>
+<meta name="claude:search" content="RPG que joga sozinho no navegador: uma vila de aventureiros e monstros em pixel art, onde cada personagem lembra o que aconteceu com ele, como no sistema Nemesis de Shadow of Mordor. Heróis fazem amizades, fogem, morrem e juram vingança; monstros que vencem ganham títulos e voltam para caçar. Você observa, lê o diário e pode abençoar ou punir. Também chamado de simulador de aventureiros, jogo idle ou vida artificial.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a living chronicle, calm but dramatic
+   IDEA a kingdom seen from above plus the keeper's ledger where every NPC's memories are written
+   PICTURE the pixel-art map, always alive, with speech bubbles and a day/night cycle
+   COLOUR night-oak panels #17130f, parchment ink #f0e4cc, gold #e8b64a, blood #e0605a, grass greens on the map
+   TYPE MedievalSharp titles + Nunito text
+   LAYOUT map left filling the height, ledger column right (tabs); phone: map on top, ledger beneath */
+:root{color-scheme:dark;--bg:#14100d;--panel:#1d1813;--panel2:#26201a;--edge:#3a3027;--ink:#f0e4cc;--dim:#b3a58b;--gold:#e8b64a;--red:#e0605a;--green:#7ddc8f}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Nunito,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button{font:800 14px Nunito,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--edge);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}
+button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],button.on{background:var(--gold);border-color:var(--gold);color:#2a1d05}
+.hd{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));background:var(--panel);border-bottom:1px solid var(--edge)}
+h1{font:400 28px/1 MedievalSharp,serif;margin:0 6px 0 0;color:var(--gold)}
+.kpi{display:flex;flex-direction:column;line-height:1.05}
+.kpi b{font:800 19px Nunito,sans-serif;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--dim)}
+.ctl{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
+.stage{display:flex;align-items:center;justify-content:center;background:#0d0a08;min-height:0;padding:8px}
+canvas{display:block;border-radius:6px;box-shadow:0 0 0 1px var(--edge);cursor:pointer;touch-action:manipulation}
+.side{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs{display:flex;gap:4px;padding:8px 10px 0;overflow-x:auto}
+.tabs button{border-radius:10px 10px 0 0;min-height:40px;border-bottom:0;background:transparent;color:var(--dim)}
+.tabs button.on{background:var(--panel2);color:var(--gold);border-color:var(--edge)}
+#panel{flex:1;min-height:0;overflow-y:auto;background:var(--panel2);padding:12px 14px;margin:0 10px 10px;border:1px solid var(--edge);border-radius:0 10px 10px 10px}
+ul.log{list-style:none;margin:0;padding:0}
+ul.log li{padding:7px 0 7px 12px;border-left:3px solid var(--c,#9ccfc9);margin-bottom:6px;font-size:14.5px}
+ul.log .d{display:block;font-size:12px;color:var(--dim);font-weight:700}
+.t-morte{--c:#e0605a}.t-vitoria{--c:#e8b64a}.t-fuga{--c:#8fb4ff}.t-amizade{--c:#7ddc8f}.t-fala{--c:#d9a7ff}.t-sagrado{--c:#fff1a8}.t-chegada{--c:#9ccfc9}.t-cicatriz{--c:#ff9d6a}.t-vinganca{--c:#ff6a9a}
+h2{font:400 24px/1.1 MedievalSharp,serif;margin:0 0 4px}
+h3{font:800 13px Nunito,sans-serif;color:var(--dim);text-transform:none;margin:14px 0 6px}
+.sub{color:var(--dim);font-size:14px;margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{background:var(--bg);border:1px solid var(--edge);border-radius:999px;padding:2px 10px;font-size:13px}
+.chip.r{border-color:var(--red);color:#ffb3ad}.chip.g{border-color:var(--green);color:#b9f0c4}.chip.y{border-color:var(--gold);color:#f6d98a}
+.bar{height:8px;border-radius:4px;background:#0d0a08;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%}
+ol.mem{margin:0;padding:0 0 0 0;list-style:none}
+ol.mem li{padding:6px 0;border-top:1px solid var(--edge);font-size:14.5px}
+ol.mem .d{color:var(--gold);font-weight:800;margin-right:6px;font-size:12.5px}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:6px;font-weight:700}
+.row small{color:var(--dim);font-weight:600}
+.empty{color:var(--dim);padding:20px 4px;text-align:center}
+@media(max-width:900px){body{height:auto;min-height:100%}main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.side{border-left:0;border-top:1px solid var(--edge)}#panel{max-height:70vh}.stage{padding:0}h1{font-size:23px}.ctl{margin-left:0}}
+</style>
+<header class="hd">
+  <h1>Crônicas do Reino</h1>
+  <div class="kpi"><b id="kDay">1</b><span>dia</span></div>
+  <div class="kpi"><b id="kHer">0</b><span>heróis vivos</span></div>
+  <div class="kpi"><b id="kGrv">0</b><span>no cemitério</span></div>
+  <div class="kpi"><b id="kNem">0</b><span>monstros temidos</span></div>
+  <div class="kpi"><b id="kFav">0</b><span>favor divino</span></div>
+  <div class="ctl">
+    <button data-sp="1" aria-pressed="true">1×</button><button data-sp="4" aria-pressed="false">4×</button><button data-sp="16" aria-pressed="false">16×</button>
+    <button id="reset">Novo reino</button>
+  </div>
+</header>
+<main>
+  <section class="stage" id="stage"><canvas id="map" aria-label="Mapa do reino"></canvas></section>
+  <aside class="side">
+    <nav class="tabs" id="tabs"><button data-tab="diario" class="on">Diário</button><button data-tab="ficha">Ficha</button><button data-tab="herois">Heróis</button><button data-tab="cemiterio">Cemitério</button><button data-tab="creditos">Créditos</button></nav>
+    <div id="panel"></div>
+  </aside>
+</main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=48,H=32,DAY=600,KEY='cronicas-do-reino-v1';
+const R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const VIL={x:24,y:17,r:4.6},GV={x:18.5,y:22.5};
+const CAMPS=[
+ {id:'floresta',n:'a Floresta Sombria',x:9,y:24,lv:1,kinds:['goblin','lobo'],cnt:4},
+ {id:'cripta',n:'a Cripta Antiga',x:8,y:7,lv:2,kinds:['esqueleto','zumbi'],cnt:3},
+ {id:'pantano',n:'o Pântano dos Orcs',x:39,y:25,lv:3,kinds:['orc','goblin','troll'],cnt:3},
+ {id:'castelo',n:'o Castelo Sombrio',x:40,y:7,lv:5,kinds:['orc','esqueleto','minotauro'],cnt:3}];
+const CLS={
+ guerreiro:{hp:62,atk:9,def:3,rng:1.3,spd:1,col:'#b04a3a',hair:'#5a3a22'},
+ maga:{hp:38,atk:13,def:1,rng:4,spd:1,col:'#6a4cc0',hair:'#e8e8f0'},
+ arqueiro:{hp:44,atk:10,def:1.5,rng:4.5,spd:1.05,col:'#3a8a4a',hair:'#8a5a2a'},
+ clerigo:{hp:52,atk:6,def:2,rng:2.6,spd:1,col:'#e8d8a0',hair:'#c9a24a'},
+ ladino:{hp:42,atk:11,def:1.5,rng:1.3,spd:1.15,col:'#3b3f4a',hair:'#222'}};
+const MK={
+ orc:{hp:58,atk:9,def:2,rng:1.3,col:'#5f8f3a',spd:.9,xp:14},
+ goblin:{hp:28,atk:6,def:.5,rng:1.2,col:'#8fbf4a',spd:1.1,xp:7},
+ esqueleto:{hp:38,atk:8,def:1.5,rng:1.3,col:'#e6e2d2',spd:.95,xp:10},
+ zumbi:{hp:46,atk:7,def:1,rng:1.2,col:'#8a9a6a',spd:.7,xp:9},
+ troll:{hp:78,atk:11,def:2.5,rng:1.4,col:'#8a6a4a',spd:.85,xp:20},
+ minotauro:{hp:95,atk:13,def:3,rng:1.5,col:'#6a3a2a',spd:.95,xp:28},
+ lobo:{hp:32,atk:8,def:.5,rng:1.2,col:'#8a8f98',spd:1.3,xp:9}};
+const TR={corajoso:{flee:.15,rate:1,rev:.7},covarde:{flee:.5,rate:1,rev:.2},leal:{flee:.28,rate:2,rev:1},orgulhoso:{flee:.25,rate:.5,rev:.7,titled:1},ganancioso:{flee:.3,rate:.8,rev:.4}};
+const HN=['Borin','Lyra','Kael','Mira','Thorn','Elara','Dorn','Sela','Rurik','Nyx','Alden','Freya','Gorm','Isolde','Tavi','Bran','Vesna','Orik','Yara','Cael','Hilda','Ragnar','Selene','Taro'];
+const MN=['Grok','Zug','Mog','Skarn','Brug','Vruk','Gnash','Ruk','Thrag','Urzul','Snik','Dreg','Krag','Mulga'];
+const CLSN={guerreiro:'Guerreiro',maga:'Maga',arqueiro:'Arqueiro',clerigo:'Clérigo',ladino:'Ladino'};
+let S=null,ID=new Map(),sel=0,speed=1,tab='diario',FX=[],BUB=[],terr=null,cv=$('map'),cx=cv.getContext('2d'),sc=10,lastSig='',lastLog=-1;
+
+/* ---------- estado ---------- */
+function idx(){ID=new Map();S.heroes.forEach(h=>ID.set(h.id,h));S.mon.forEach(m=>ID.set(m.id,m))}
+const E=id=>ID.get(id);
+const nmn=id=>(S.nm[id]&&S.nm[id].n)||'alguém';
+const mname=m=>m.name+(m.title?' '+m.title:'');
+function mem(e,t){e.mem.push({d:S.day,t});if(e.mem.length>90)e.mem.shift()}
+function chron(c,t){S.log.unshift({d:S.day,c,t});if(S.log.length>160)S.log.pop()}
+function uname(pool){const used=new Set(Object.values(S.nm).map(o=>o.n));const free=pool.filter(x=>!used.has(x));return free.length?pick(free):pick(pool)+' '+pick(['II','III','o Moço','Jr.'])}
+const heroMax=h=>CLS[h.cls].hp*(1+.2*(h.lvl-1))*(1+.06*(tier(h)-1));
+const heroAtk=h=>CLS[h.cls].atk*(1+.14*(h.lvl-1))*(1+.04*(tier(h)-1))*(1+.04*cl(h.faith,-3,3));
+const tier=h=>Math.min(7,1+Math.floor((h.lvl-1)/3)+h.gift);
+const monMax=m=>MK[m.kind].hp*(1+.2*(m.lvl-1));
+const monAtk=m=>MK[m.kind].atk*.85*(1+.08*(m.lvl-1));
+function where(e){let b=null,bd=1e9;for(const c of CAMPS){const d=dist(e,c);if(d<bd){bd=d;b=c}}return bd<9?'perto d'+b.n:(dist(e,VIL)<VIL.r+3?'perto da vila':'na estrada')}
+function fresh(){
+  S={day:1,tick:0,favor:3,nid:1,heroes:[],mon:[],graves:[],log:[],nm:{},meet:{},spawnT:0};
+  idx();for(let i=0;i<4;i++)recruit(true);
+  CAMPS.forEach(c=>{for(let i=0;i<c.cnt;i++)spawnMon(c)});
+  chron('chegada','O reino desperta. Quatro aventureiros se reúnem na taverna da vila. Daqui em diante, ninguém esquece nada.');
+  sel=0;FX=[];BUB=[]}
+function recruit(silent){
+  const cls=pick(Object.keys(CLS)),n=uname(HN),trait=pick(Object.keys(TR));
+  const h={id:S.nid++,k:'h',name:n,cls,trait,lvl:1,xp:0,gift:0,x:VIL.x+rnd(-2,2),y:VIL.y+rnd(-2,2),ox:rnd(-3,3),oy:rnd(-2.2,2.2),state:'rest',tgt:0,help:0,cd:0,cd2:0,faith:0,bonds:{},fled:{},revenge:0,mem:[],kills:0,titles:[],alive:true,walk:0,fx:1,born:S.day};
+  h.hp=heroMax(h);S.heroes.push(h);S.nm[h.id]={n,k:'h'};idx();
+  mem(h,`Chegou à vila como ${CLSN[cls].toLowerCase()}, de temperamento ${trait}.`);
+  if(!silent)chron('chegada',`${n} (${CLSN[cls].toLowerCase()}, ${trait}) chega à vila em busca de glória.`);
+  return h}
+const avgLvl=()=>{const a=S.heroes.filter(h=>h.alive);return a.length?a.reduce((s,h)=>s+h.lvl,0)/a.length:1};
+function spawnMon(c){
+  const kind=pick(c.kinds),lvl=c.lv+(R()*2|0)+Math.floor(S.day/12)+Math.floor(avgLvl()/2);
+  const m={id:S.nid++,k:'m',kind,name:uname(MN),camp:c.id,lvl,x:c.x+rnd(-2,2),y:c.y+rnd(-2,2),state:'idle',cd:0,mem:[],kills:[],scars:[],title:'',grudge:0,hunt:0,huntEnd:0,fleeing:false,fledFrom:{},alive:true,walk:0,fx:-1,wx:c.x,wy:c.y,wt:0};
+  m.hp=monMax(m);S.mon.push(m);S.nm[m.id]={n:m.name,k:'m'};idx();mem(m,`Nasceu em ${c.n.replace(/^(a|o) /,'')}.`);return m}
+
+/* ---------- vínculos ---------- */
+function badd(a,b,v){
+  const o=a.bonds[b.id]||0,n=o+v;a.bonds[b.id]=n;
+  if(o<5&&n>=5){mem(a,`Tornou-se grande amigo de ${b.name}.`);if(a.id<b.id)chron('amizade',`${a.name} e ${b.name} se tornaram grandes amigos.`)}
+  if(o>-4&&n<=-4){mem(a,`Passou a desprezar ${b.name}.`);chron('fuga',`${a.name} passou a desprezar ${b.name}.`)}}
+function bond(a,b,v){badd(a,b,v>0?v*TR[a.trait].rate:v);badd(b,a,v>0?v*TR[b.trait].rate:v)}
+function say(e,t,delay){BUB.push({id:e.id,t,ttl:230,w:delay||0})}
+
+/* ---------- movimento e combate ---------- */
+function moveTo(e,x,y,sp){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<.05)return;const st=Math.min(d,.04*sp);e.x=cl(e.x+dx/d*st,1,W-1);e.y=cl(e.y+dy/d*st,1.5,H-1);if(Math.abs(dx)>.02)e.fx=dx>0?1:-1;e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):(dy>0?2:0);e.walk++}
+function hit(a,b){
+  const ah=a.k==='h';a.atkT=22;{const ddx=b.x-a.x,ddy=b.y-a.y;a.dir=Math.abs(ddx)>Math.abs(ddy)?(ddx>0?3:1):(ddy>0?2:0)}let atk=ah?heroAtk(a):monAtk(a);
+  const df=(b.k==='h'?CLS[b.cls].def*(1+.1*(tier(b)-1)):MK[b.kind].def)*(1+.12*((b.lvl||1)-1));
+  let d=atk*rnd(.8,1.2)-df,crit=false;if(ah&&a.cls==='ladino'&&R()<.25){d*=2;crit=true}
+  d=Math.max(1,d);b.hp-=d;a.cd=ah?(a.cls==='maga'?55:45):50;
+  FX.push({x:b.x+rnd(-.3,.3),y:b.y-1.6,t:Math.round(d)+(crit?'!':''),ttl:40,c:b.k==='h'?'#ff9a8a':'#ffe08a'});
+  const rg=ah?CLS[a.cls].rng:MK[a.kind].rng;if(rg>2)FX.push({bx:a.x,by:a.y-1,ex:b.x,ey:b.y-1,ttl:7,c:a.cls==='maga'?'#c9a0ff':'#e8d8a0'});
+  if(b.hp<=0&&b.alive){b.k==='m'?monDies(b,a):heroDies(b,a)}}
+function meet(h,m){
+  const key=h.id+'-'+m.id;if(S.tick-(S.meet[key]??-9999)<1500)return;S.meet[key]=S.tick;
+  const ka=m.kills.find(k=>k.id!==h.id&&(h.bonds[k.id]||0)>=2);
+  if(ka){say(m,`Lembra de ${ka.name}, ${h.name}? Ele gritou seu nome no fim.`);say(h,`Você vai pagar por ${ka.name}!`,50);mem(h,`Reencontrou ${mname(m)}, o assassino de ${ka.name}.`);mem(m,`Reencontrou ${h.name}, amigo de ${ka.name}.`);chron('fala',`${m.name} provoca ${h.name}: “Lembra de ${ka.name}? Ele gritou seu nome no fim.”`)}
+  else if(m.fledFrom[h.id]){say(m,`${h.name}... esta cicatriz é sua. Hoje eu cobro.`);say(h,'Você sobreviveu? Vou terminar o serviço.',50);mem(m,`Reencontrou ${h.name}, dono da minha cicatriz.`);chron('fala',`${m.name} reconhece ${h.name}: “Esta cicatriz é sua. Hoje eu cobro.”`)}
+  else if(h.fled[m.id]){say(m,`Voltou para apanhar, ${h.name}? Da última vez você correu.`);say(h,'Desta vez eu não fujo!',50);mem(h,`Enfrentou de novo ${mname(m)}, o monstro de quem fugiu.`);chron('fala',`${m.name} zomba de ${h.name}: “Da última vez você correu.”`)}
+  else if(m.kills.length>=2){say(m,`Já mandei ${m.kills.length} para o cemitério. Você é o próximo.`);chron('fala',`${mname(m)} ameaça ${h.name}: “Já mandei ${m.kills.length} para o cemitério.”`)}}
+function monDies(m,h){
+  m.alive=false;m.deadAt=S.tick;h.kills++;
+  const notable=!!(m.title||m.kills.length||m.grudge===h.id||h.revenge===m.id||m.scars.length);
+  h.xp+=MK[m.kind].xp*m.lvl*(m.title?2:1);
+  if(m.title){h.titles.push('Algoz de '+m.name);h.faith+=0;mem(h,`Derrubou o temido ${mname(m)}.`);chron('vitoria',`${h.name} derrubou o temido ${mname(m)}! Ganhou o título “Algoz de ${m.name}”.`);
+    for(const o of S.heroes)if(o.alive&&o!==h&&(o.bonds[h.id]||0)>=1)mem(o,`Viu ${h.name} derrubar ${mname(m)}.`)}
+  else if(notable){mem(h,`Derrotou ${m.name}${m.scars.length?', que carregava uma cicatriz':''}.`);if(m.scars.length||m.grudge===h.id)chron('vitoria',`${h.name} derrotou ${m.name}, o monstro que escapou antes.`)}
+  else if(h.kills===1||h.kills%8===0)mem(h,`Já derrotou ${h.kills} monstros.`);
+  for(const o of S.heroes){if(!o.alive||o===h)continue;
+    if(o.revenge===m.id){o.revenge=0;mem(o,`Soube que ${h.name} vingou nosso amigo ao derrubar ${m.name}.`);bond(o,h,3)}
+    if(o.hp<heroMax(o)*.5&&dist(o,m)<5&&(o.bonds[h.id]||0)>=1){mem(o,`${h.name} me salvou de ${mname(m)}.`);bond(o,h,4);chron('amizade',`${h.name} salvou ${o.name} de ${mname(m)}.`)}}
+  if(h.revenge===m.id){h.revenge=0;mem(h,`Vingança cumprida: ${mname(m)} caiu.`);chron('vinganca',`${h.name} cumpriu a vingança contra ${m.name}.`);h.xp+=20*m.lvl}
+  levelCheck(h)}
+function levelCheck(h){
+  while(h.xp>=25*h.lvl){h.xp-=25*h.lvl;const t0=tier(h);h.lvl++;h.hp=heroMax(h);
+    if(tier(h)>t0){mem(h,`Alcançou o nível ${h.lvl} e equipou um novo conjunto de armadura.`);chron('vitoria',`${h.name} chegou ao nível ${h.lvl} e trocou de armadura.`)}
+    else if(h.lvl%2===0)mem(h,`Alcançou o nível ${h.lvl}.`)}}
+function epitaph(h){
+  if(Object.values(h.bonds).some(v=>v>=5))return 'Morreu cercado de amigos e foi pranteado.';
+  if(h.kills>=12)return 'Matou muitos. Foi morto por um.';
+  if(Object.keys(h.fled).length)return 'Fugiu uma vez. Não fugiu de novo.';
+  if(h.faith>=2)return 'Os deuses o amaram. Mesmo assim, caiu.';
+  if(h.faith<=-2)return 'Os deuses o castigaram em vida.';
+  return 'Caiu lutando, como a maioria.'}
+function heroDies(h,m){
+  h.alive=false;h.state='dead';const place=where(h);
+  S.graves.push({id:h.id,day:S.day,killer:mname(m),epi:epitaph(h),place});
+  mem(h,`Morreu ${place}, derrotado por ${mname(m)}.`);
+  m.kills.push({id:h.id,name:h.name});m.lvl=Math.min(m.lvl+1,9);m.hp=Math.min(monMax(m),m.hp+monMax(m)*.5);
+  const n=m.kills.length,camp=CAMPS.find(c=>c.id===m.camp);
+  m.title=n===1?`o Matador de ${h.name}`:n===2?'o Ceifador':`o Terror d${camp.n}`;
+  mem(m,`Matou ${h.name} (${CLSN[h.cls].toLowerCase()}, nível ${h.lvl}) ${place}. Agora sou ${m.title}.`);
+  chron('morte',`${h.name} morreu ${place}, derrotado por ${m.name}, que agora é conhecido como ${mname(m)}.`);
+  if(m.hunt===h.id){m.hunt=0;m.grudge=0}
+  for(const o of S.heroes){if(!o.alive)continue;const b=o.bonds[h.id]||0;
+    if(b>=3){mem(o,`Viu ${h.name} cair diante de ${mname(m)}.`);if(R()<TR[o.trait].rev+.3){o.revenge=m.id;mem(o,`Jurou vingança contra ${mname(m)}.`);chron('vinganca',`${o.name} jurou vingança contra ${m.name} pela morte de ${h.name}.`)}}
+    else if(b>=1)mem(o,`Soube da morte de ${h.name}.`)}}
+function startFlee(h,m){
+  h.state='flee';h.fled[m.id]=S.day;
+  mem(h,`Fugiu de ${mname(m)} com ${Math.round(h.hp/heroMax(h)*100)}% de vida.`);mem(m,`${h.name} fugiu de mim.`);
+  chron('fuga',`${h.name} fugiu de ${mname(m)}.`);
+  for(const o of S.heroes)if(o.alive&&o!==h&&(o.bonds[h.id]||0)>=2&&o.state==='fight'&&dist(o,h)<8){mem(o,`${h.name} fugiu e me deixou lutando sozinho.`);bond(o,h,-3)}}
+function monFlee(m,h){
+  m.fleeing=true;m.scars.push('cicatriz de '+h.name);m.lvl++;m.grudge=h.id;m.fledFrom[h.id]=1;
+  mem(m,`Escapei ferido de ${h.name}. Jurei vingança.`);mem(h,`Deixou ${mname(m)} escapar ferido.`);
+  chron('cicatriz',`${mname(m)} escapou ferido de ${h.name} e jurou vingança.`)}
+
+/* ---------- IA ---------- */
+function chooseTarget(h){
+  for(const o of S.heroes)if(o.alive&&o!==h&&(h.bonds[o.id]||0)>=3&&o.state==='fight'&&o.hp<heroMax(o)*.55){const t=E(o.tgt);if(t&&t.alive&&t.k==='m'&&dist(h,o)<20){if(h.help!==o.id){h.help=o.id;mem(h,`Correu para ajudar ${o.name}.`)}return t.id}}
+  h.help=0;
+  const rv=E(h.revenge);if(rv&&rv.alive&&(h.lvl+2>=rv.lvl||TR[h.trait].rev>=1))return rv.id;
+  let best=0,bs=-1e9;
+  for(const m of S.mon){if(!m.alive)continue;let s=-dist(h,m)*.6;const gap=m.lvl-h.lvl;
+    if(gap>2+(TR[h.trait].rev>.5?1:0))s-=40*(gap-2);
+    if(m.title&&TR[h.trait].titled)s+=14;if(h.fled[m.id]&&gap<=1)s+=18;if(m.fledFrom[h.id])s+=22;
+    if(h.trait==='ganancioso')s+=m.lvl*2;s+=rnd(0,6);if(s>bs){bs=s;best=m.id}}
+  return best}
+const inVil=e=>dist(e,VIL)<VIL.r;
+function heroTick(h){
+  const c=CLS[h.cls],mx=heroMax(h);if(h.cd>0)h.cd--;
+  let near=null,nd=99;for(const m of S.mon)if(m.alive){const d=dist(h,m);if(d<nd){nd=d;near=m}}
+  if(h.state==='rest'){
+    moveTo(h,VIL.x+h.ox,VIL.y+h.oy,.5);h.hp=Math.min(mx,h.hp+mx*.0016);
+    for(const o of S.heroes)if(o!==h&&o.alive&&o.state==='rest'&&dist(o,h)<3.2&&o.id>h.id)bond(h,o,.003);
+    if(h.hp>=mx*.97){h.tgt=chooseTarget(h);h.state=h.tgt?'travel':'rest'}return}
+  if(h.state==='flee'){moveTo(h,VIL.x+h.ox,VIL.y+h.oy,c.spd*1.1);if(inVil(h))h.state='rest';return}
+  if(c.rng>2&&h.cls==='clerigo'){if(h.cd2>0)h.cd2--;else{const al=S.heroes.find(o=>o.alive&&o!==h&&dist(o,h)<5&&o.hp<heroMax(o)*.6);if(al){al.hp=Math.min(heroMax(al),al.hp+16*(1+.15*(h.lvl-1)));h.cd2=120;bond(h,al,.8);FX.push({x:al.x,y:al.y-1.8,t:'+',ttl:40,c:'#9cf0b0'});if(R()<.3)mem(al,`${h.name} curou meus ferimentos.`)}}}
+  let t=E(h.tgt);
+  if(near&&nd<2.2&&(!t||near.id!==t.id)&&!near.fleeing){h.tgt=near.id;t=near}
+  if(!t||!t.alive||t.k!=='m'){h.tgt=chooseTarget(h);t=E(h.tgt);if(!t){h.state='rest';return}}
+  if(nd<6&&near&&h.hp<mx*TR[h.trait].flee){startFlee(h,near);return}
+  if(h.hp<mx*.45&&nd>7){h.state='flee';return}
+  const d=dist(h,t);if(d<4)meet(h,t);
+  if(d>c.rng*.95){moveTo(h,t.x,t.y,c.spd);h.state='travel'}
+  else{h.state='fight';
+    for(const o of S.heroes)if(o!==h&&o.alive&&o.state==='fight'&&o.id>h.id&&dist(o,h)<4)bond(h,o,.004);
+    if(h.cd<=0)hit(h,t)}}
+function monTick(m){
+  const mk=MK[m.kind],mx=monMax(m),c=CAMPS.find(x=>x.id===m.camp);if(m.cd>0)m.cd--;
+  if(m.fleeing){moveTo(m,c.x,c.y,mk.spd*1.4);if(dist(m,c)<2)m.fleeing=false;return}
+  if(!m.hunt&&m.grudge&&R()<.0006){const hh=E(m.grudge);if(hh&&hh.alive&&m.lvl>=hh.lvl-1){m.hunt=hh.id;m.huntEnd=S.tick+2400;mem(m,`Parti atrás de ${hh.name} para acertar contas.`);chron('cicatriz',`${mname(m)} deixou ${c.n.replace(/^(a|o) /,'')} para caçar ${hh.name}.`)}}
+  let t=null,bd=99;const ag=m.hunt?16:5.6;
+  if(m.hunt){const hh=E(m.hunt);if(!hh||!hh.alive||S.tick>m.huntEnd){m.hunt=0}else if(inVil(hh)){const a=Math.atan2(m.y-VIL.y,m.x-VIL.x);moveTo(m,VIL.x+Math.cos(a)*(VIL.r+2),VIL.y+Math.sin(a)*(VIL.r+2),mk.spd*.7);return}else t=hh}
+  if(!t)for(const h of S.heroes){if(!h.alive||inVil(h))continue;const d=dist(m,h);if(d<ag&&d<bd){bd=d;t=h}}
+  if(t){
+    const d=dist(m,t);if(d<4)meet(t,m);
+    if(m.hp<mx*.2&&S.tick>(m.fleeAt||0)&&(m.kills.length||R()<.5)){m.fleeAt=S.tick+900;monFlee(m,t);return}
+    if(d>mk.rng){moveTo(m,t.x,t.y,mk.spd);m.state='chase'}else{m.state='fight';if(m.cd<=0)hit(m,t)}return}
+  m.state='idle';m.hp=Math.min(mx,m.hp+mx*.001);
+  if(!m.hunt&&dist(m,c)>12){moveTo(m,c.x,c.y,mk.spd);return}
+  if(--m.wt<=0){m.wt=150+R()*200|0;m.wx=c.x+rnd(-3,3);m.wy=c.y+rnd(-3,3)}
+  moveTo(m,m.wx,m.wy,.35)}
+function daily(){
+  S.favor=Math.min(5,S.favor+1);
+  const alive=S.heroes.filter(h=>h.alive).length;
+  if(alive<3||(alive<6&&S.day%3===0&&R()<.6))recruit();
+  S.mon=S.mon.filter(m=>m.alive||S.tick-m.deadAt<DAY);
+  const dead=S.heroes.filter(h=>!h.alive);if(dead.length>50)S.heroes=S.heroes.filter(h=>h.alive||dead.indexOf(h)>=dead.length-50);
+  idx()}
+function step(){
+  S.tick++;if(S.tick%DAY===0){S.day++;daily()}
+  for(const h of S.heroes)if(h.alive)heroTick(h);
+  for(const m of S.mon)if(m.alive)monTick(m);
+  if(S.tick%400===0)for(const c of CAMPS){if(S.mon.filter(m=>m.alive&&m.camp===c.id).length<c.cnt)spawnMon(c)}}
+
+/* ---------- ações divinas ---------- */
+function god(act,id){
+  const e=E(id);if(!e||!e.alive||S.favor<1)return;S.favor--;
+  if(e.k==='h'){
+    if(act==='bless'){e.hp=heroMax(e);e.faith++;e.xp+=e.lvl*6;mem(e,'Uma luz divina o envolveu e curou seus ferimentos. Sentiu que os deuses o observam.');say(e,'Os deuses me protegem!');chron('sagrado',`Uma luz divina envolveu ${e.name}.`);levelCheck(e)}
+    if(act==='gift'){e.gift=Math.min(e.gift+1,4);e.faith++;mem(e,'Encontrou uma arma lendária deixada por uma força misteriosa.');say(e,'Esta lâmina... não é de ninguém daqui.');chron('sagrado',`${e.name} encontrou um equipamento lendário.`)}
+    if(act==='punish'){e.hp=Math.max(1,e.hp*.5);e.faith-=2;mem(e,'Foi castigado pelos deuses sem motivo algum. Não esqueceu.');say(e,'Por quê?! O que eu fiz?!');chron('sagrado',`Um raio atingiu ${e.name} sem aviso.`)}}
+  else{
+    if(act==='buff'){e.lvl++;e.hp=monMax(e);mem(e,'Recebeu um poder sombrio vindo do além.');chron('sagrado',`Uma energia sombria percorreu ${mname(e)}.`)}
+    if(act==='weak'){e.hp=Math.max(1,e.hp*.5);mem(e,'Foi enfraquecido por uma força invisível.');chron('sagrado',`${mname(e)} foi enfraquecido por uma força invisível.`)}
+    if(act==='smite'){e.alive=false;e.deadAt=S.tick;chron('sagrado',`${mname(e)} foi fulminado por um raio.`)}}}
+
+/* ---------- desenho ---------- */
+function resize(){
+  const st=$('stage'),stw=st.clientWidth-(innerWidth>900?16:0),sth=innerWidth>900?st.clientHeight-16:1e5;
+  const wpx=Math.floor(Math.min(stw,sth*W/H)),hpx=Math.floor(wpx*H/W),dpr=Math.min(2,devicePixelRatio||1);
+  cv.style.width=wpx+'px';cv.style.height=hpx+'px';cv.width=Math.round(wpx*dpr);cv.height=Math.round(hpx*dpr);sc=cv.width/W}
+function segDist(px,py,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=cl(((px-a.x)*dx+(py-a.y)*dy)/l,0,1);return Math.hypot(px-a.x-t*dx,py-a.y-t*dy)}
+const IMG={};
+function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src=src})}
+const LOOKT=[0,1,2,2,3,4,4],ATKN={guerreiro:6,clerigo:6,ladino:6,arqueiro:13,maga:7};
+function heroLook(h){return`h_${h.cls}_${LOOKT[Math.min(7,tier(h))-1]}_${h.id%3}`}
+function T(g,img,c,r,x,y,w,h){g.drawImage(img,c*16,r*16,16,16,x,y,w||16,h||16)}
+function buildTerrain(){
+  terr=document.createElement('canvas');terr.width=W*16;terr.height=H*16;const g=terr.getContext('2d');g.imageSmoothingEnabled=false;const tw=IMG.town;if(!tw)return;
+  let seed=11;const sr=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=sr();T(g,tw,v<.06?2:v<.55?0:1,0,x*16,y*16)}
+  const road=(x,y)=>{if(dist({x,y},VIL)<VIL.r)return true;return CAMPS.some((c,i)=>segDist(x,y,VIL,c)<.75)};
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(road(x+.5,y+.5))T(g,tw,1,2,x*16,y*16);
+  const put=(c,r,w,h,x,y)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)T(g,tw,c+i,r+j,(x+i)*16,(y+j)*16)};
+  const house=(x,y,roof)=>{put(0,6,3,2,x,y+2);put(roof,4,3,2,x,y);T(g,tw,1,7,(x+1)*16,(y+3)*16)};
+  const vx=Math.round(VIL.x),vy=Math.round(VIL.y);
+  house(vx-7,vy-7,4);house(vx+2,vy-7,0);house(vx+4,vy-2,4);house(vx-9,vy-1,0);
+  T(g,tw,8,7,vx*16-8,(vy-1)*16);T(g,tw,8,8,vx*16-8,vy*16);
+  const cr=CAMPS[1];put(4,6,4,2,Math.round(cr.x)-2,Math.round(cr.y)-2);put(4,4,3,2,Math.round(cr.x)-2,Math.round(cr.y)-4);
+  const ca=CAMPS[3];put(0,8,3,3,Math.round(ca.x)-3,Math.round(ca.y)-3);put(3,9,2,2,Math.round(ca.x),Math.round(ca.y)-2);put(5,9,2,2,Math.round(ca.x)+2,Math.round(ca.y)-2);
+  const sw=CAMPS[2];g.fillStyle='rgba(30,70,70,.55)';for(let i=0;i<7;i++){g.beginPath();g.ellipse((sw.x+(sr()-.5)*9)*16,(sw.y+(sr()-.5)*5)*16,22,11,0,0,7);g.fill()}
+  for(let i=0;i<10;i++)T(g,tw,5,2,Math.round(sw.x+(sr()-.5)*9)*16,Math.round(sw.y+(sr()-.5)*5)*16);
+  for(let i=-3;i<=3;i++){T(g,tw,9,6,Math.round(GV.x+i)*16,Math.round(GV.y-2)*16);T(g,tw,9,6,Math.round(GV.x+i)*16,Math.round(GV.y+3)*16)}
+  const items=[];let tries=0;while(items.length<170&&tries++<3000){const x=Math.floor(sr()*W),y=Math.floor(sr()*H),k=sr();if(dist({x:x+.5,y:y+.5},VIL)<VIL.r+3||CAMPS.some(c=>dist({x,y},c)<5)||Math.abs(x-GV.x)<6&&Math.abs(y-GV.y)<5)continue;if(CAMPS.some(c=>segDist(x,y,VIL,c)<1.8)||y<2||y>H-1)continue;items.push({x,y,k})}
+  items.sort((a,b)=>a.y-b.y);for(const t of items){if(t.k<.55){const yel=t.k<.12;T(g,tw,yel?3:4,0,t.x*16,(t.y-1)*16);T(g,tw,yel?3:4,1,t.x*16,t.y*16)}else if(t.k<.75)T(g,tw,t.k<.65?3:4,2,t.x*16,t.y*16);else if(t.k<.9)T(g,tw,5,0,t.x*16,t.y*16);else T(g,tw,5,2,t.x*16,t.y*16)}}
+function drawSpr(g,name,e,scale,flash){
+  const im=IMG[name];if(!im)return false;const D=sc*7.5*scale,mv=e.lw!==e.walk;e.lw=e.walk;
+  const dir=e.dir===undefined?2:e.dir;let row,fr;
+  if(e.atkT>0){const n=e.k==='h'?ATKN[e.cls]:6,p=1-e.atkT/22;row=4+dir;fr=Math.min(n-1,Math.floor(p*n))}
+  else{row=dir;fr=mv?1+Math.floor(e.walk*.32)%8:0}
+  if(e.atkT>0)e.atkT--;
+  g.drawImage(im,fr*128,row*128,128,128,e.x*sc-D/2,e.y*sc-D*.7,D,D);return true}
+function drawHero(g,h){
+  const x=h.x*sc,y=h.y*sc;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,sc*.7,sc*.28,0,0,7);g.fill();
+  drawSpr(g,heroLook(h),h,1);bar(g,x,y-sc*3.6,sc*.17,h.hp/heroMax(h),'#7ddc8f')}
+const MSCALE={troll:1.25,minotauro:1.3,goblin:.85,lobo:.9};
+function drawMon(g,m){
+  const x=m.x*sc,y=m.y*sc,z=MSCALE[m.kind]||1;
+  if(m.title){g.strokeStyle='rgba(224,96,90,.85)';g.lineWidth=Math.max(1.5,sc*.1);g.beginPath();g.ellipse(x,y,sc*1.05*z,sc*.45*z,0,0,7);g.stroke()}
+  g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,sc*.7*z,sc*.28,0,0,7);g.fill();
+  drawSpr(g,'m_'+m.kind,m,z);
+  if(m.scars.length){g.fillStyle='#c0392b';g.fillRect(x-sc*.05,y-sc*2.2*z,sc*.1,sc*.4)}
+  bar(g,x,y-sc*3.6*z,sc*.17,m.hp/monMax(m),'#e0605a')}
+function bar(g,x,y,p,v,col){const w=7*p;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x-w/2,y,w,Math.max(2,p*.9));g.fillStyle=col;g.fillRect(x-w/2,y,w*cl(v,0,1),Math.max(2,p*.9))}
+function label(g,text,x,y,col,size){g.font=`800 ${size}px Nunito,sans-serif`;g.textAlign='center';g.lineWidth=3;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(text,x,y);g.fillStyle=col;g.fillText(text,x,y)}
+function bubble(g,e,t,a){
+  g.font=`700 ${Math.max(12,Math.round(sc*.8))}px Nunito,sans-serif`;g.textAlign='left';const lines=[];let cur='';for(const w of t.split(' ')){if(g.measureText(cur+' '+w).width>sc*12&&cur){lines.push(cur);cur=w}else cur=cur?cur+' '+w:w}lines.push(cur);
+  const lh=Math.max(15,sc*.95),w=Math.max(...lines.map(l=>g.measureText(l).width))+14,h=lines.length*lh+10;let x=e.x*sc-w/2,y=e.y*sc-sc*3.6-h;x=cl(x,4,cv.width-w-4);y=Math.max(4,y);
+  g.globalAlpha=a;g.fillStyle='#fff8e6';g.beginPath();g.roundRect(x,y,w,h,8);g.fill();g.fillStyle='#fff8e6';g.beginPath();g.moveTo(e.x*sc-5,y+h);g.lineTo(e.x*sc+5,y+h);g.lineTo(e.x*sc,y+h+8);g.fill();
+  g.fillStyle='#2a1d0a';lines.forEach((l,i)=>g.fillText(l,x+7,y+5+lh*(i+.8)));g.globalAlpha=1}
+function draw(){
+  const g=cx;g.imageSmoothingEnabled=false;if(terr)g.drawImage(terr,0,0,cv.width,cv.height);
+  g.imageSmoothingEnabled=false;for(let i=0;i<S.graves.length&&i<28;i++){const gr=S.graves[S.graves.length-1-i],x=(GV.x-3+(i%7)*1)*sc,y=(GV.y-1.2+Math.floor(i/7)*1.1)*sc;if(IMG.dungeon)g.drawImage(IMG.dungeon,(4+(gr.id%2))*16,5*16,16,16,x-sc*.5,y-sc,sc,sc);if(sel===gr.id){g.strokeStyle='#e8b64a';g.lineWidth=2;g.strokeRect(x-sc*.55,y-sc*1.05,sc*1.1,sc*1.1)}}
+  const all=[...S.mon.filter(m=>m.alive),...S.heroes.filter(h=>h.alive)].sort((a,b)=>a.y-b.y);
+  for(const e of all){
+    if(sel===e.id){g.strokeStyle='#e8b64a';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.ellipse(e.x*sc,e.y*sc,4*sc*.35,1.7*sc*.35,0,0,7);g.stroke();g.setLineDash([])}
+    e.k==='h'?drawHero(g,e):drawMon(g,e)}
+  const fs=Math.max(11,Math.round(sc*.75));
+  for(const e of all){if(e.k==='h')label(g,e.name,e.x*sc,e.y*sc+sc*.95,'#f0e4cc',fs);else if(e.title||sel===e.id)label(g,mname(e),e.x*sc,e.y*sc+sc*.95,'#ff9a8a',fs)}
+  for(const b of FX){if(b.bx!==undefined){g.strokeStyle=b.c;g.lineWidth=2;g.beginPath();g.moveTo(b.bx*sc,b.by*sc);g.lineTo(b.ex*sc,b.ey*sc);g.stroke()}else{label(g,b.t,b.x*sc,(b.y-(40-b.ttl)*.03)*sc,b.c,Math.max(13,Math.round(sc*.9)))}}
+  for(const b of BUB){const e=E(b.id);if(e&&e.alive&&b.w<=0)bubble(g,e,b.t,Math.min(1,b.ttl/30))}
+  const ph=(S.tick%DAY)/DAY,dk=.4*Math.pow(1-Math.sin(Math.PI*ph),1.6);g.fillStyle=`rgba(10,18,60,${dk})`;g.fillRect(0,0,cv.width,cv.height)}
+
+/* ---------- interface ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function names(map,pos){return Object.entries(map).filter(([id,v])=>pos?v>=3:v<=-3).sort((a,b)=>pos?b[1]-a[1]:a[1]-b[1]).slice(0,5).map(([id,v])=>{const e=E(+id);return`<span class="chip ${pos?'g':'r'}">${esc(nmn(+id))}${e&&!e.alive?' †':''} ${v>0?'+':''}${Math.round(v)}</span>`}).join('')}
+function ficha(){
+  const e=E(sel);if(!e)return'<p class="empty">Toque num herói ou monstro no mapa para ver tudo o que ele lembra.</p>';
+  const h=e.k==='h',mems=e.mem.slice().reverse().map(m=>`<li><span class="d">Dia ${m.d}</span>${esc(m.t)}</li>`).join('');
+  let top;
+  if(h){
+    const mx=heroMax(e),rv=E(e.revenge),fr=names(e.bonds,true),ri=names(e.bonds,false),gr=S.graves.find(x=>x.id===e.id);
+    top=`<h2>${esc(e.name)}${e.alive?'':' †'}</h2><p class="sub">${CLSN[e.cls]} · nível ${e.lvl} · armadura grau ${tier(e)}</p>
+    <div class="chips"><span class="chip y">${esc(e.trait)}</span><span class="chip ${e.faith>0?'g':e.faith<0?'r':''}">fé ${e.faith>0?'+':''}${e.faith}</span>${e.titles.map(t=>`<span class="chip y">${esc(t)}</span>`).join('')}${rv&&rv.alive?`<span class="chip r">vingança: ${esc(mname(rv))}</span>`:''}</div>
+    ${e.alive?`<div class="bar"><i id="fHp" style="width:${Math.round(e.hp/mx*100)}%;background:#7ddc8f"></i></div>`:`<p class="sub">Morreu no dia ${gr?gr.day:'?'}, derrotado por ${esc(gr?gr.killer:'?')}. “${esc(gr?gr.epi:'')}”</p>`}
+    ${fr?`<h3>Amigos</h3><div class="chips">${fr}</div>`:''}${ri?`<h3>Rancores</h3><div class="chips">${ri}</div>`:''}`}
+  else{
+    const gr=E(e.grudge),mx=monMax(e);
+    top=`<h2>${esc(mname(e))}${e.alive?'':' †'}</h2><p class="sub">${esc(e.kind)} · nível ${e.lvl}</p>
+    <div class="chips">${e.kills.length?`<span class="chip r">${e.kills.length} morte${e.kills.length>1?'s':''}: ${esc(e.kills.map(k=>k.name).join(', '))}</span>`:''}${e.scars.map(s=>`<span class="chip y">${esc(s)}</span>`).join('')}${gr&&gr.alive?`<span class="chip r">odeia ${esc(gr.name)}</span>`:''}</div>
+    ${e.alive?`<div class="bar"><i id="fHp" style="width:${Math.round(e.hp/mx*100)}%;background:#e0605a"></i></div>`:''}`}
+  const dis=S.favor<1||!e.alive?'disabled':'';
+  const acts=!e.alive?'':h?`<button class="act" data-a="bless" ${dis}>Abençoar</button><button class="act" data-a="gift" ${dis}>Dar equipamento</button><button class="act" data-a="punish" ${dis}>Castigar</button>`:`<button class="act" data-a="buff" ${dis}>Fortalecer</button><button class="act" data-a="weak" ${dis}>Enfraquecer</button><button class="act" data-a="smite" ${dis}>Fulminar</button>`;
+  return `${top}${acts?`<div class="acts">${acts}</div><p class="sub">Cada ação custa 1 de favor divino (+1 por dia). Ele vai lembrar do que você fez.</p>`:''}<h3>O que ele lembra (${e.mem.length})</h3><ol class="mem">${mems}</ol>`}
+function herois(){
+  const hs=S.heroes.filter(h=>h.alive).map(h=>`<button class="row" data-sel="${h.id}"><span>${esc(h.name)} <small>${CLSN[h.cls]} nv ${h.lvl}</small></span><small>${h.state==='rest'?'descansa':h.state==='flee'?'foge':h.state==='fight'?'luta':'a caminho'} · ${h.mem.length} lembranças</small></button>`).join('')||'<p class="empty">Ninguém vivo. Novos aventureiros chegam amanhã.</p>';
+  const ms=S.mon.filter(m=>m.alive&&(m.title||m.scars.length)).map(m=>`<button class="row" data-sel="${m.id}"><span>${esc(mname(m))} <small>nv ${m.lvl}</small></span><small>${m.kills.length} mortes${m.scars.length?' · cicatriz':''}</small></button>`).join('')||'<p class="empty">Nenhum monstro temido ainda.</p>';
+  return `<h3>Aventureiros</h3>${hs}<button id="recruit" ${S.heroes.filter(h=>h.alive).length>=8?'disabled':''}>Chamar novo herói</button><h3>Monstros temidos</h3>${ms}`}
+function cemiterio(){return S.graves.length?S.graves.slice().reverse().map(g=>{const h=E(g.id);return`<button class="row" data-sel="${g.id}"><span>† ${esc(nmn(g.id))} <small>${h?CLSN[h.cls]+' nv '+h.lvl:''}</small></span><small>dia ${g.day} · ${esc(g.killer)}</small></button><p class="sub" style="margin:-2px 0 10px 4px">“${esc(g.epi)}”</p>`}).join(''):'<p class="empty">Nenhuma tumba ainda. Dê tempo.</p>'}
+const CRED={"authors": ["AntumDeluge", "Benjamin K. Smith (BenCreating)", "Bluecarrot16", "Daniel Eddeland (daneeklu)", "Durrani", "Eliza Wyatt (ElizaWy)", "ElizaWy", "Evert", "JaidynReiman", "Joe White", "Johannes Sjölund (wulax)", "Mandi Paugh", "Manuel Riecke (MrBeast)", "Marcel van de Steeg (MadMarcel)", "Matthew Krohn (Makrohn)", "Matthew Krohn (makrohn)", "Michael Whitlock (bigbeargames)", "MuffinElZangano", "Napsio", "Napsio (Vitruvian Studio)", "Nila122", "Page", "Radomir Dopieralski", "Sander Frenken (castelonia)", "Shaun Williams", "Stephen Challener (Redshrike)", "TheraHedwig", "Tracy", "Tuomo Untinen (reemax)", "William.Thompsonj", "William.Thomsponj", "Zi Ye", "bluecarrot16", "kcilds/Rocetti/Eredah"], "licenses": ["CC-BY 3.0", "CC-BY 3.0+", "CC-BY 4.0", "CC-BY-SA 3.0", "CC-BY-SA 4.0", "CC0", "GPL 2.0", "GPL 3.0", "OGA-BY 3.0", "OGA-BY 3.0+"], "files": 188, "nomatch": 23};
+function creditos(){return`<h3>Créditos da arte</h3><p class="sub">Personagens: <b>Universal LPC Spritesheet Character Generator</b> (Liberated Pixel Cup e colaboradores), camadas recoloridas e combinadas por script próprio. Licenças das peças: ${CRED.licenses.join(', ')}. Se redistribuir, mantenha estes créditos e a licença (CC-BY-SA / GPL exigem compartilhar igual).</p><p class="sub">Terreno e tumbas: <b>Kenney</b> (Tiny Town e Tiny Dungeon, CC0, kenney.nl).</p><h3>Artistas (${CRED.authors.length})</h3><p class="sub">${CRED.authors.map(esc).join(' · ')}</p><p class="sub">Lista detalhada por arquivo: CREDITS.csv do repositório LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator (${CRED.files} arquivos usados aqui).</p>`}
+function panel(force){
+  const sig=tab+'|'+sel+'|'+S.log.length+'|'+S.favor+'|'+(E(sel)?E(sel).mem.length+'|'+E(sel).faith+'|'+E(sel).alive:'')+'|'+S.graves.length+'|'+S.heroes.filter(h=>h.alive).length+'|'+S.mon.filter(m=>m.title).length;
+  if(!force&&sig===lastSig){const e=E(sel),f=$('fHp');if(f&&e&&e.alive)f.style.width=Math.round(e.hp/(e.k==='h'?heroMax(e):monMax(e))*100)+'%';return}
+  lastSig=sig;const p=$('panel'),top=p.scrollTop;
+  p.innerHTML=tab==='diario'?`<ul class="log">${S.log.slice(0,100).map(l=>`<li class="t-${l.c}"><span class="d">Dia ${l.d}</span>${esc(l.t)}</li>`).join('')}</ul>`:tab==='ficha'?ficha():tab==='herois'?herois():tab==='creditos'?creditos():cemiterio();
+  p.scrollTop=top}
+function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));panel(true)}
+function header(){$('kDay').textContent=S.day;$('kHer').textContent=S.heroes.filter(h=>h.alive).length;$('kGrv').textContent=S.graves.length;$('kNem').textContent=S.mon.filter(m=>m.alive&&m.title).length;$('kFav').textContent='●'.repeat(S.favor)+'○'.repeat(5-S.favor)}
+cv.addEventListener('pointerdown',ev=>{
+  const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;let best=0,bd=2.6;
+  for(const e of [...S.mon,...S.heroes]){if(!e.alive)continue;const d=Math.hypot(e.x-x,e.y-.8-y);if(d<bd){bd=d;best=e.id}}
+  if(best){sel=best;setTab('ficha')}});
+$('panel').addEventListener('pointerdown',ev=>{
+  const a=ev.target.closest('.act'),s=ev.target.closest('[data-sel]'),rc=ev.target.closest('#recruit');
+  if(a){god(a.dataset.a,sel);panel(true);header()}
+  else if(s){sel=+s.dataset.sel;setTab('ficha')}
+  else if(rc){recruit();panel(true);header()}});
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setTab(b.dataset.tab)});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+let rt=0;$('reset').onclick=()=>{const b=$('reset');if(rt){clearTimeout(rt);rt=0;b.textContent='Novo reino';fresh();save();setTab('diario')}else{b.textContent='Apagar tudo? Toque de novo';rt=setTimeout(()=>{rt=0;b.textContent='Novo reino'},3000)}};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.heroes)&&Array.isArray(j.mon)&&j.heroes.length){S=j;idx();return true}}catch(e){}return false}
+addEventListener('resize',resize);
+window.__rpg={S:()=>S,step,god,fresh,recruit,E,speed:v=>speed=v};
+const KS=['esqueleto','zumbi','orc','goblin','troll','lobo','minotauro'],CL=['guerreiro','clerigo','arqueiro','maga','ladino'];
+const jobs=[loadImg('town','assets/town.png'),loadImg('dungeon','assets/dungeon.png')];
+KS.forEach(k=>jobs.push(loadImg('m_'+k,`assets/spr/m_${k}.png`)));CL.forEach(c=>{for(let t=0;t<5;t++)for(let v=0;v<3;v++)jobs.push(loadImg(`h_${c}_${t}_${v}`,`assets/spr/h_${c}_${t}_${v}.png`))});
+Promise.all(jobs).then(()=>{buildTerrain();window.__ready=true;
+if(!load())fresh();
+resize();setTab('diario');
+let fr=0;(function loop(){
+  for(let i=0;i<speed;i++)step();
+  for(const f of FX)f.ttl--;FX=FX.filter(f=>f.ttl>0);for(const b of BUB){if(b.w>0)b.w--;else b.ttl--}BUB=BUB.filter(b=>b.ttl>0);
+  draw();if(++fr%10===0){header();panel(false)}if(fr%300===0)save();requestAnimationFrame(loop)})();
+});
+}
+</script>
