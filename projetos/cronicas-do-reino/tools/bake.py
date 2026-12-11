@@ -143,6 +143,20 @@ def make_look(rnd, cls, tier, sx=None):
         if tier >= 3: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', metal))
         ly.append(W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'charcoal')); ly.append(W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'charcoal'))
         ly += swordx_layers(metal if tier else 'iron')
+    elif cls == 'druida':
+        atk = 'spellcast'
+        if tier >= 1: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', rnd.choice(['forest', 'green', 'teal'])))
+        if tier >= 3: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', 'bronze'))
+        if tier >= 2: ly.append(W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', rnd.choice(['forest', 'green', 'tan'])))
+        if tier >= 3: ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', 'forest')); ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', 'forest'))
+        ly += [W(140, 'weapon/magic/gnarled/universal/foreground/{a}/dark.png'), W(9, 'weapon/magic/gnarled/universal/background/{a}/dark.png')]
+    elif cls == 'monge':
+        ly = [l for l in ly if l[0] != 35]
+        ly.append(W(35, f'torso/clothes/longsleeve/longsleeve2/{sx}/{{a}}.png', 'cloth', rnd.choice(['orange', 'maroon', 'tan', 'yellow'])))
+        ly.append(W(120, 'hat/cloth/bandana/adult/{a}.png', 'cloth', rnd.choice(['red', 'white', 'black'])))
+        if tier >= 2: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', metal))
+        if tier >= 3: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', 'tan'))
+        if tier >= 4: ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', 'orange')); ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', 'orange'))
     return ly, atk
 def swordx_layers(m):
     return [W(140, f'weapon/sword/arming/universal/fg/{{a}}/{m}.png', 'metal'), W(9, f'weapon/sword/arming/universal/bg/{{a}}/{m}.png', 'metal')]
@@ -174,6 +188,24 @@ MON.update({
  'troll_verde': ([W(10, 'body/bodies/male/{a}.png', 'body', 'pale_green'), W(11, 'head/heads/troll/adult/{a}.png', 'body', 'pale_green'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'forest'), W(150, 'weapon/blunt/mace/attack_slash/mace.png'), W(140, 'weapon/blunt/mace/walk/mace.png')], 'slash'),
  'zumbi_armado': ([W(10, 'body/bodies/zombie/{a}.png'), W(11, 'head/heads/zombie/adult/{a}.png'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'charcoal'), W(120, 'hat/helmet/kettle/adult/{a}.png', 'metal', 'iron')] + swordx_layers('iron'), 'slash'),
 })
+
+def stf(): return [W(140, 'weapon/magic/gnarled/universal/foreground/{a}/dark.png'), W(9, 'weapon/magic/gnarled/universal/background/{a}/dark.png')]
+MACE = [W(150, 'weapon/blunt/mace/attack_slash/mace.png'), W(140, 'weapon/blunt/mace/walk/mace.png')]
+NEWMON = {
+ 'lobo_branco': ([W(10, 'body/bodies/male/{a}.png', 'body', 'fur_white'), W(11, 'head/heads/wolf/male/{a}.png', 'body', 'fur_white')], 'slash'),
+ 'troll_gelo': ([W(10, 'body/bodies/male/{a}.png', 'body', 'blue'), W(11, 'head/heads/troll/adult/{a}.png', 'body', 'blue'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'slate'), W(120, 'hat/helmet/barbarian_viking/adult/{a}.png', 'metal', 'silver')] + MACE, 'slash'),
+ 'zumbi_gelo': ([W(10, 'body/bodies/zombie/{a}.png', 'body', 'blue'), W(11, 'head/heads/zombie/adult/{a}.png', 'body', 'blue'), W(35, 'torso/clothes/longsleeve/longsleeve/male/{a}.png', 'cloth', 'sky'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'bluegray')], 'slash'),
+ 'esqueleto_mago': ([W(10, 'body/bodies/skeleton/{a}.png'), W(11, 'head/heads/skeleton/adult/{a}.png'), W(120, 'hat/magic/wizard/base/adult/{a}.png', 'cloth', 'black'), W(80, 'cape/solid/fg/{a}.png', 'cloth', 'purple'), W(5, 'cape/solid/bg/{a}.png', 'cloth', 'purple')] + stf(), 'spellcast'),
+ 'orc_xama': ([W(10, 'body/bodies/male/{a}.png', 'body', 'green'), W(11, 'head/heads/orc/male/{a}.png', 'body', 'green'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'purple'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'charcoal'), W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', 'purple')] + stf(), 'spellcast'),
+ 'goblin_xama': ([W(10, 'body/bodies/male/{a}.png', 'body', 'pale_green'), W(11, 'head/heads/goblin/adult/{a}.png', 'body', 'pale_green'), W(35, 'torso/clothes/longsleeve/longsleeve/male/{a}.png', 'cloth', 'teal'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'brown'), W(120, 'hat/magic/wizard/base/adult/{a}.png', 'cloth', 'teal')] + stf(), 'spellcast'),
+ 'ogro': ([W(10, 'body/bodies/male/{a}.png', 'body', 'olive'), W(11, 'head/heads/troll/adult/{a}.png', 'body', 'olive'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'walnut'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'leather')] + MACE, 'slash'),
+ 'lagarto_chefe': ([W(10, 'body/bodies/male/{a}.png', 'body', 'bright_green'), W(11, 'head/heads/lizard/male/{a}.png', 'body', 'bright_green'), W(60, 'torso/armour/plate/male/{a}.png', 'metal', 'gold'), W(75, 'shoulders/pauldrons/male/{a}.png', 'metal', 'gold'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'red'), W(80, 'cape/solid/fg/{a}.png', 'cloth', 'red'), W(5, 'cape/solid/bg/{a}.png', 'cloth', 'red')] + swordx_layers('gold'), 'slash'),
+ 'cavaleiro_negro': ([W(10, 'body/bodies/zombie/{a}.png'), W(11, 'head/heads/zombie/adult/{a}.png'), W(60, 'torso/armour/plate/male/{a}.png', 'metal', 'steel'), W(75, 'shoulders/pauldrons/male/{a}.png', 'metal', 'steel'), W(30, 'legs/armour/plate/male/{a}.png', 'metal', 'steel'), W(120, 'hat/helmet/greathelm/adult/{a}.png', 'metal', 'steel'), W(130, 'shield/heater/original/wood/fg/{a}.png'), W(80, 'cape/solid/fg/{a}.png', 'cloth', 'black'), W(5, 'cape/solid/bg/{a}.png', 'cloth', 'black')] + swordx_layers('iron'), 'slash'),
+ 'minotauro_chefe': ([W(10, 'body/bodies/male/{a}.png', 'body', 'fur_black'), W(11, 'head/heads/boarman/adult/{a}.png', 'body', 'fur_black'), W(60, 'torso/armour/plate/male/{a}.png', 'metal', 'gold'), W(75, 'shoulders/pauldrons/male/{a}.png', 'metal', 'gold'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'maroon'), W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'maroon'), W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'maroon')] + MACE, 'slash'),
+ 'lobisomem': ([W(10, 'body/bodies/male/{a}.png', 'body', 'fur_brown'), W(11, 'head/heads/wolf/male/{a}.png', 'body', 'fur_brown'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'charcoal'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'walnut')] + MACE, 'slash'),
+ 'assassino': ([W(10, 'body/bodies/male/{a}.png', 'body', 'taupe'), W(11, 'head/heads/human/male/{a}.png', 'body', 'taupe'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'black'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'black'), W(25, 'feet/boots/basic/male/{a}.png', 'cloth', 'black'), W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', 'black'), W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'charcoal'), W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'charcoal')] + swordx_layers('steel'), 'slash'),
+}
+NEWCLS = ['druida', 'monge']
 def vill(i, rnd):
     sx = 'female' if i % 2 else 'male'; th = 'thin' if sx == 'female' else 'male'
     sk, ha = rnd.choice(SKIN), rnd.choice(HAIR)
@@ -191,16 +223,18 @@ def main():
         # espada: caminhar usa /walk/ ; atacar usa attack_slash. Filtramos por animacao via load() None quando ausente.
         sheet = bake(layers, atk); sheet.save(f'{OUT}/{name}.png', optimize=True)
         return atk
-    for cls in ['guerreiro', 'clerigo', 'arqueiro', 'maga', 'ladino', 'barbaro', 'paladino']:
+    ONLY = os.environ.get('ONLY') == 'new'
+    meta = json.load(open(f'{OUT}/meta.json')) if ONLY and os.path.exists(f'{OUT}/meta.json') else meta
+    for cls in (NEWCLS if ONLY else ['guerreiro', 'clerigo', 'arqueiro', 'maga', 'ladino', 'barbaro', 'paladino'] + NEWCLS):
         for tier in range(5):
             for v in range(3):
                 ly, atk = make_look(rnd, cls, tier)
                 run(f'h_{cls}_{tier}_{v}', ly, atk)
         meta['heroes'][cls] = {'atk': atk, 'n': 3}
-    for k, (ly, atk) in MON.items():
+    for k, (ly, atk) in (NEWMON if ONLY else {**MON, **NEWMON}).items():
         run(f'm_{k}', ly, atk)
-    for i in range(10):
-        run(f'v_{i}', vill(i, rnd), 'slash')
+    for i in (range(10, 16) if ONLY else range(16)):
+        run(f'v_{i}', vill(i, random.Random(100 + i) if i >= 10 else rnd), 'slash')
     json.dump(meta, open(f'{OUT}/meta.json', 'w'))
     # creditos
     rows = {r['filename']: r for r in csv.DictReader(open(f'{ROOT}/CREDITS.csv', encoding='utf-8'))}
@@ -212,6 +246,10 @@ def main():
             a = a.strip()
             if a: auth.setdefault(a, set()).add(r['urls'].split(',')[0].strip())
         for l in r['licenses'].split(','): lic.add(l.strip())
-    json.dump({'authors': sorted(auth), 'licenses': sorted(lic), 'files': len(USED), 'nomatch': miss}, open(f'{OUT}/credits.json', 'w'), ensure_ascii=False)
+    cj = f'{OUT}/credits.json'
+    if ONLY and os.path.exists(cj):
+        old = json.load(open(cj)); auth_all = set(old['authors']) | set(auth); lic |= set(old['licenses']); nfiles = old['files'] + len(USED)
+    else: auth_all = set(auth); nfiles = len(USED)
+    json.dump({'authors': sorted(auth_all), 'licenses': sorted(lic), 'files': nfiles, 'nomatch': miss}, open(cj, 'w'), ensure_ascii=False)
     print('files used', len(USED), 'no credit row', miss, 'authors', len(auth), lic)
 main()
