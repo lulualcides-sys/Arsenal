@@ -80,16 +80,22 @@ canvas{border-radius:0;box-shadow:none}}
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=48,H=32,DAY=600,KEY='cronicas-do-reino-v6';
+const W=96,H=64,DAY=600,KEY='cronicas-do-reino-v7';
 const R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const VIL={x:24,y:17,r:9},GV={x:16.6,y:23.6};
+const VIL={x:48,y:33,r:9},GV={x:40.6,y:39.6};
 const CAMPS=[
- {id:'floresta',n:'a Floresta Sombria',x:9,y:27,lv:1,kinds:['goblin','goblin','goblin_arq','lobo','lobo_negro','bandido'],boss:'bandido',cnt:7},
- {id:'cripta',n:'a Cripta Antiga',x:8,y:7,lv:2,kinds:['esqueleto','esqueleto','esqueleto_arq','zumbi','zumbi_armado'],boss:'esqueleto_chefe',cnt:7},
- {id:'pantano',n:'o Pântano dos Orcs',x:42,y:24,lv:3,kinds:['orc','orc_arq','goblin','troll','troll_verde','lagarto','lagarto'],boss:'orc_chefe',cnt:7},
- {id:'castelo',n:'o Castelo Sombrio',x:42,y:7,lv:5,kinds:['orc','esqueleto','esqueleto_arq','minotauro','cultista'],boss:'minotauro',cnt:6},
- {id:'bandidos',n:'o Esconderijo dos Bandidos',x:26,y:3.5,lv:3,kinds:['bandido','bandido','bandido_arq','cultista','lobo_negro'],boss:'cultista',cnt:6}];
+ {id:'floresta',n:'a Floresta Sombria',x:33,y:43,lv:1,kinds:['goblin','goblin','goblin_arq','lobo','lobo_negro','bandido'],boss:'bandido',cnt:6},
+ {id:'bandidos',n:'o Esconderijo dos Bandidos',x:50,y:19.5,lv:3,kinds:['bandido','bandido','bandido_arq','cultista','lobo_negro'],boss:'cultista',cnt:5},
+ {id:'pantano',n:'o Pântano dos Orcs',x:66,y:40,lv:3,kinds:['orc','orc_arq','goblin','troll','troll_verde','lagarto','lagarto'],boss:'orc_chefe',cnt:6},
+ {id:'castelo',n:'o Castelo Sombrio',x:66,y:23,lv:5,kinds:['orc','esqueleto','esqueleto_arq','minotauro','cultista'],boss:'minotauro',cnt:5},
+ {id:'caverna',n:'a Caverna dos Goblins',x:11,y:36,t:'cave',lv:3,kinds:['goblin','goblin','goblin_arq','lobo','lobo_negro'],boss:'troll',cnt:5},
+ {id:'cripta',n:'a Cripta Antiga',x:14,y:12,t:'dungeon',lv:5,kinds:['esqueleto','esqueleto','esqueleto_arq','zumbi','zumbi_armado'],boss:'esqueleto_chefe',cnt:5},
+ {id:'mina',n:'a Mina Abandonada',x:17,y:56,t:'cave',lv:6,kinds:['esqueleto','zumbi','troll','lagarto'],boss:'troll_verde',cnt:5},
+ {id:'masmorra',n:'a Masmorra Perdida',x:46,y:8,t:'dungeon',lv:7,kinds:['esqueleto_arq','zumbi_armado','cultista','minotauro'],boss:'esqueleto_chefe',cnt:5},
+ {id:'gruta',n:'a Gruta das Sombras',x:86,y:38,t:'cave',lv:6,kinds:['lobo_negro','lagarto','orc','orc_arq'],boss:'orc_chefe',cnt:5},
+ {id:'catacumbas',n:'as Catacumbas',x:84,y:11,t:'dungeon',lv:8,kinds:['cultista','esqueleto_arq','zumbi_armado','minotauro'],boss:'cultista',cnt:5},
+ {id:'covil',n:'o Covil do Minotauro',x:80,y:56,t:'dungeon',lv:9,kinds:['minotauro','orc','troll_verde','cultista'],boss:'minotauro',cnt:4}];
 const CLS={
  guerreiro:{hp:62,atk:9,def:3,rng:1.3,spd:1,col:'#b04a3a',hair:'#5a3a22'},
  maga:{hp:38,atk:13,def:1,rng:4,spd:1,col:'#6a4cc0',hair:'#e8e8f0'},
@@ -179,7 +185,7 @@ const avgLvl=()=>{const a=S.heroes.filter(h=>h.alive);return a.length?a.reduce((
 function spawnMon(c,boss){
   const kind=boss?c.boss:pick(c.kinds),lvl=(boss?3:0)+c.lv+(R()*2|0)+Math.floor(S.day/12)+Math.floor(avgLvl()/1.5);
   const m={id:S.nid++,k:'m',boss:!!boss,kind,name:uname(MN),camp:c.id,lvl,x:c.x+rnd(-2,2),y:c.y+rnd(-2,2),state:'idle',cd:0,mem:[],kills:[],scars:[],loot:[],title:'',grudge:0,hunt:0,huntEnd:0,fleeing:false,fledFrom:{},alive:true,walk:0,fx:-1,wx:c.x,wy:c.y,wt:0};
-  solid(m);m.hp=monMax(m);S.mon.push(m);S.nm[m.id]={n:m.name,k:'m'};idx();mem(m,`Nasceu em ${c.n.replace(/^(a|o) /,'')}.`);return m}
+  solid(m);m.hp=monMax(m);S.mon.push(m);S.nm[m.id]={n:m.name,k:'m'};idx();mem(m,`Nasceu em ${c.n.replace(/^(as|os|a|o) /,'')}.`);return m}
 
 /* ---------- vínculos ---------- */
 function badd(a,b,v){
@@ -293,7 +299,7 @@ function heroTick(h){
 function monTick(m){
   const mk=MK[m.kind],mx=monMax(m),c=CAMPS.find(x=>x.id===m.camp);if(m.cd>0)m.cd--;
   if(m.fleeing){moveTo(m,c.x,c.y,mk.spd*1.4);if(dist(m,c)<2)m.fleeing=false;return}
-  if(!m.hunt&&m.grudge&&R()<.0006){const hh=E(m.grudge);if(hh&&hh.alive&&m.lvl>=hh.lvl-1){m.hunt=hh.id;m.huntEnd=S.tick+2400;mem(m,`Parti atrás de ${hh.name} para acertar contas.`);chron('cicatriz',`${mname(m)} deixou ${c.n.replace(/^(a|o) /,'')} para caçar ${hh.name}.`)}}
+  if(!m.hunt&&m.grudge&&R()<.0006){const hh=E(m.grudge);if(hh&&hh.alive&&m.lvl>=hh.lvl-1){m.hunt=hh.id;m.huntEnd=S.tick+2400;mem(m,`Parti atrás de ${hh.name} para acertar contas.`);chron('cicatriz',`${mname(m)} deixou ${c.n.replace(/^(as|os|a|o) /,'')} para caçar ${hh.name}.`)}}
   let t=null,bd=99;const ag=m.hunt?16:5.6;
   if(m.hunt){const hh=E(m.hunt);if(!hh||!hh.alive||S.tick>m.huntEnd){m.hunt=0}else if(inVil(hh)){const a=Math.atan2(m.y-VIL.y,m.x-VIL.x);moveTo(m,VIL.x+Math.cos(a)*(VIL.r+2),VIL.y+Math.sin(a)*(VIL.r+2),mk.spd*.7);return}else t=hh}
   if(!t)for(const h of S.heroes){if(!h.alive||inVil(h))continue;const d=dist(m,h);if(d<ag&&d<bd){bd=d;t=h}}
@@ -347,8 +353,8 @@ function burst(x,y,c,n,sp,up){if(PART.length>420)return;for(let i=0;i<n;i++){con
 function shoot(a,b,kind){if(PROJ.length<24)PROJ.push({kind,sx:a.x,sy:a.y-1.4,ex:b.x,ey:b.y-1.3,t:0,dur:kind==='arrow'?11:15,b})}
 function hurtFx(b,c,n){b.hurt=7;burst(b.x,b.y-1.3,c,n||6,.16)}
 function dieFx(e,look,sc0){if(DYING.length<30)DYING.push({look,x:e.x,y:e.y,dir:e.dir===undefined?2:e.dir,z:sc0||1,t:0});burst(e.x,e.y-.6,'#cfc7b0',10,.1,.02)}
-const IMG={};const LAKES=[{x:15,y:3.5,rx:4.5,ry:2.4},{x:25,y:29,rx:4,ry:2},{x:46,y:15,rx:2,ry:3},{x:3.2,y:17,rx:2.2,ry:3},{x:41,y:28.6,rx:5,ry:2.1,sw:1}];
-const RIV=y=>35.5+1.6*Math.sin(y/4.5+.8),RHW=1.35,BRIDGES=[10.5,21.5],isBridge=(x,y)=>BRIDGES.some(b=>Math.abs(y-b)<1.5);
+const IMG={};const LAKES=[{x:39,y:19.5,rx:4.5,ry:2.4},{x:49,y:45,rx:4,ry:2},{x:70,y:31,rx:2,ry:3},{x:27.2,y:33,rx:2.2,ry:3},{x:65,y:44.6,rx:5,ry:2.1,sw:1},{x:25,y:24,rx:3.5,ry:2.2},{x:34,y:6,rx:4,ry:2.2},{x:70,y:7,rx:3,ry:2},{x:78,y:48,rx:4,ry:2.4},{x:6,y:48,rx:3,ry:2},{x:91,y:24,rx:2.2,ry:3},{x:58,y:58,rx:4,ry:2},{x:28,y:60,rx:3.2,ry:1.8}];
+const RIV=y=>59.5+1.6*Math.sin((y-16)/4.5+.8),RHW=1.35,BRIDGES=[8.5,26.5,37.5,54.5],isBridge=(x,y)=>BRIDGES.some(b=>Math.abs(y-b)<1.5);
 const OB=[];const inOB=(x,y)=>OB.some(r=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3]);
 function solid(e){for(const r of OB){if(e.x>r[0]&&e.x<r[0]+r[2]&&e.y>r[1]&&e.y<r[1]+r[3]){const dl=e.x-r[0],dr=r[0]+r[2]-e.x,dt=e.y-r[1],db=r[1]+r[3]-e.y,m=Math.min(dl,dr,dt,db);if(m===db)e.y=r[1]+r[3]+.05;else if(m===dl)e.x=r[0]-.05;else if(m===dr)e.x=r[0]+r[2]+.05;else e.y=r[1]-.05}}
   for(const L of LAKES){const dx=e.x-L.x,dy=e.y-L.y,d=Math.hypot(dx/L.rx,dy/L.ry);if(d<.97&&d>.001){e.x=L.x+dx/d*L.rx;e.y=L.y+dy/d*L.ry}}
@@ -369,14 +375,14 @@ function buildTerrain(){
   const sN=7.3,hh=(i,j)=>{const h=Math.sin(i*127.1+j*311.7+sN)*43758.5453;return h-Math.floor(h)};
   const vn=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),v=fy*fy*(3-2*fy);return hh(i,j)*(1-u)*(1-v)+hh(i+1,j)*u*(1-v)+hh(i,j+1)*(1-u)*v+hh(i+1,j+1)*u*v};
   const vx=Math.round(VIL.x),vy=Math.round(VIL.y);
-  const SEG=[],ptsFor=c=>{if(c.x>34){const B=c.y<17?BRIDGES[0]:BRIDGES[1],rx=RIV(B);return[{x:VIL.x,y:VIL.y},{x:rx-3.5,y:B},{x:rx+3.5,y:B},c]}const mx=(VIL.x+c.x)/2+(hh(c.x,1)-.5)*6,my=(VIL.y+c.y)/2+(hh(c.y,2)-.5)*6;return[{x:VIL.x,y:VIL.y},{x:mx,y:my},c]};
+  const SEG=[],ptsFor=c=>{if(c.x>RIV(c.y)){const B=BRIDGES.reduce((q,b)=>Math.abs(b-c.y)<Math.abs(q-c.y)?b:q),rx=RIV(B);return[{x:VIL.x,y:VIL.y},{x:rx-3.5,y:B},{x:rx+3.5,y:B},c]}const mx=(VIL.x+c.x)/2+(hh(c.x,1)-.5)*6,my=(VIL.y+c.y)/2+(hh(c.y,2)-.5)*6;return[{x:VIL.x,y:VIL.y},{x:mx,y:my},c]};
   for(const c of CAMPS){const p=ptsFor(c);for(let i=0;i<p.length-1;i++)SEG.push([p[i],p[i+1]])}
   const doors=[[-9.75,-3.4],[-4.75,-3.4],[4.5,-3.4],[-13.75,3.8]];
   const roadD=(x,y)=>{let d=Math.hypot(x-VIL.x,y-VIL.y)/5.3;for(const[a,b]of SEG)d=Math.min(d,segDist(x,y,a,b)/1.05);for(const c of CAMPS)d=Math.min(d,Math.hypot(x-c.x,y-c.y)/2.8);for(const[dx,dy]of doors)d=Math.min(d,Math.hypot(x-VIL.x-dx,y-VIL.y-dy)/1.6);return d+(vn(x*1.1,y*1.1)-.5)*.3};
   const dirt=Array.from({length:H},()=>new Uint8Array(W));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)dirt[y][x]=roadD(x+.5,y+.5)<1?1:0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=hh(x,y);T(g,tw,r<.045?2:r<.55?0:1,0,x*16,y*16)}
-  for(let i=0;i<1100;i++){const px=hh(i,5)*W*16,py=hh(i,9)*H*16;g.fillStyle=vn(px/90,py/90)>.55?'rgba(20,70,25,.55)':'rgba(240,255,200,.28)';g.fillRect(px|0,py|0,1,2);g.fillRect((px|0)+2,(py|0)+1,1,2)}
+  for(let i=0;i<4400;i++){const px=hh(i,5)*W*16,py=hh(i,9)*H*16;g.fillStyle=vn(px/90,py/90)>.55?'rgba(20,70,25,.55)':'rgba(240,255,200,.28)';g.fillRect(px|0,py|0,1,2);g.fillRect((px|0)+2,(py|0)+1,1,2)}
   const dt=document.createElement('canvas');dt.width=dt.height=16;dt.getContext('2d').drawImage(tw,16,32,16,16,0,0,16,16);const dtd=dt.getContext('2d').getImageData(0,0,16,16).data;
   const id=g.getImageData(0,0,W*16,H*16),px=id.data,set=(i,hex,a)=>{px[i]=hex>>16&255;px[i+1]=hex>>8&255;px[i+2]=hex&255;px[i+3]=a===undefined?255:a};
   for(let py=0;py<H*16;py++)for(let pxx=0;pxx<W*16;pxx++){
@@ -392,7 +398,7 @@ function buildTerrain(){
   g.putImageData(id,0,0);
   for(const by of BRIDGES){const rx=RIV(by),x0=(rx-RHW-.9)*16,w=(RHW*2+1.8)*16,y0=(by-1.15)*16,h=2.3*16;g.fillStyle='#8a5e3a';g.fillRect(x0,y0,w,h);for(let k=0;k<w;k+=5){g.fillStyle=k%10?'#9a6c44':'#7a5232';g.fillRect(x0+k,y0,4,h)}g.fillStyle='#4a2e18';g.fillRect(x0,y0-2,w,4);g.fillRect(x0,y0+h-2,w,4);g.fillStyle='#6a4426';g.fillRect(x0-3,y0-4,5,h+8);g.fillRect(x0+w-2,y0-4,5,h+8)}
   // pedras
-  for(let i=0;i<70;i++){const x=hh(i,21)*W,y=hh(i,22)*H;if(dirt[y|0][x|0]||LAKES.some(L=>Math.hypot((x-L.x)/(L.rx+.6),(y-L.y)/(L.ry+.6))<1)||Math.abs(x-RIV(y))<RHW+1)continue;const X=x*16,Y=y*16;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X,Y+5,8,2);g.fillStyle='#7d8088';g.fillRect(X+1,Y+1,6,5);g.fillStyle='#a2a6ae';g.fillRect(X+2,Y+1,3,2);g.fillStyle='#5a5d65';g.fillRect(X+1,Y+5,6,1)}
+  for(let i=0;i<280;i++){const x=hh(i,21)*W,y=hh(i,22)*H;if(dirt[y|0][x|0]||LAKES.some(L=>Math.hypot((x-L.x)/(L.rx+.6),(y-L.y)/(L.ry+.6))<1)||Math.abs(x-RIV(y))<RHW+1)continue;const X=x*16,Y=y*16;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X,Y+5,8,2);g.fillStyle='#7d8088';g.fillRect(X+1,Y+1,6,5);g.fillStyle='#a2a6ae';g.fillRect(X+2,Y+1,3,2);g.fillStyle='#5a5d65';g.fillRect(X+1,Y+5,6,1)}
   // cemiterio
   {const x0=(GV.x-3.7)*16,y0=(GV.y-2.5)*16,w=7.4*16,h=5.4*16;
    for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2){const e=Math.min(i,j,w-i,h-j);if(e<5&&hh(i+x0,j+y0)<.5-e*.08)continue;const v=hh(i*3+x0,j*3+y0);g.fillStyle=v<.3?'#4d6b40':v<.6?'#557547':'#5d7d4d';g.fillRect(x0+i,y0+j,2,2)}
@@ -422,12 +428,36 @@ function buildTerrain(){
   for(let i=0;i<8;i++){T(g,tw,9,6,(vx-4+i)*16,(vy+5)*16);T(g,tw,9,6,(vx-4+i)*16,(vy+9)*16)}occ.push([vx-5,vy+5,10,5]);
   T(g,tw,11,6,(vx+6)*16,(vy-3)*16,24,24);T(g,tw,11,6,(vx-10)*16,(vy+1)*16,24,24);
   // acampamentos
-  const cr=CAMPS[1],cx0=Math.round(cr.x),cy0=Math.round(cr.y);OB.push([cx0-3,cy0-3,6,3],[cx0-2,cy0-6,4.5,3]);shadow(cx0-3,cy0-3,6,3);P2(4,6,4,2,cx0-3,cy0-3);P2(4,4,3,2,cx0-2,cy0-6);occ.push([cx0-5,cy0-8,10,10]);
-  if(dg)for(let i=0;i<12;i++){const gx=(cr.x-4.5+(i%6)*1.8)*16,gy=(cr.y+3+Math.floor(i/6)*1.8)*16;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(gx+1,gy+17,18,3);T(g,dg,4+(i%2),5,Math.round(gx),Math.round(gy),20,20)};
-  const ca=CAMPS[3],cx1=Math.round(ca.x),cy1=Math.round(ca.y);OB.push([cx1-3,cy1-6,4.5,4.5],[cx1+1.5,cy1-4.5,3,3]);shadow(cx1-3,cy1-5,4.5,4.5);P2(0,8,3,3,cx1-3,cy1-6);P2(3,9,2,2,cx1+1.5,cy1-4.5);occ.push([cx1-5,cy1-8,11,9]);
-  const bd=CAMPS[4],bx=Math.round(bd.x),by=Math.round(bd.y);house(bx-4,by-1,0);OB.push([bx+2,by-1,3,3.5]);P2(4,5,2,1,bx+2,by-1);P2(0,6,2,2,bx+2,by+.5);T(g,tw,10,10,(bx)*16,(by+2.5)*16,20,20);occ.push([bx-5,by-2,11,8]);
-  const fo=CAMPS[0],fx=Math.round(fo.x),fy=Math.round(fo.y);OB.push([fx-4,fy-3,3,4.5],[fx+1,fy-1,3,4.5]);P2(4,5,2,1,fx-4,fy-3);P2(0,6,2,2,fx-4,fy-1.5);P2(4,5,2,1,fx+1,fy-1);P2(0,6,2,2,fx+1,fy+.5);occ.push([fx-5,fy-4,11,8]);
-  const swc=CAMPS[2];for(let i=0;i<14;i++)T(g,tw,5,2,Math.round(swc.x+(hh(i,7)-.5)*12)*16,Math.round(swc.y-2+hh(i,8)*3)*16,20,20);
+  const CP=id=>CAMPS.find(c=>c.id===id);
+  const cr=CP('cripta');if(dg)for(let i=0;i<12;i++){const gx=(cr.x-5+(i%6)*1.8)*16,gy=(cr.y+3.6+Math.floor(i/6)*1.8)*16;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(gx+1,gy+17,18,3);T(g,dg,4+(i%2),5,Math.round(gx),Math.round(gy),20,20)}
+  const ca=CP('castelo'),cx1=Math.round(ca.x),cy1=Math.round(ca.y);OB.push([cx1-3,cy1-6,4.5,4.5],[cx1+1.5,cy1-4.5,3,3]);shadow(cx1-3,cy1-5,4.5,4.5);P2(0,8,3,3,cx1-3,cy1-6);P2(3,9,2,2,cx1+1.5,cy1-4.5);occ.push([cx1-5,cy1-8,11,9]);
+  const bd=CP('bandidos'),bx=Math.round(bd.x),by=Math.round(bd.y);house(bx-4,by-1,0);OB.push([bx+2,by-1,3,3.5]);P2(4,5,2,1,bx+2,by-1);P2(0,6,2,2,bx+2,by+.5);T(g,tw,10,10,(bx)*16,(by+2.5)*16,20,20);occ.push([bx-5,by-2,11,8]);
+  const fo=CP('floresta'),fx=Math.round(fo.x),fy=Math.round(fo.y);OB.push([fx-4,fy-3,3,4.5],[fx+1,fy-1,3,4.5]);P2(4,5,2,1,fx-4,fy-3);P2(0,6,2,2,fx-4,fy-1.5);P2(4,5,2,1,fx+1,fy-1);P2(0,6,2,2,fx+1,fy+.5);occ.push([fx-5,fy-4,11,8]);
+  const swc=CP('pantano');for(let i=0;i<14;i++)T(g,tw,5,2,Math.round(swc.x+(hh(i,7)-.5)*12)*16,Math.round(swc.y-2+hh(i,8)*3)*16,20,20);
+  const mound=(cx,cy,rw,rh)=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(cx*16,(cy+rh*.8)*16,rw*16*1.05,rh*16*.4,0,0,7);g.fill();
+    const rc=['#4a4644','#66605c','#837c76','#a59d94'];for(let y=Math.floor((cy-rh)*16);y<(cy+rh)*16;y+=2)for(let x=Math.floor((cx-rw)*16);x<(cx+rw)*16;x+=2){const dx=(x/16-cx)/rw,dy=(y/16-cy)/rh,d=Math.hypot(dx,dy)+(vn(x/10,y/10)-.5)*.3;if(d>=1)continue;const lit=-(dx*.5+dy*.85)+(vn(x/5,y/5)-.5)*.7;g.fillStyle=d>.9?'#2d2928':rc[lit>.6?3:lit>.15?2:lit>-.4?1:0];g.fillRect(x,y,2,2)}
+    for(let k=0;k<6;k++){const x=(cx+(hh(cx*9+k,cy)-.5)*rw*1.3)*16,y=(cy+(hh(cy*7+k,cx)-.5)*rh*1.1-rh*.1)*16;g.fillStyle='#3a3533';g.fillRect(x,y,2,8);g.fillRect(x+2,y+6,6,2)}};
+  const arch=(cx,by,w,h,col)=>{const H2=h*16;for(let j=0;j<H2;j+=2){const t=1-j/H2,hw=w*8*Math.sqrt(1-t*t);g.fillStyle=col;g.fillRect(cx*16-hw,by*16-H2+j,hw*2,2)}};
+  const flame=(x,y)=>{g.fillStyle='rgba(255,170,60,.2)';g.beginPath();g.arc(x,y-4,18,0,7);g.fill();g.fillStyle='#5a3a22';g.fillRect(x-2,y,4,10);g.fillStyle='#ff9d2e';g.fillRect(x-3,y-6,6,6);g.fillStyle='#ffe27a';g.fillRect(x-1,y-4,3,4)};
+  const cave=c=>{const cx=Math.round(c.x),by=Math.round(c.y)-1.6;
+    mound(cx-4.6,by-.4,2.4,1.5);mound(cx+4.6,by-.6,2.6,1.7);mound(cx-1.6,by-3.2,2.6,1.7);mound(cx+2,by-3.4,2.6,1.5);mound(cx,by-1.6,3.9,2.4);
+    arch(cx,by+.1,3.2,2.6,'#bdb3a4');arch(cx,by+.1,2.6,2.3,'#0b0807');arch(cx,by+.1,1.6,1.4,'#1f120c');
+    if(c.id==='mina'){g.fillStyle='#6a4426';g.fillRect(cx*16-26,by*16-34,5,36);g.fillRect(cx*16+21,by*16-34,5,36);g.fillRect(cx*16-30,by*16-40,60,6);g.fillStyle='#4a2e18';g.fillRect(cx*16-30,by*16-36,60,2)}
+    g.fillStyle='rgba(0,0,0,.3)';g.fillRect(cx*16-40,by*16+4,80,6);
+    OB.push([cx-3.8,by-3.6,7.6,3.6],[cx-7,by-1.7,4.6,1.6],[cx+2.4,by-1.9,5,1.7],[cx-4.2,by-4.9,8.6,1.4]);occ.push([cx-8,by-6,16,8])};
+  const dung=c=>{const cx=Math.round(c.x),by=Math.round(c.y)-1.6;
+    g.fillStyle='rgba(0,0,0,.3)';g.fillRect(cx*16-46,by*16-2,98,12);
+    const x0=cx*16-44,w=88,y0=by*16-58,h=58;
+    for(let y=0;y<h;y+=6)for(let x=0;x<w;x+=11){const o=(y/6)%2?5:0,v=hh(x+y,cx);g.fillStyle=v<.33?'#6e6962':v<.66?'#7a756d':'#656059';g.fillRect(x0+x-o+(x-o<0?o:0),y0+y,10,5)}
+    g.fillStyle='#4a4641';g.fillRect(x0,y0,w,4);for(let x=0;x<w;x+=14){g.fillStyle='#8d877e';g.fillRect(x0+x,y0-6,9,6);g.fillStyle='#5a5651';g.fillRect(x0+x,y0-1,9,1)}
+    for(let k=0;k<10;k++){g.fillStyle=k%2?'#4f7a3e':'#3d6a30';g.fillRect(x0+hh(k,cx)*w,y0+hh(k,c.y)*h*.9,3,6+hh(k,3)*10)}
+    arch(cx,by,2.6,2.8,'#aaa296');arch(cx,by,2.1,2.5,'#07050a');arch(cx,by,1.2,1.5,'#14101c');
+    g.fillStyle='#d8d2c4';g.fillRect(cx*16-5,y0+4,10,8);g.fillStyle='#111';g.fillRect(cx*16-3,y0+7,2,2);g.fillRect(cx*16+1,y0+7,2,2);
+    for(let k=0;k<4;k++){g.fillStyle=k%2?'#b0a99c':'#9a9488';g.fillRect(cx*16-22+k*3,by*16+k*3,44-k*6,3)}
+    flame(cx*16-34,by*16-24);flame(cx*16+34,by*16-24);
+    g.fillStyle='rgba(0,0,0,.3)';for(let i=0;i<6;i++){g.fillRect((cx-3.5+i*1.2)*16,(by+1.5)*16,12,2)}
+    OB.push([cx-2.9,by-3.8,5.8,3.9]);occ.push([cx-5,by-5,10,8])};
+  CAMPS.forEach(c=>{if(c.t==='cave')cave(c);else if(c.t==='dungeon')dung(c)});
   const free=(x,y)=>{const xi=Math.min(W-1,Math.max(0,x|0)),yi=Math.min(H-1,Math.max(0,y|0));if(roadD(x,y)<1.5)return false;
     if(LAKES.some(L=>Math.hypot((x-L.x)/(L.rx+1.4),(y-L.y)/(L.ry+1.4))<1))return false;if(Math.abs(x-RIV(y))<RHW+1.6)return false;if(occ.some(([a,b,w,h])=>x>a&&x<a+w&&y>b&&y<b+h))return false;
     if(Math.abs(x-GV.x)<5&&y>GV.y-4&&y<GV.y+3.6)return false;return true};
