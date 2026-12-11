@@ -156,8 +156,8 @@ function idx(){ID=new Map();S.heroes.forEach(h=>ID.set(h.id,h));S.mon.forEach(m=
 const E=id=>ID.get(id);
 const nmn=id=>(S.nm[id]&&S.nm[id].n)||'alguém';
 const mname=m=>m.name+(m.title?' '+m.title:'');
-function mem(e,t){e.mem.push({d:S.day,t});if(e.mem.length>90)e.mem.shift()}
-function chron(c,t){S.log.unshift({d:S.day,c,t});if(S.log.length>160)S.log.pop()}
+function mem(e,t){e.mem.push({d:S.day,t})}
+function chron(c,t){S.log.unshift({d:S.day,c,t});if(S.log.length>4000)S.log.pop()}
 function uname(pool){const used=new Set(Object.values(S.nm).map(o=>o.n));const free=pool.filter(x=>!used.has(x));return free.length?pick(free):pick(pool)+' '+pick(['II','III','o Moço','Jr.'])}
 const heroMax=h=>CLS[h.cls].hp*(1+.2*(h.lvl-1))*(1+.06*(tier(h)-1))*(1+.03*(GP(h,'a')+GP(h,'h')))*(1+.04*GP(h,'r'));
 const heroAtk=h=>CLS[h.cls].atk*(1+.14*(h.lvl-1))*(1+.04*(tier(h)-1))*(1+.04*cl(h.faith,-3,3))*(1+.08*GP(h,'w'))*(1+.03*GP(h,'r'));
@@ -192,7 +192,8 @@ const VR=[['Fazendeiro',[[0,7.5],[-3,5]],1],['Ferreiro',[[-13.6,4.6],[-10,3]],1]
 function initVill(){S.vill=[];VR.forEach((r,i)=>{const n=uname(HN),v={id:S.nid++,k:'v',name:n,role:r[0],look:i,st:r[1],work:r[2],i:0,wait:rnd(0,200),x:VIL.x+r[1][0][0]+rnd(-.5,.5),y:VIL.y+r[1][0][1]+rnd(-.5,.5),mem:[],alive:true,walk:0,dir:2,gossip:0};S.vill.push(v);S.nm[v.id]={n,k:'v'};mem(v,`Vive na vila e trabalha como ${r[0].toLowerCase()}.`)});idx()}
 function villTick(v){
   if(v.atkT>0)return;let near=null,nd=99;for(const m of S.mon)if(m.alive){const d=dist(v,m);if(d<nd){nd=d;near=m}}
-  if(near&&nd<6.5){v.scared=120;if(!v.said||S.tick-v.said>900){v.said=S.tick;say(v,pick(['Monstros!','Socorro!','Chamem os heróis!','Corram!']));mem(v,`Vi ${mname(near)} rondando a vila.`)}}
+  if(near&&nd<6.5){v.scared=120;if(!v.said||S.tick-v.said>900){v.said=S.tick;talk(v,'scared',{},1);mem(v,`Vi ${mname(near)} rondando a vila.`)}}
+  if(v.scared<=0&&R()<.0009)talk(v,'vill',{},1);
   if(v.scared>0){v.scared--;moveTo(v,VIL.x,VIL.y+1.5,1.5);return}
   if(v.wait>0){v.wait--;if(v.work&&v.wait%110===0&&v.at)v.atkT=22;
     if(v.wait%400===0&&R()<.5)for(const o of S.vill)if(o!==v&&dist(o,v)<2.6&&S.tick-(v.gossip||0)>1500&&o.mem.length>1){v.gossip=S.tick;const mm=pick(o.mem.slice(1));say(v,'Ouvi dizer: '+mm.t.replace(/^(\w)/,c=>c.toLowerCase()));mem(v,`${o.name} me contou: “${mm.t}”`);break}
@@ -218,7 +219,87 @@ function badd(a,b,v){
   if(o<5&&n>=5){mem(a,`Tornou-se grande amigo de ${b.name}.`);if(a.id<b.id)chron('amizade',`${a.name} e ${b.name} se tornaram grandes amigos.`)}
   if(o>-4&&n<=-4){mem(a,`Passou a desprezar ${b.name}.`);chron('fuga',`${a.name} passou a desprezar ${b.name}.`)}}
 function bond(a,b,v){badd(a,b,v>0?v*TR[a.trait].rate:v);badd(b,a,v>0?v*TR[b.trait].rate:v)}
-function say(e,t,delay){if(BUB.length>=2||(e.k==='v'&&BUB.length>=1))return;BUB.push({id:e.id,t,ttl:380,w:delay||0})}
+function say(e,t,delay,force){if(!force&&(BUB.length>=4||(e.k==='v'&&BUB.length>=2)))return false;if(BUB.some(b=>b.id===e.id))return false;BUB.push({id:e.id,t,ttl:380,w:delay||0});return true}
+/* ---------- falas ---------- */
+const SP={
+h:{
+ rest:['Que cansaço... uma caneca resolve.','Preciso afiar minhas coisas antes de sair.','A vila está tranquila hoje.','Alguém viu meu cantil?','Dormiria uma semana inteira.','Essas cicatrizes não doem mais... quase.','Será que hoje chove?','Boa comida, boa cama. O que mais um herói quer?','Ainda sinto o cheiro de fumaça nas roupas.','Preciso de botas novas.','Quando eu me aposentar, abro uma taverna.','Escutei rumores sobre tesouros em cavernas.','Que silêncio bom.','Cuidado com o que bebe aqui, {n} avisou a si mesmo.','Hora de reorganizar a mochila.'],
+ depart:['Hora de trabalhar.','Vamos acabar com isso.','Voltarei antes do anoitecer.','Os monstros não vão se matar sozinhos.','Rumo à aventura!','Que os deuses me guardem.','Sinto que hoje é meu dia.','Pé na estrada.','Mais uma caçada.','Vou atrás de {k}.'],
+ travel:['A estrada está longa.','Sinto que estou sendo observado...','Esse caminho é mais perigoso que parece.','Falta pouco.','Meus pés doem.','Silêncio demais. Isso não é bom sinal.','Ouvi dizer que {k} anda por aqui.','Atenção ao redor.','Que paisagem bonita para morrer...','Se eu voltar rico, pago uma rodada.'],
+ start:['Sua hora chegou!','Venha!','Prepare-se!','Em nome da vila!','Não vou recuar!','Isso vai doer... em você!','Mais um para a lista.','Aqui vamos nós!','Você não devia ter vindo.','Lutem comigo!'],
+ hurt:['Ugh... isso doeu.','Estou sangrando!','Preciso aguentar mais um pouco.','Não vou cair aqui!','Minha vista escurece...','Maldição!','Alguém me ajude!','Ainda de pé!'],
+ win:['Um a menos.','Sem rancor.','Foi fácil.','Próximo!','Isso é pelos que caíram.','Nada mal.','Vitória!','Os deuses sorriram.','Ufa. Essa foi por pouco.','Tragam o próximo!'],
+ flee:['Recuar! Recuar!','Isso é demais para mim!','Volto para a vila!','Eu volto depois!','Não vale a pena morrer hoje.','Socorro!','Estratégia! É estratégia!','Corram!'],
+ home:['Em casa, finalmente.','Estou vivo. Isso basta.','Preciso de uma poção.','Que dia...','Pelo menos voltei inteiro. Quase.','Alguém me traga água.','Sobrevivi.'],
+ lvl:['Estou mais forte!','Sinto o poder crescer!','Mais um nível!','Treinar compensa.','Os deuses me abençoaram.','Agora sim!','Cada batalha me ensina algo.'],
+ loot:['Olha só o que eu achei!','Isso vai servir!','Presente dos deuses!','Tinha que ser meu.','Brilha mais que a anterior.','Nada mau, nada mau!','Isso é bom. Isso é muito bom.','Finalmente um equipamento decente.'],
+ night:['A noite está escura demais.','Dizem que de noite eles ficam mais fortes.','Acendam uma tocha.','Não gosto da noite.','Esse silêncio me arrepia.'],
+ rain:['Essa chuva não para!','Minhas botas estão encharcadas.','Chuva boa para dormir.','A armadura vai enferrujar...','Pelo menos lava o sangue.'],
+ snow:['Que frio!','Meus dedos congelaram.','Esse gelo é traiçoeiro.','Nunca mais reclamo do calor.'],
+ chat:['Como foi a caçada?','Cuide-se lá fora.','Você viu aquele {k}?','Uma rodada por minha conta.','Lembra do dia em que quase morremos?','Fico mais tranquilo com você por perto.','Vamos juntos da próxima vez.','Trocaria meu elmo por uma boa noite de sono.'],
+ reply:['Com certeza.','Pode deixar.','Ha! Verdade.','Sempre.','Só se você pagar.','Estou contigo.','Combinado.','Quem diria, hein?'],
+ grief:['Sinto falta dele...','Ele não merecia isso.','Vou vingar {o}.','Não esqueço {o}.'],
+ festa:['Viva a vila!','Mais uma rodada!','Que festa boa!','Dancem, bravos!'],
+ raid:['Eles estão na vila!','Defendam as casas!','Protejam os aldeões!','Não passarão!']},
+cls:{
+ guerreiro:{start:['Meu escudo é minha muralha!','Aço contra aço!','Fique firme!'],win:['A espada fala por mim.','Mais um tombou diante do meu escudo.'],rest:['Preciso reforçar o escudo.','Lâmina afiada, mente tranquila.']},
+ clerigo:{start:['A luz me guia!','Que a luz o consuma!','Os deuses estão comigo!'],win:['Que descanse em paz.','A luz venceu.'],rest:['Vou rezar pelos caídos.','Hora da prece da tarde.']},
+ arqueiro:{start:['Já estou mirando!','Sem erro!','Uma flecha basta.'],win:['Direto no alvo.','Nem viu de onde veio.'],rest:['Preciso de flechas novas.','Encerar o arco é um ritual.']},
+ maga:{start:['Sinta o poder arcano!','Vai arder!','Studium arcanum!'],win:['Cinzas e silêncio.','Fascinante... e fatal.'],rest:['Meus grimórios estão bagunçados.','Preciso estudar um novo feitiço.']},
+ ladino:{start:['Nem vai me ver!','Pelas costas é mais divertido.','Rápido e limpo!'],win:['Foi só um arranhão.','Sem testemunhas.'],rest:['Contar moedas é meu hobby.','Se tem fechadura, eu abro.']},
+ barbaro:{start:['AAARGH!','Sangue e glória!','Vou esmagar vocês!'],win:['HA! Fraco!','Mais! Eu quero mais!'],rest:['Cerveja. Muita cerveja.','Carne! Preciso de carne!']},
+ paladino:{start:['Pela honra!','Em nome da justiça!','Prepare-se para o julgamento!'],win:['Justiça foi feita.','A honra permanece.'],rest:['Meu juramento não descansa.','Vou polir a armadura.']},
+ druida:{start:['A natureza se ergue!','As raízes lhe prendem!','A floresta não perdoa!'],win:['A terra reclama o que é dela.','O ciclo continua.'],rest:['As árvores sussurram hoje.','Preciso de ervas frescas.']},
+ monge:{start:['Respire... e ataque!','Punhos são suficientes.','O equilíbrio é tudo.'],win:['A mente vence a força.','Sem raiva. Sem pressa.'],rest:['Meditação ao nascer do sol.','Corpo e mente em harmonia.']}},
+trait:{
+ corajoso:{start:['Não tenho medo de nada!','Quem tem medo, fica em casa!'],hurt:['Isso é só um arranhão!'],flee:['Recuo tático... só dessa vez.']},
+ covarde:{start:['Eu... eu consigo fazer isso.','Por favor, que seja rápido...','Meus joelhos tremem!'],hurt:['Eu disse que era má ideia!','Mamãe!'],flee:['Eu sabia! Eu sabia!','Fujam, seus tolos!']},
+ leal:{start:['Por meus amigos!','Ninguém fica para trás!'],win:['Estamos juntos nessa.'],grief:['Jurei protegê-lo...']},
+ orgulhoso:{start:['Sabe quem eu sou?!','Vão cantar meu nome!'],win:['Mais uma canção para os bardos.','Escrevam isso nos livros!'],flee:['Isso nunca aconteceu.']},
+ ganancioso:{start:['Espero que carregue algo valioso!','Hora do pagamento!'],win:['Vamos ver o que tem nos bolsos.','Lucrativo!'],loot:['Ouro! Digo... equipamento!']}},
+m:{
+ gen:{start:['Grrr!','Vou te destruir!','Sua carne será minha!','Ninguém passa!'],hurt:['Argh!','Isso... dói...','Maldito!'],flee:['Recuar!','Não... ainda não!'],win:['Mais um!','Fraco.'],idle:['*rosna*','Tem alguém por aqui...','Que tédio.']},
+ goblin:{start:['Hihihi! Matar! Matar!','Brilhante! Me dá!','Goblins são muitos! Você é um!','Eeeek!'],hurt:['Ai! Ai! Ai!','Meu nariz!'],flee:['Fugir! Fugir!','Mamãe goblin!'],win:['Hihi! Mais um pro saco!'],idle:['Sinto cheiro de comida.','Cadê meu pão?','Hihi...']},
+ orc:{start:['WAAAGH!','Esmagar humano!','Sangue pra Ruk!','Kill! Kill!'],hurt:['Humano forte...','Meu braço!'],flee:['Orcs recuam... só um pouco.'],win:['Orc ganha!','Mais caveira pro colar!'],idle:['Orc com fome.','Humano cheira mal.','Onde tem briga?']},
+ esq:{start:['*ossos rangem*','Junte-se a nós...','Nós nunca descansamos.','Seu fim é a nossa fome.'],hurt:['*crack*','Ossos... quebrados...'],flee:['Retornar... à terra...'],win:['Mais um para a legião.','Descanse... conosco.'],idle:['*clac clac*','O silêncio é eterno.','Tantos anos aqui...']},
+ zumbi:{start:['Cééérebro...','Uuuuhhh...','Fome...','Gruuuh!'],hurt:['Uhhh...','Aaargh...'],flee:['Uuuh... uuuh...'],win:['Hummm... carne.'],idle:['Uuuuh...','Fome... sempre fome...','*arrasta os pés*']},
+ lobo:{start:['Grrrrr!','AUUUUU!','*rosna ferozmente*','*mostra os dentes*'],hurt:['*ganido*','*uiva de dor*'],flee:['*foge com o rabo entre as pernas*'],win:['*uiva vitorioso*'],idle:['*fareja o ar*','Auuuu...','*rosna baixinho*']},
+ troll:{start:['TROLL ESMAGAR!','Pequeno herói! Pequeno lanche!','Roooar!','Hmm... carne mole!'],hurt:['Ai! Troll machucado!','Isso doeu, anão!'],flee:['Troll não gosta de sangrar!'],win:['Troll ganhou! Troll feliz!'],idle:['Hmm... fome.','Troll quer cochilo.','Cadê o almoço?']},
+ mino:{start:['Meu labirinto, minhas regras!','Eu sou o touro da perdição!','Corra, se puder!','Mugir de guerra!'],hurt:['Mmmuuuh!','Você ousa ferir um touro?!'],flee:['Voltarei mais forte!'],win:['O labirinto cobra!','Mais um para os chifres.'],idle:['Sinto cheiro de medo.','Há muito não caço.']},
+ cult:{start:['Em nome do abismo!','O mestre exige sacrifícios!','Sua alma é nossa!','Cânticos antigos, poder novo!'],hurt:['O mestre vai me salvar...','Impossível!'],flee:['O ritual... continuará sem mim!'],win:['O abismo agradece.','Uma alma a mais para o mestre.'],idle:['*murmura um cântico*','As estrelas se alinham...','Silêncio. O mestre fala.']},
+ band:{start:['A bolsa ou a vida!','Passa o ouro!','Nem tente correr!','Peguem ele, rapazes!'],hurt:['Droga, esse sabe lutar!','Meu ombro!'],flee:['Vamos nessa, rapazes!','Hoje não!'],win:['Foi fácil. Vamos ver os bolsos.','Mais um otário.'],idle:['Quando passa a próxima caravana?','Vou contar o butim.','Que vida de cachorro...']},
+ lag:{start:['Ssssua carne ssserá minha!','Ssssinto seu medo!','Ssssss!','O pântano não perdoa, ssser!'],hurt:['Sssss! Ferida!','Ssseu verme!'],flee:['Voltar à lama... ssss.'],win:['Ssssucesso!'],idle:['Ssss... ssabor de chuva.','O sssol queima...']}},
+v:{
+ Fazendeiro:['A colheita vem boa este ano.','Essas pragas vão me arruinar.','Se chover, salva a plantação.','Terra boa, trabalho duro.','Os corvos comem mais que eu!','Dia de sol, dia de arar.'],
+ Ferreiro:['O ferro canta quando está bom.','Preciso de mais carvão.','Essa lâmina vai durar uma vida.','Traga-me aço de qualidade!','Martelo certo, golpe certo.','Cada espada tem um dono.'],
+ Mercador:['Poções! Frescas, quase frescas!','Preço bom, só hoje!','Temos de tudo, menos garantia.','Entrega rápida, desde que ninguém morra!','Tapetes de Oriente... ou quase.','Mais barato que no vizinho!'],
+ Padre:['Que os deuses os acompanhem.','A fé é a melhor armadura.','Rezem pelos caídos.','A luz sempre vence a escuridão.','Venham à capela no próximo dia.','Que paz esta vila merece.'],
+ Guarda:['Tudo calmo por aqui.','Ninguém entra sem eu saber.','Fim de turno ainda longe...','Vi umas sombras ontem.','Meu posto, minha honra.','Não durmo em serviço. Quase nunca.'],
+ Lavadeira:['Essa roupa nunca fica limpa!','Sangue sai com vinagre, sabia?','Lavar, lavar, lavar...','Quem sujou tanto esta capa?','O rio hoje está gelado.'],
+ Taverneira:['Cerveja gelada, histórias quentes!','Cuidado com o chão, ainda está molhado.','Mais uma rodada?','Aqui ninguém brigou hoje. Milagre!','Sopa do dia: surpresa.','Não aceito fiado de herói!'],
+ Caçador:['Pegadas frescas na floresta.','Hoje o jantar é coelho.','Lobos andam ousados.','Vi um cervo de chifres dourados.','Silêncio ajuda a caçar.'],
+ Aldeão:['Que dia lindo, não é?','Ouvi dizer que tem monstros perto.','Os heróis nos salvam sempre.','Preciso lembrar de comprar pão.','Minha avó dizia que ia chover.','Será que o festival vem logo?'],
+ Pescador:['Os peixes não mordem hoje.','Peguei um do tamanho do braço!','O rio sabe de tudo.','Paciência é tudo na pesca.','Isca nova, sorte nova.'],
+ Lenhador:['Mais uma árvore, mais um dia.','Machado afiado, trabalho rápido.','Cuidado! Árvore caindo!','Madeira boa, lareira quente.','Os pinheiros brancos são difíceis.'],
+ Bardo:['♪ Ó herói, ó herói... ♪','Quer ouvir uma balada?','Essa história vai virar canção!','Lá-lá-lá, a vida é uma estrada.','Preciso de uma rima para "dragão".','Cada herói merece uma música.'],
+ Sábia:['As estrelas dizem que algo vem.','O conhecimento é um fardo leve.','Anotei tudo no livro.','Os monstros têm padrões, sabia?','Leio as runas toda manhã.'],
+ Pastora:['Mééé! Voltem, ovelhas!','Mais uma noite sem lobos.','Minhas ovelhas, minhas amigas.','O pasto está verde.','Cuidado com os lobos negros...'],
+ Mensageiro:['Mensagem urgente! Ou quase.','Corro mais rápido que boato.','Cartas do reino!','Já corri meio mundo hoje.','Sem notícia ruim hoje, graças aos deuses.']},
+ scared:['Monstros!','Socorro!','Chamem os heróis!','Corram!','Estão invadindo!','Salvem-se quem puder!','Pelos deuses!','Escondam as crianças!'],
+ rain:['Lá vem chuva...','Ainda bem que colhi ontem.','Que chuvarada!','Alguém tem um guarda-chuva?','Lama, lama, lama.'],
+ night:['Já escureceu...','Hora de fechar tudo.','Boa noite, vila.','Que as tochas não apaguem.'],
+ festa:['Que festa linda!','Viva os heróis!','Alguém dança comigo?','Mais música!','A melhor noite do ano!'],
+ hero:['{n} é nosso herói!','Que Deus proteja {n}!','Aí vem {n}!','{n} voltou! Graças aos deuses.','Olhem, é {n}!']
+};
+const FAM=k=>/goblin/.test(k)?'goblin':/orc/.test(k)?'orc':/esqueleto|cavaleiro|necro/.test(k)?'esq':/zumbi/.test(k)?'zumbi':/lobo|lobis/.test(k)?'lobo':/troll|ogro/.test(k)?'troll':/minotauro/.test(k)?'mino':/cultista|bruxa/.test(k)?'cult':/bandido|assassino|ladrao/.test(k)?'band':/lagarto/.test(k)?'lag':'gen';
+const CDT={start:700,win:300,hurt:900,rest:1600,depart:900,travel:2000,flee:500,home:1200,lvl:0,loot:0,idle:2600,night:2500,rain:2200,snow:2200,chat:1800,reply:0,grief:2000,festa:700,raid:600,scared:500,hero:900,vill:1100};
+function talk(e,ctx,a,p){a=a||{};if(p!==undefined&&R()>p)return false;e.tk=e.tk||{};const cd=CDT[ctx]??600;if(S.tick-(e.tk[ctx]??-1e9)<cd||S.tick-(e.tkA??-1e9)<120)return false;
+  let pool=[];if(e.k==='h'){pool=[...(SP.h[ctx]||[]),...(SP.cls[e.cls]?.[ctx]||[]),...(SP.trait[e.trait]?.[ctx]||[])];if(!pool.length)return false;if(SP.cls[e.cls]?.[ctx]&&R()<.45)pool=SP.cls[e.cls][ctx];else if(SP.trait[e.trait]?.[ctx]&&R()<.3)pool=SP.trait[e.trait][ctx]}
+  else if(e.k==='m'){pool=[...(SP.m.gen[ctx]||[]),...(SP.m[FAM(e.kind)]?.[ctx]||[]),...(SP.m[FAM(e.kind)]?.[ctx]||[])]}
+  else{pool=ctx==='vill'?SP.v[e.role]||SP.v.Aldeão:ctx==='hero'?SP.hero:SP[ctx]||[]}
+  if(!pool.length)return false;const t=pick(pool).replace(/\{n\}/g,a.n||e.name||'').replace(/\{o\}/g,a.o||'').replace(/\{k\}/g,a.k||'monstros');
+  if(say(e,t,a.d||0,a.force)===false)return false;e.tk[ctx]=S.tick;e.tkA=S.tick;return true}
+
 
 /* ---------- movimento e combate ---------- */
 let BLK=null;
@@ -240,7 +321,7 @@ function hit(a,b){
   const ah=a.k==='h';a.atkT=22;{const ddx=b.x-a.x,ddy=b.y-a.y;a.dir=Math.abs(ddx)>Math.abs(ddy)?(ddx>0?3:1):(ddy>0?2:0)}let atk=ah?heroAtk(a):monAtk(a);
   const df=(b.k==='h'?CLS[b.cls].def*(1+.1*(tier(b)-1))*(1+.07*(GP(b,'a')+GP(b,'h'))):MK[b.kind].def)*(1+.12*((b.lvl||1)-1));
   let d=atk*rnd(.8,1.2)-df,crit=false;if(ah&&a.cls==='ladino'&&R()<.25){d*=2;crit=true}
-  d=Math.max(1,d);if(ah&&a.gear&&a.gear.w&&a.gear.w.el&&R()<.14){d*=1.5;burst(b.x,b.y-1.3,ELC[a.gear.w.el],12,.2);FX.push({x:b.x,y:b.y-2.2,t:a.gear.w.el,ttl:36,c:ELC[a.gear.w.el]})}b.hp-=d;a.cd=ah?(a.cls==='maga'?55:45):50;
+  d=Math.max(1,d);if(ah&&a.gear&&a.gear.w&&a.gear.w.el&&R()<.14){d*=1.5;burst(b.x,b.y-1.3,ELC[a.gear.w.el],12,.2);FX.push({x:b.x,y:b.y-2.2,t:a.gear.w.el,ttl:36,c:ELC[a.gear.w.el]})}b.hp-=d;a.cd=ah?(a.cls==='maga'?55:45):50;if(b.hp>0&&b.hp<(b.k==='h'?heroMax(b):monMax(b))*.5)talk(b,'hurt',{},.5);else talk(a,'start',{k:b.k==='m'?kn(b.kind):''},.35);
   FX.push({x:b.x+rnd(-.3,.3),y:b.y-1.6,t:Math.round(d)+(crit?'!':''),ttl:40,c:b.k==='h'?'#ff9a8a':'#ffe08a'});
   const rg=ah?CLS[a.cls].rng:MK[a.kind].rng;const hc=b.k==='h'?'#ff7a6a':'#ffe08a';
   if(rg>2){const kd=ah?(a.cls==='maga'||a.cls==='druida'?'orb':a.cls==='clerigo'?'holy':'arrow'):({cultista:'dark',esqueleto_mago:'dark',orc_xama:'dark',goblin_xama:'orb'})[a.kind]||'arrow';shoot(a,b,kd)}else{hurtFx(b,hc,crit?10:5);if(crit)SHAKE=6}
@@ -256,7 +337,7 @@ function monDies(m,h){
   m.alive=false;m.deadAt=S.tick;h.kills++;dieFx(m,'m_'+m.kind,(MSCALE[m.kind]||(/chefe/.test(m.kind)?1.3:1))*(m.boss?1.15:1));if(m.boss){burst(m.x,m.y-1,'#ffb347',24,.22,.05);SHAKE=10}
   const notable=!!(m.title||m.kills.length||m.grudge===h.id||h.revenge===m.id||m.scars.length);
   h.xp+=MK[m.kind].xp*m.lvl*(m.title?2:1)*(m.boss?3:1);if(m.boss)chron('vitoria',`${h.name} derrubou o chefe ${m.name} (${kn(m.kind)})!`);
-  if(m.title||m.boss)for(const v of S.vill){mem(v,`${h.name} derrubou ${mname(m)}!`);if(R()<.4)say(v,pick([`${h.name} é nosso herói!`,'Viva!','Um monstro a menos!']))}
+  if(m.title||m.boss)for(const v of S.vill){mem(v,`${h.name} derrubou ${mname(m)}!`);if(R()<.4)talk(v,'hero',{n:h.name},1)}
   if(m.title){h.titles.push('Algoz de '+m.name);h.faith+=0;mem(h,`Derrubou o temido ${mname(m)}.`);chron('vitoria',`${h.name} derrubou o temido ${mname(m)}! Ganhou o título “Algoz de ${m.name}”.`);
     for(const o of S.heroes)if(o.alive&&o!==h&&(o.bonds[h.id]||0)>=1)mem(o,`Viu ${h.name} derrubar ${mname(m)}.`)}
   else if(notable){mem(h,`Derrotou ${m.name}${m.scars.length?', que carregava uma cicatriz':''}.`);if(m.scars.length||m.grudge===h.id)chron('vitoria',`${h.name} derrotou ${m.name}, o monstro que escapou antes.`)}
@@ -265,9 +346,9 @@ function monDies(m,h){
     if(o.revenge===m.id){o.revenge=0;mem(o,`Soube que ${h.name} vingou nosso amigo ao derrubar ${m.name}.`);bond(o,h,3)}
     if(o.hp<heroMax(o)*.5&&dist(o,m)<5&&(o.bonds[h.id]||0)>=1){mem(o,`${h.name} me salvou de ${mname(m)}.`);bond(o,h,4);chron('amizade',`${h.name} salvou ${o.name} de ${mname(m)}.`)}}
   if(h.revenge===m.id){h.revenge=0;mem(h,`Vingança cumprida: ${mname(m)} caiu.`);chron('vinganca',`${h.name} cumpriu a vingança contra ${m.name}.`);h.xp+=20*m.lvl}
-  dropLoot(m,h);levelCheck(h)}
+  dropLoot(m,h);levelCheck(h);talk(h,'win',{k:kn(m.kind)},.6);talk(m,'win',{},0)}
 function levelCheck(h){
-  while(h.xp>=34*h.lvl*(1+h.lvl/3.5)){h.xp-=34*h.lvl*(1+h.lvl/3.5);const t0=tier(h);h.lvl++;h.hp=heroMax(h);
+  while(h.xp>=34*h.lvl*(1+h.lvl/3.5)){h.xp-=34*h.lvl*(1+h.lvl/3.5);const t0=tier(h);h.lvl++;h.hp=heroMax(h);talk(h,'lvl',{force:1,d:20},1);burst(h.x,h.y-1,'#ffe066',14,.14,.12);
     if(tier(h)>t0){mem(h,`Alcançou o nível ${h.lvl} e equipou um novo conjunto de armadura.`);chron('vitoria',`${h.name} chegou ao nível ${h.lvl} e trocou de armadura.`)}
     else if(h.lvl%2===0)mem(h,`Alcançou o nível ${h.lvl}.`)}}
 function epitaph(h){
@@ -291,7 +372,7 @@ function heroDies(h,m){
   for(const o of S.heroes){if(!o.alive)continue;const b=o.bonds[h.id]||0;
     if(b>=3){mem(o,`Viu ${h.name} cair diante de ${mname(m)}.`);if(R()<TR[o.trait].rev+.3){o.revenge=m.id;mem(o,`Jurou vingança contra ${mname(m)}.`);chron('vinganca',`${o.name} jurou vingança contra ${m.name} pela morte de ${h.name}.`)}}
     else if(b>=1)mem(o,`Soube da morte de ${h.name}.`)}}
-function startFlee(h,m){
+function startFlee(h,m){talk(h,'flee',{},1);
   h.state='flee';h.fled[m.id]=S.day;
   mem(h,`Fugiu de ${mname(m)} com ${Math.round(h.hp/heroMax(h)*100)}% de vida.`);mem(m,`${h.name} fugiu de mim.`);
   chron('fuga',`${h.name} fugiu de ${mname(m)}.`);
@@ -322,8 +403,9 @@ function heroTick(h){
     moveTo(h,VIL.x+st.x+((h.id*7)%5-2)*.8,VIL.y+st.y+((h.id*3)%3-1)*.7,.5);h.hp=Math.min(mx,h.hp+mx*.0016*st.heal);
     for(const o of S.heroes)if(o!==h&&o.alive&&o.state==='rest'&&dist(o,h)<(st.n==='a taverna'?4:3.2)&&o.id>h.id)bond(h,o,st.n==='a taverna'?.012:.003);
     if(st.n==='a forja'&&dist(h,{x:VIL.x+st.x,y:VIL.y+st.y})<3&&(S.tick+h.id*53)%DAY===0&&h.gear){const ks=Object.keys(h.gear).filter(k=>h.gear[k].p<3).sort((a,b)=>h.gear[a].p-h.gear[b].p);if(ks.length){const it=h.gear[ks[0]];it.p++;it.n=it.n.replace(/ (Gast[oa]|Comum|Fin[oa])/,m=>' '+(it.p===2?(FEM.has(it.n.split(' ')[0])?'Fina':'Fino'):it.p===3?(FEM.has(it.n.split(' ')[0])?'Rúnica':'Rúnico'):'Comum'));mem(h,`Reforçou ${itemTxt(it)} na forja.`);chron('saque',`${h.name} reforçou ${itemTxt(it)} na forja.`);burst(VIL.x+st.x,VIL.y+st.y-1,'#ffb347',12,.14,.05)}}
-    if(h.hp>=mx*.97){h.tgt=chooseTarget(h);h.state=h.tgt?'travel':'rest'}return}
-  if(h.state==='flee'){moveTo(h,VIL.x+h.ox,VIL.y+h.oy,hspd(h)*1.1);if(inVil(h))h.state='rest';return}
+    if(R()<.0012)talk(h,'rest',{},1);if(R()<.0004){const o=S.heroes.find(o=>o!==h&&o.alive&&o.state==='rest'&&dist(o,h)<3.5);if(o&&talk(h,'chat',{k:kn(pick(Object.keys(MK)))},1))talk(o,'reply',{d:60},1)}
+    if(h.hp>=mx*.97){h.tgt=chooseTarget(h);h.state=h.tgt?'travel':'rest';if(h.tgt)talk(h,'depart',{k:(E(h.tgt)?kn(E(h.tgt).kind):'')},1)}return}
+  if(h.state==='flee'){moveTo(h,VIL.x+h.ox,VIL.y+h.oy,hspd(h)*1.1);if(inVil(h)){h.state='rest';talk(h,'home',{},1)}return}
   if(h.cls==='druida'&&(S.tick+h.id*11)%200===0){for(const o of S.heroes)if(o.alive&&dist(o,h)<6&&o.hp<heroMax(o)){o.hp=Math.min(heroMax(o),o.hp+7*(1+.12*(h.lvl-1)));FX.push({x:o.x,y:o.y-1.8,t:'✿',ttl:34,c:'#9cf0b0'})}}
   if(c.rng>2&&h.cls==='clerigo'){if(h.cd2>0)h.cd2--;else{const al=S.heroes.find(o=>o.alive&&o!==h&&dist(o,h)<5&&o.hp<heroMax(o)*.6);if(al){al.hp=Math.min(heroMax(al),al.hp+16*(1+.15*(h.lvl-1)));h.cd2=120;bond(h,al,.8);FX.push({x:al.x,y:al.y-1.8,t:'+',ttl:40,c:'#9cf0b0'});burst(al.x,al.y-1.2,'#9cf0b0',8,.08,.1);shoot(h,al,'holy');if(R()<.3)mem(al,`${h.name} curou meus ferimentos.`)}}}
   let t=E(h.tgt);
@@ -332,7 +414,7 @@ function heroTick(h){
   if(nd<6&&near&&h.hp<mx*TR[h.trait].flee){startFlee(h,near);return}
   if(h.hp<mx*.45&&nd>7){h.state='flee';return}
   const d=dist(h,t);if(d<4)meet(h,t);
-  if(d>c.rng*.95){moveTo(h,t.x,t.y,hspd(h));h.state='travel'}
+  if(d>c.rng*.95){moveTo(h,t.x,t.y,hspd(h));h.state='travel';if(R()<.0006)talk(h,'travel',{k:kn(t.kind)},1)}
   else{h.state='fight';
     for(const o of S.heroes)if(o!==h&&o.alive&&o.state==='fight'&&o.id>h.id&&dist(o,h)<4)bond(h,o,.004);
     if(h.cd<=0)hit(h,t)}}
@@ -347,7 +429,7 @@ function monTick(m){
     const d=dist(m,t);if(d<4)meet(t,m);
     if(m.hp<mx*.2&&S.tick>(m.fleeAt||0)&&(m.kills.length||R()<.5)){m.fleeAt=S.tick+900;monFlee(m,t);return}
     if(d>mk.rng){moveTo(m,t.x,t.y,mk.spd);m.state='chase'}else{m.state='fight';if(m.cd<=0)hit(m,t)}return}
-  m.state='idle';m.hp=Math.min(mx,m.hp+mx*.001);
+  m.state='idle';m.hp=Math.min(mx,m.hp+mx*.001);if(R()<.0005)talk(m,'idle',{},1);
   if(!m.hunt&&dist(m,c)>12){moveTo(m,c.x,c.y,mk.spd);return}
   if(--m.wt<=0){m.wt=150+R()*200|0;for(let k=0;k<8;k++){m.wx=c.x+rnd(-4.5,4.5);m.wy=c.y+rnd(-3.5,3.5);if(!inOB(m.wx,m.wy))break}}
   moveTo(m,m.wx,m.wy,.35)}
@@ -587,7 +669,7 @@ function updEffects(){
   if(SHAKE>0)SHAKE--}
 let FLASH=null;
 function drawEffects(g){
-  for(const d of DYING){const im=IMG[d.look];if(!im)continue;const D=sc*8*d.z,k=Math.min(1,d.t/18),al=d.t<40?1:Math.max(0,1-(d.t-40)/30);g.save();g.globalAlpha=al;g.translate(d.x*sc,d.y*sc-D*.0);g.rotate(k*1.45*(d.dir===3?-1:1));g.drawImage(im,0,d.dir*128,128,128,-D/2,-D*.7,D,D);g.restore()}
+  for(const d of DYING){const im=IMG[d.look];if(!im)continue;const D=sc*4.6*d.z,k=Math.min(1,d.t/18),al=d.t<40?1:Math.max(0,1-(d.t-40)/30);g.save();g.globalAlpha=al;g.translate(d.x*sc,d.y*sc-D*.0);g.rotate(k*1.45*(d.dir===3?-1:1));g.drawImage(im,0,d.dir*128,128,128,-D/2,-D*.7,D,D);g.restore()}
   for(const q of PROJ){const k=Math.min(1,q.t/q.dur),x=q.sx+(q.ex-q.sx)*k,y=q.sy+(q.ey-q.sy)*k-Math.sin(k*Math.PI)*(q.kind==='arrow'?.5:.15);
     if(q.kind==='arrow'){const ang=Math.atan2(q.ey-q.sy-Math.cos(k*Math.PI)*.5*Math.PI/ (q.dur/ q.dur)*0,q.ex-q.sx);g.save();g.translate(x*sc,y*sc);g.rotate(ang);g.fillStyle='#e8d8a0';g.fillRect(-sc*.7,-sc*.04,sc*.8,sc*.08);g.fillStyle='#cfd2dc';g.fillRect(sc*.1,-sc*.09,sc*.22,sc*.18);g.restore()}
     else if(q.kind==='bolt'){g.strokeStyle='#fff';g.lineWidth=Math.max(2,sc*.2);g.shadowColor='#bfe0ff';g.shadowBlur=sc;g.beginPath();let px=q.ex,py=q.sy;g.moveTo(px*sc,py*sc);for(let i=1;i<=6;i++){px=q.ex+(R()-.5)*1.2*(i<6?1:0);py=q.sy+(q.ey-q.sy)*i/6;g.lineTo(px*sc,py*sc)}g.stroke();g.shadowBlur=0;g.fillStyle='rgba(255,255,255,.35)';g.fillRect(VX0*sc,VY0*sc,VW*sc,VH*sc)}
@@ -621,7 +703,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function names(map,pos){return Object.entries(map).filter(([id,v])=>pos?v>=3:v<=-3).sort((a,b)=>pos?b[1]-a[1]:a[1]-b[1]).slice(0,5).map(([id,v])=>{const e=E(+id);return`<span class="chip ${pos?'g':'r'}">${esc(nmn(+id))}${e&&!e.alive?' †':''} ${v>0?'+':''}${Math.round(v)}</span>`}).join('')}
 function ficha(){
   const e=E(sel);if(!e)return'<p class="empty">Toque num herói ou monstro no mapa para ver tudo o que ele lembra.</p>';
-  const h=e.k==='h',mems=e.mem.slice().reverse().map(m=>`<li><span class="d">Dia ${m.d}</span>${esc(m.t)}</li>`).join('');
+  const h=e.k==='h',all=e.mem.slice().reverse(),mems=(MEMALL?all:all.slice(0,120)).map(m=>`<li><span class="d">Dia ${m.d}</span>${esc(m.t)}</li>`).join('')+(!MEMALL&&all.length>120?`<li><button class="row" id="memall">Mostrar todas as ${all.length} lembranças</button></li>`:'');
   let top;
   if(e.k==='v'){top=`<h2>${esc(e.name)}</h2><p class="sub">Aldeão · ${esc(e.role)}</p><p class="sub">Também lembra de tudo o que vê na vila.</p>`}
   else if(h){
@@ -662,18 +744,24 @@ function syncCam(){$('zf').setAttribute('aria-pressed',!follow);$('zf').textCont
 $('zf').onclick=()=>{follow=!follow;syncCam()};$('zp').onclick=()=>{ZT=Math.min(4.5,ZT*1.25);follow=true;syncCam()};$('zm').onclick=()=>{ZT=Math.max(1.2,ZT/1.25)};
 $('panel').addEventListener('pointerdown',ev=>{
   const a=ev.target.closest('.act'),s=ev.target.closest('[data-sel]'),rc=ev.target.closest('#recruit');
-  if(a){god(a.dataset.a,sel);panel(true);header()}
+  if(ev.target.closest('#memall')){MEMALL=true;panel(true)}else if(a){god(a.dataset.a,sel);panel(true);header()}
   else if(s){sel=+s.dataset.sel;setTab('ficha');openSide(true)}
   else if(rc){recruit();panel(true);header()}});
 $('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){const sd=document.querySelector('.side');const was=sd.classList.contains('open')&&b.dataset.tab===tab;setTab(b.dataset.tab);openSide(!was)}});
 document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
 let rt=0;$('reset').onclick=()=>{const b=$('reset');if(rt){clearTimeout(rt);rt=0;b.textContent='Novo reino';fresh();save();setTab('diario')}else{b.textContent='Apagar tudo? Toque de novo';rt=setTimeout(()=>{rt=0;b.textContent='Novo reino'},3000)}};
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function load(){try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.heroes)&&Array.isArray(j.mon)&&j.heroes.length){S=j;if(!S.vill||!S.vill.length){idx();initVill()}idx();return true}}catch(e){}return false}
+let MEMALL=false,SAVED=null;
+const idb=()=>new Promise((res,rej)=>{try{const r=indexedDB.open('cronicas-do-reino',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});
+async function idbGet(k){try{const d=await idb();return await new Promise((res,rej)=>{const q=d.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>rej(q.error)})}catch(e){return null}}
+async function idbPut(k,v){try{const d=await idb();await new Promise((res,rej)=>{const t=d.transaction('s','readwrite');t.objectStore('s').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){throw e}}
+let saving=false;
+function save(){if(saving)return;saving=true;let j;try{j=JSON.stringify(S)}catch(e){saving=false;return}
+  idbPut(KEY,j).catch(()=>{try{localStorage.setItem(KEY,j)}catch(e){}}).finally(()=>{saving=false})}
+function load(){try{const j=JSON.parse(SAVED||localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.heroes)&&Array.isArray(j.mon)&&j.heroes.length){S=j;if(!S.vill||!S.vill.length){idx();initVill()}idx();return true}}catch(e){}return false}
 addEventListener('resize',resize);
-window.__inOB=(x,y)=>inOB(x,y);window.__rpg={PICK,equip,mkItem,S:()=>S,step,god,fresh,recruit,E,speed:v=>speed=v};
+window.__inOB=(x,y)=>inOB(x,y);window.__rpg={get BUB(){return BUB},clr:()=>{BUB.length=0},PICK,equip,mkItem,S:()=>S,step,god,fresh,recruit,E,speed:v=>speed=v};
 const jobs=[loadImg('town','assets/town.png'),loadImg('dungeon','assets/dungeon.png')];
-Promise.all(jobs).then(()=>new Promise(r=>setTimeout(r,80))).then(()=>{try{buildTerrain();buildBlk();window.__ready=true;
+Promise.all(jobs).then(()=>idbGet(KEY)).then(v=>{SAVED=v}).then(()=>new Promise(r=>setTimeout(r,80))).then(()=>{try{buildTerrain();buildBlk();window.__ready=true;
 if(!load())fresh();
 resize();setTab('diario');document.getElementById('ld')?.remove()}catch(e){const l=document.getElementById('ld');if(l)l.textContent='Erro ao iniciar: '+e.message;throw e}
 let fr=0,ACC=0;const SPM={1:.4,4:2,16:8};(function loop(){
