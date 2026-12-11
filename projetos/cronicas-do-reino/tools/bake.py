@@ -206,6 +206,14 @@ NEWMON = {
  'assassino': ([W(10, 'body/bodies/male/{a}.png', 'body', 'taupe'), W(11, 'head/heads/human/male/{a}.png', 'body', 'taupe'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'black'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'black'), W(25, 'feet/boots/basic/male/{a}.png', 'cloth', 'black'), W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', 'black'), W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'charcoal'), W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'charcoal')] + swordx_layers('steel'), 'slash'),
 }
 NEWCLS = ['druida', 'monge']
+ALLCLS = ['guerreiro', 'clerigo', 'arqueiro', 'maga', 'ladino', 'barbaro', 'paladino'] + NEWCLS
+VARMON = {
+ 'bruxa': ([W(10, 'body/bodies/female/{a}.png', 'body', 'olive'), W(11, 'head/heads/human/female/{a}.png', 'body', 'olive'), W(110, 'hair/long/adult/{a}.png', 'hair', 'gray'), W(35, 'torso/clothes/longsleeve/longsleeve/female/{a}.png', 'cloth', 'purple'), W(20, 'legs/pants/thin/{a}.png', 'cloth', 'black'), W(120, 'hat/magic/wizard/base/adult/{a}.png', 'cloth', 'purple'), W(80, 'cape/solid/fg/{a}.png', 'cloth', 'black'), W(5, 'cape/solid/bg/{a}.png', 'cloth', 'black')] + stf(), 'spellcast'),
+ 'necromante': ([W(10, 'body/bodies/male/{a}.png', 'body', 'taupe'), W(11, 'head/heads/skeleton/adult/{a}.png'), W(35, 'torso/clothes/longsleeve/longsleeve/male/{a}.png', 'cloth', 'black'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'black'), W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', 'black'), W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'charcoal'), W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'charcoal')] + stf(), 'spellcast'),
+ 'goblin_chefe': ([W(10, 'body/bodies/male/{a}.png', 'body', 'green'), W(11, 'head/heads/goblin/adult/{a}.png', 'body', 'green'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'maroon'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'leather'), W(120, 'hat/helmet/horned/adult/{a}.png', 'metal', 'iron')] + swordx_layers('iron'), 'slash'),
+ 'orc_berserker': ([W(10, 'body/bodies/male/{a}.png', 'body', 'bright_green'), W(11, 'head/heads/orc/male/{a}.png', 'body', 'bright_green'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'maroon'), W(75, 'shoulders/pauldrons/male/{a}.png', 'metal', 'iron')] + MACE, 'slash'),
+ 'esqueleto_guerreiro': ([W(10, 'body/bodies/skeleton/{a}.png'), W(11, 'head/heads/skeleton/adult/{a}.png'), W(61, 'torso/armour/legion/male/{a}.png', 'metal', 'iron'), W(120, 'hat/helmet/spangenhelm/adult/{a}.png', 'metal', 'iron'), W(130, 'shield/heater/original/wood/fg/{a}.png')] + swordx_layers('iron'), 'slash'),
+}
 def vill(i, rnd):
     sx = 'female' if i % 2 else 'male'; th = 'thin' if sx == 'female' else 'male'
     sk, ha = rnd.choice(SKIN), rnd.choice(HAIR)
@@ -223,17 +231,28 @@ def main():
         # espada: caminhar usa /walk/ ; atacar usa attack_slash. Filtramos por animacao via load() None quando ausente.
         sheet = bake(layers, atk); sheet.save(f'{OUT}/{name}.png', optimize=True)
         return atk
-    ONLY = os.environ.get('ONLY') == 'new'
+    MODE = os.environ.get('ONLY'); ONLY = MODE in ('new', 'var')
     meta = json.load(open(f'{OUT}/meta.json')) if ONLY and os.path.exists(f'{OUT}/meta.json') else meta
-    for cls in (NEWCLS if ONLY else ['guerreiro', 'clerigo', 'arqueiro', 'maga', 'ladino', 'barbaro', 'paladino'] + NEWCLS):
+    if MODE == 'var':
+        rv = random.Random(900)
+        for cls in ALLCLS:
+            for tier in range(5):
+                for v in range(3, 6):
+                    ly, atk = make_look(rv, cls, tier)
+                    run(f'h_{cls}_{tier}_{v}', ly, atk)
+            meta['heroes'][cls] = {'atk': atk, 'n': 6}
+        for k, (ly, atk) in VARMON.items(): run(f'm_{k}', ly, atk)
+        for i in range(16, 22): run(f'v_{i}', vill(i, random.Random(100 + i)), 'slash')
+    else:
+      for cls in (NEWCLS if ONLY else ALLCLS):
         for tier in range(5):
             for v in range(3):
                 ly, atk = make_look(rnd, cls, tier)
                 run(f'h_{cls}_{tier}_{v}', ly, atk)
         meta['heroes'][cls] = {'atk': atk, 'n': 3}
-    for k, (ly, atk) in (NEWMON if ONLY else {**MON, **NEWMON}).items():
+      for k, (ly, atk) in (NEWMON if ONLY else {**MON, **NEWMON}).items():
         run(f'm_{k}', ly, atk)
-    for i in (range(10, 16) if ONLY else range(16)):
+      for i in (range(10, 16) if ONLY else range(16)):
         run(f'v_{i}', vill(i, random.Random(100 + i) if i >= 10 else rnd), 'slash')
     json.dump(meta, open(f'{OUT}/meta.json', 'w'))
     # creditos
