@@ -25,7 +25,8 @@ h1{font:400 28px/1 MedievalSharp,serif;margin:0 6px 0 0;color:var(--gold)}
 .kpi span{font-size:12.5px;color:var(--dim)}
 .ctl{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
 main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 410px}
-.stage{display:flex;align-items:center;justify-content:center;background:#0d0a08;min-height:0;padding:8px}
+.stage{background:#0d0a08;min-height:0;padding:8px;position:relative}
+.stage canvas{width:100%;height:100%}
 canvas{display:block;border-radius:6px;box-shadow:0 0 0 1px var(--edge);cursor:pointer;touch-action:manipulation}
 .side{display:flex;flex-direction:column;min-height:0;background:var(--panel);border-left:1px solid var(--edge);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs{display:flex;gap:4px;padding:8px 10px 0;overflow-x:auto}
@@ -50,7 +51,11 @@ ol.mem .d{color:var(--gold);font-weight:800;margin-right:6px;font-size:12.5px}
 .row{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;text-align:left;margin-bottom:6px;font-weight:700}
 .row small{color:var(--dim);font-weight:600}
 .empty{color:var(--dim);padding:20px 4px;text-align:center}
-@media(max-width:900px){body{height:auto;min-height:100%}main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}.side{border-left:0;border-top:1px solid var(--edge)}#panel{max-height:70vh}.stage{padding:0}h1{font-size:23px}.ctl{margin-left:0}}
+@media(max-width:900px){body{height:100svh;overflow:hidden}.hd{gap:4px 12px;padding-top:calc(6px + env(safe-area-inset-top,0px));padding-bottom:6px}h1{font-size:20px}.kpi b{font-size:16px}.kpi span{font-size:11px}.hd button{min-height:36px;padding:0 10px;font-size:13px}.ctl{margin-left:0;gap:4px}
+main{display:block;position:relative;overflow:hidden}.stage{position:absolute;inset:0;padding:0}
+.side{position:absolute;left:0;right:0;bottom:0;height:min(64%,520px);transform:translateY(calc(100% - 50px));transition:transform .25s;border-left:0;border-top:2px solid var(--gold);border-radius:14px 14px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.5);z-index:5}
+.side.open{transform:none}.side:not(.open) #panel{pointer-events:none}.tabs{padding-top:6px}.tabs button{min-height:38px}#panel{margin-bottom:6px}.hide-m{display:none}
+canvas{border-radius:0;box-shadow:none}}
 </style>
 <header class="hd">
   <h1>Crônicas do Reino</h1>
@@ -62,7 +67,7 @@ ol.mem .d{color:var(--gold);font-weight:800;margin-right:6px;font-size:12.5px}
   <div class="ctl">
     <button data-sp="1" aria-pressed="true">1×</button><button data-sp="4" aria-pressed="false">4×</button><button data-sp="16" aria-pressed="false">16×</button>
     <button id="zm" aria-label="Menos zoom">−</button><button id="zp" aria-label="Mais zoom">+</button><button id="zf" aria-pressed="false">Visão geral</button>
-    <button id="reset">Novo reino</button>
+    <button id="reset" class="hide-m">Novo reino</button>
   </div>
 </header>
 <main>
@@ -191,7 +196,8 @@ function hit(a,b){
   let d=atk*rnd(.8,1.2)-df,crit=false;if(ah&&a.cls==='ladino'&&R()<.25){d*=2;crit=true}
   d=Math.max(1,d);b.hp-=d;a.cd=ah?(a.cls==='maga'?55:45):50;
   FX.push({x:b.x+rnd(-.3,.3),y:b.y-1.6,t:Math.round(d)+(crit?'!':''),ttl:40,c:b.k==='h'?'#ff9a8a':'#ffe08a'});
-  const rg=ah?CLS[a.cls].rng:MK[a.kind].rng;if(rg>2)FX.push({bx:a.x,by:a.y-1,ex:b.x,ey:b.y-1,ttl:7,c:a.cls==='maga'?'#c9a0ff':'#e8d8a0'});
+  const rg=ah?CLS[a.cls].rng:MK[a.kind].rng;const hc=b.k==='h'?'#ff7a6a':'#ffe08a';
+  if(rg>2){const kd=ah?(a.cls==='maga'?'orb':a.cls==='clerigo'?'holy':'arrow'):(a.kind==='cultista'?'dark':'arrow');shoot(a,b,kd)}else{hurtFx(b,hc,crit?10:5);if(crit)SHAKE=6}
   if(b.hp<=0&&b.alive){b.k==='m'?monDies(b,a):heroDies(b,a)}}
 function meet(h,m){
   const key=h.id+'-'+m.id;if(S.tick-(S.meet[key]??-9999)<1500)return;S.meet[key]=S.tick;
@@ -201,7 +207,7 @@ function meet(h,m){
   else if(h.fled[m.id]){say(m,`Voltou para apanhar, ${h.name}? Da última vez você correu.`);say(h,'Desta vez eu não fujo!',50);mem(h,`Enfrentou de novo ${mname(m)}, o monstro de quem fugiu.`);chron('fala',`${m.name} zomba de ${h.name}: “Da última vez você correu.”`)}
   else if(m.kills.length>=2){say(m,`Já mandei ${m.kills.length} para o cemitério. Você é o próximo.`);chron('fala',`${mname(m)} ameaça ${h.name}: “Já mandei ${m.kills.length} para o cemitério.”`)}}
 function monDies(m,h){
-  m.alive=false;m.deadAt=S.tick;h.kills++;
+  m.alive=false;m.deadAt=S.tick;h.kills++;dieFx(m,'m_'+m.kind,(MSCALE[m.kind]||(/chefe/.test(m.kind)?1.3:1))*(m.boss?1.15:1));if(m.boss){burst(m.x,m.y-1,'#ffb347',24,.22,.05);SHAKE=10}
   const notable=!!(m.title||m.kills.length||m.grudge===h.id||h.revenge===m.id||m.scars.length);
   h.xp+=MK[m.kind].xp*m.lvl*(m.title?2:1)*(m.boss?3:1);if(m.boss)chron('vitoria',`${h.name} derrubou o chefe ${m.name} (${kn(m.kind)})!`);
   if(m.title||m.boss)for(const v of S.vill){mem(v,`${h.name} derrubou ${mname(m)}!`);if(R()<.4)say(v,pick([`${h.name} é nosso herói!`,'Viva!','Um monstro a menos!']))}
@@ -226,7 +232,7 @@ function epitaph(h){
   if(h.faith<=-2)return 'Os deuses o castigaram em vida.';
   return 'Caiu lutando, como a maioria.'}
 function heroDies(h,m){
-  h.alive=false;h.state='dead';const place=where(h);
+  dieFx(h,heroLook(h),1);SHAKE=8;h.alive=false;h.state='dead';const place=where(h);
   S.graves.push({id:h.id,day:S.day,killer:mname(m),epi:epitaph(h),place});
   mem(h,`Morreu ${place}, derrotado por ${mname(m)}.`);for(const v of S.vill){mem(v,`${h.name}, ${CLSN[h.cls].toLowerCase()}, morreu ${place}, derrotado por ${mname(m)}.`);if(R()<.3)say(v,pick([`Pobre ${h.name}...`,`${h.name} não volta mais.`,`Que os deuses o guardem, ${h.name}.`]))}
   {const ks=Object.keys(h.gear||{}).sort((a,b)=>h.gear[b].p-h.gear[a].p);if(ks.length){const it=h.gear[ks[0]];delete h.gear[ks[0]];(m.loot=m.loot||[]).push(it);chron('saque',`${m.name} tomou ${itemTxt(it)} do corpo de ${h.name}.`);mem(m,`Peguei ${itemTxt(it)} de ${h.name}.`)}}
@@ -269,7 +275,7 @@ function heroTick(h){
     for(const o of S.heroes)if(o!==h&&o.alive&&o.state==='rest'&&dist(o,h)<3.2&&o.id>h.id)bond(h,o,.003);
     if(h.hp>=mx*.97){h.tgt=chooseTarget(h);h.state=h.tgt?'travel':'rest'}return}
   if(h.state==='flee'){moveTo(h,VIL.x+h.ox,VIL.y+h.oy,c.spd*1.1);if(inVil(h))h.state='rest';return}
-  if(c.rng>2&&h.cls==='clerigo'){if(h.cd2>0)h.cd2--;else{const al=S.heroes.find(o=>o.alive&&o!==h&&dist(o,h)<5&&o.hp<heroMax(o)*.6);if(al){al.hp=Math.min(heroMax(al),al.hp+16*(1+.15*(h.lvl-1)));h.cd2=120;bond(h,al,.8);FX.push({x:al.x,y:al.y-1.8,t:'+',ttl:40,c:'#9cf0b0'});if(R()<.3)mem(al,`${h.name} curou meus ferimentos.`)}}}
+  if(c.rng>2&&h.cls==='clerigo'){if(h.cd2>0)h.cd2--;else{const al=S.heroes.find(o=>o.alive&&o!==h&&dist(o,h)<5&&o.hp<heroMax(o)*.6);if(al){al.hp=Math.min(heroMax(al),al.hp+16*(1+.15*(h.lvl-1)));h.cd2=120;bond(h,al,.8);FX.push({x:al.x,y:al.y-1.8,t:'+',ttl:40,c:'#9cf0b0'});burst(al.x,al.y-1.2,'#9cf0b0',8,.08,.1);shoot(h,al,'holy');if(R()<.3)mem(al,`${h.name} curou meus ferimentos.`)}}}
   let t=E(h.tgt);
   if(near&&nd<2.2&&(!t||near.id!==t.id)&&!near.fleeing){h.tgt=near.id;t=near}
   if(!t||!t.alive||t.k!=='m'){h.tgt=chooseTarget(h);t=E(h.tgt);if(!t){h.state='rest';return}}
@@ -318,20 +324,24 @@ function step(){
 function god(act,id){
   const e=E(id);if(!e||!e.alive||S.favor<1)return;S.favor--;
   if(e.k==='h'){
-    if(act==='bless'){e.hp=heroMax(e);e.faith++;e.xp+=e.lvl*6;mem(e,'Uma luz divina o envolveu e curou seus ferimentos. Sentiu que os deuses o observam.');say(e,'Os deuses me protegem!');chron('sagrado',`Uma luz divina envolveu ${e.name}.`);levelCheck(e)}
+    if(act==='bless'){burst(e.x,e.y-1,'#fff1a8',22,.12,.1);e.hp=heroMax(e);e.faith++;e.xp+=e.lvl*6;mem(e,'Uma luz divina o envolveu e curou seus ferimentos. Sentiu que os deuses o observam.');say(e,'Os deuses me protegem!');chron('sagrado',`Uma luz divina envolveu ${e.name}.`);levelCheck(e)}
     if(act==='gift'){e.gift=Math.min(e.gift+1,4);e.faith++;mem(e,'Encontrou uma arma lendária deixada por uma força misteriosa.');say(e,'Esta lâmina... não é de ninguém daqui.');chron('sagrado',`${e.name} encontrou um equipamento lendário.`)}
     if(act==='punish'){e.hp=Math.max(1,e.hp*.5);e.faith-=2;mem(e,'Foi castigado pelos deuses sem motivo algum. Não esqueceu.');say(e,'Por quê?! O que eu fiz?!');chron('sagrado',`Um raio atingiu ${e.name} sem aviso.`)}}
   else{
     if(act==='buff'){e.lvl++;e.hp=monMax(e);mem(e,'Recebeu um poder sombrio vindo do além.');chron('sagrado',`Uma energia sombria percorreu ${mname(e)}.`)}
     if(act==='weak'){e.hp=Math.max(1,e.hp*.5);mem(e,'Foi enfraquecido por uma força invisível.');chron('sagrado',`${mname(e)} foi enfraquecido por uma força invisível.`)}
-    if(act==='smite'){e.alive=false;e.deadAt=S.tick;chron('sagrado',`${mname(e)} foi fulminado por um raio.`)}}}
+    if(act==='smite'){PROJ.push({kind:'bolt',sx:e.x,sy:e.y-9,ex:e.x,ey:e.y-1,t:0,dur:8,b:null});SHAKE=14;dieFx(e,'m_'+e.kind,1);e.alive=false;e.deadAt=S.tick;chron('sagrado',`${mname(e)} foi fulminado por um raio.`)}}}
 
 /* ---------- desenho ---------- */
 function resize(){
-  const st=$('stage'),stw=st.clientWidth-(innerWidth>900?16:0),sth=innerWidth>900?st.clientHeight-16:1e5;
-  const wpx=Math.floor(Math.min(stw,sth*W/H)),hpx=Math.floor(wpx*H/W),dpr=Math.min(2,devicePixelRatio||1);
-  cv.style.width=wpx+'px';cv.style.height=hpx+'px';cv.width=Math.round(wpx*dpr);cv.height=Math.round(hpx*dpr);sc=cv.width/W}
+  const st=$('stage'),cs=getComputedStyle(st),w=st.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),h=st.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom),dpr=Math.min(2,devicePixelRatio||1);
+  cv.style.width=w+'px';cv.style.height=h+'px';cv.width=Math.max(10,Math.round(w*dpr));cv.height=Math.max(10,Math.round(h*dpr));sc=Math.min(cv.width/W,cv.height/H)}
 function segDist(px,py,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=cl(((px-a.x)*dx+(py-a.y)*dy)/l,0,1);return Math.hypot(px-a.x-t*dx,py-a.y-t*dy)}
+const PART=[],PROJ=[],DYING=[];let SHAKE=0;
+function burst(x,y,c,n,sp,up){if(PART.length>420)return;for(let i=0;i<n;i++){const a=R()*6.283,v=(.3+R())*sp;PART.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-(up||0),ttl:16+R()*14|0,max:30,c,s:.1+R()*.14})}}
+function shoot(a,b,kind){if(PROJ.length<24)PROJ.push({kind,sx:a.x,sy:a.y-1.4,ex:b.x,ey:b.y-1.3,t:0,dur:kind==='arrow'?11:15,b})}
+function hurtFx(b,c,n){b.hurt=7;burst(b.x,b.y-1.3,c,n||6,.16)}
+function dieFx(e,look,sc0){if(DYING.length<30)DYING.push({look,x:e.x,y:e.y,dir:e.dir===undefined?2:e.dir,z:sc0||1,t:0});burst(e.x,e.y-.6,'#cfc7b0',10,.1,.02)}
 const IMG={};const LAKES=[{x:15,y:3.5,rx:4.5,ry:2.4},{x:30,y:28,rx:4.8,ry:2.3},{x:45,y:16,rx:2.4,ry:3.2},{x:3,y:17,rx:2.2,ry:3}];
 function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src=src})}
 const LOOKT=[0,1,2,2,3,4,4],ATKN={guerreiro:6,clerigo:6,ladino:6,arqueiro:13,maga:7,barbaro:6,paladino:6},MATK={esqueleto_arq:13,goblin_arq:13,orc_arq:13,bandido_arq:13,cultista:7};
@@ -373,6 +383,7 @@ function drawSpr(g,name,e,scale,flash){
   if(e.atkT>0){const n=e.k==='h'?ATKN[e.cls]:(MATK[e.kind]||6),p=1-e.atkT/22;row=4+dir;fr=Math.min(n-1,Math.floor(p*n))}
   else{row=dir;fr=mv?1+Math.floor((e.sd||0)*7.5)%8:0}
   if(e.atkT>0)e.atkT--;
+  let ox=0;if(e.hurt>0){e.hurt--;ox=(e.hurt%2?1:-1)*sc*.06;if(!FLASH){FLASH=document.createElement('canvas');FLASH.width=FLASH.height=128}const f=FLASH.getContext('2d');f.globalCompositeOperation='source-over';f.clearRect(0,0,128,128);f.drawImage(im,fr*128,row*128,128,128,0,0,128,128);f.globalCompositeOperation='source-atop';f.fillStyle='rgba(255,70,70,.55)';f.fillRect(0,0,128,128);g.drawImage(FLASH,0,0,128,128,e.x*sc-D/2+ox,e.y*sc-D*.7,D,D);return true}
   g.drawImage(im,fr*128,row*128,128,128,e.x*sc-D/2,e.y*sc-D*.7,D,D);return true}
 function drawHero(g,h){
   const x=h.x*sc,y=h.y*sc;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,sc*.7,sc*.28,0,0,7);g.fill();
@@ -396,9 +407,24 @@ function bubble(g,e,t,a){
 function camera(){
   let t=E(sel);if(!t||!t.alive){t=S.heroes.filter(h=>h.alive&&h.state==='fight')[0]||S.mon.filter(m=>m.alive&&m.state==='fight')[0]||S.heroes.find(h=>h.alive)}
   if(t&&follow){camX+=(t.x-camX)*.06;camY+=(t.y-camY)*.06}
-  let z=follow?Math.max(1,Math.round(sc*ZT/16))*16/sc:1;ZZ=z;VW=W/z;VH=H/z;VX0=follow?cl(camX-VW/2,0,W-VW):0;VY0=follow?cl(camY-VH/2,0,H-VH):0}
+  const z=follow?Math.max(Math.max(1,Math.round(sc*ZT/16))*16,8*Math.ceil(cv.height/H/8))/sc:Math.max(1,cv.height/(H*sc)*0+1);ZZ=z;VW=cv.width/(sc*z);VH=cv.height/(sc*z);
+  VX0=VW>=W?(W-VW)/2:cl(camX-VW/2,0,W-VW);VY0=VH>=H?(H-VH)/2:cl(camY-VH/2,0,H-VH)}
+function updEffects(){
+  for(const p of PART){p.x+=p.vx*.5;p.y+=p.vy*.5;p.vy+=.012;p.ttl--}for(let i=PART.length-1;i>=0;i--)if(PART[i].ttl<=0)PART.splice(i,1);
+  for(const q of PROJ){q.t++;if(q.t===q.dur){if(q.b){const c=q.kind==='orb'?'#c9a0ff':q.kind==='dark'?'#ff6adf':q.kind==='holy'?'#fff1a8':'#ffe08a';if(q.kind!=='holy'||q.b.hurt!==undefined)hurtFx(q.b,q.kind==='holy'?'#9cf0b0':q.b.k==='h'?'#ff7a6a':c,q.kind==='orb'||q.kind==='dark'?10:6)}else burst(q.ex,q.ey,'#fff6c0',26,.25)}}
+  for(let i=PROJ.length-1;i>=0;i--)if(PROJ[i].t>PROJ[i].dur+1)PROJ.splice(i,1);
+  for(const d of DYING)d.t++;for(let i=DYING.length-1;i>=0;i--)if(DYING[i].t>70)DYING.splice(i,1);
+  if(SHAKE>0)SHAKE--}
+let FLASH=null;
+function drawEffects(g){
+  for(const d of DYING){const im=IMG[d.look];if(!im)continue;const D=sc*8*d.z,k=Math.min(1,d.t/18),al=d.t<40?1:Math.max(0,1-(d.t-40)/30);g.save();g.globalAlpha=al;g.translate(d.x*sc,d.y*sc-D*.0);g.rotate(k*1.45*(d.dir===3?-1:1));g.drawImage(im,0,d.dir*128,128,128,-D/2,-D*.7,D,D);g.restore()}
+  for(const q of PROJ){const k=Math.min(1,q.t/q.dur),x=q.sx+(q.ex-q.sx)*k,y=q.sy+(q.ey-q.sy)*k-Math.sin(k*Math.PI)*(q.kind==='arrow'?.5:.15);
+    if(q.kind==='arrow'){const ang=Math.atan2(q.ey-q.sy-Math.cos(k*Math.PI)*.5*Math.PI/ (q.dur/ q.dur)*0,q.ex-q.sx);g.save();g.translate(x*sc,y*sc);g.rotate(ang);g.fillStyle='#e8d8a0';g.fillRect(-sc*.7,-sc*.04,sc*.8,sc*.08);g.fillStyle='#cfd2dc';g.fillRect(sc*.1,-sc*.09,sc*.22,sc*.18);g.restore()}
+    else if(q.kind==='bolt'){g.strokeStyle='#fff';g.lineWidth=Math.max(2,sc*.2);g.shadowColor='#bfe0ff';g.shadowBlur=sc;g.beginPath();let px=q.ex,py=q.sy;g.moveTo(px*sc,py*sc);for(let i=1;i<=6;i++){px=q.ex+(R()-.5)*1.2*(i<6?1:0);py=q.sy+(q.ey-q.sy)*i/6;g.lineTo(px*sc,py*sc)}g.stroke();g.shadowBlur=0;g.fillStyle='rgba(255,255,255,.35)';g.fillRect(VX0*sc,VY0*sc,VW*sc,VH*sc)}
+    else{const col=q.kind==='orb'?'#c9a0ff':q.kind==='dark'?'#ff6adf':'#fff1a8';for(let i=1;i<=4;i++){const kk=Math.max(0,k-i*.05);g.globalAlpha=.5-i*.1;g.fillStyle=col;g.beginPath();g.arc((q.sx+(q.ex-q.sx)*kk)*sc,(q.sy+(q.ey-q.sy)*kk-Math.sin(kk*Math.PI)*.15)*sc,sc*(.28-i*.04),0,7);g.fill()}g.globalAlpha=1;g.shadowColor=col;g.shadowBlur=sc*.8;g.fillStyle=col;g.beginPath();g.arc(x*sc,y*sc,sc*.3,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x*sc,y*sc,sc*.13,0,7);g.fill();g.shadowBlur=0}}
+  for(const p of PART){g.globalAlpha=Math.max(0,p.ttl/p.max);g.fillStyle=p.c;g.fillRect(p.x*sc,p.y*sc,sc*p.s,sc*p.s)}g.globalAlpha=1}
 function draw(){
-  const g=cx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);camera();g.setTransform(ZZ,0,0,ZZ,-VX0*sc*ZZ,-VY0*sc*ZZ);
+  const g=cx;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d0a08';g.fillRect(0,0,cv.width,cv.height);camera();{const sx=SHAKE>0?(R()-.5)*SHAKE*.7:0,sy=SHAKE>0?(R()-.5)*SHAKE*.7:0;g.setTransform(ZZ,0,0,ZZ,-VX0*sc*ZZ+sx,-VY0*sc*ZZ+sy)}
   g.imageSmoothingEnabled=false;if(terr)g.drawImage(terr,0,0,W*sc,H*sc);
   g.imageSmoothingEnabled=false;for(let i=0;i<S.graves.length&&i<28;i++){const gr=S.graves[S.graves.length-1-i],x=(GV.x-3+(i%7)*1)*sc,y=(GV.y-1.2+Math.floor(i/7)*1.1)*sc;if(IMG.dungeon)g.drawImage(IMG.dungeon,(4+(gr.id%2))*16,5*16,16,16,x-sc*.5,y-sc,sc,sc);if(sel===gr.id){g.strokeStyle='#e8b64a';g.lineWidth=2;g.strokeRect(x-sc*.55,y-sc*1.05,sc*1.1,sc*1.1)}}
   const all=[...S.mon.filter(m=>m.alive),...S.heroes.filter(h=>h.alive),...S.vill].sort((a,b)=>a.y-b.y);
@@ -407,6 +433,7 @@ function draw(){
     e.k==='h'?drawHero(g,e):e.k==='v'?drawVill(g,e):drawMon(g,e)}
   const fs=Math.max(11,Math.round(sc*.75));
   for(const e of all){const ly=e.y*sc+sc*1.05,on=sel===e.id;if(e.k==='v'){if(on)label(g,e.name+' · '+e.role,e.x*sc,ly,'#bfe3c8',fs)}else if(e.k==='h')label(g,e.name+(on?' · Nv '+e.lvl:''),e.x*sc,ly,'#f0e4cc',fs);else if(on||e.title||e.boss||e.state==='fight')label(g,(e.title||on?mname(e):(e.boss?'Chefe ':'')+kn(e.kind))+' · Nv '+e.lvl,e.x*sc,ly,e.title||e.boss?'#ff9a8a':'#d8c8b0',fs)}
+  drawEffects(g);
   for(const b of FX){if(b.bx!==undefined){g.strokeStyle=b.c;g.lineWidth=2;g.beginPath();g.moveTo(b.bx*sc,b.by*sc);g.lineTo(b.ex*sc,b.ey*sc);g.stroke()}else{label(g,b.t,b.x*sc,(b.y-(40-b.ttl)*.03)*sc,b.c,Math.max(13,Math.round(sc*.9)))}}
   for(const b of BUB){const e=E(b.id);if(e&&e.alive&&b.w<=0)bubble(g,e,b.t,Math.min(1,b.ttl/30))}
   {const t=performance.now()/1000;g.fillStyle='rgba(255,255,255,.55)';for(const L of LAKES)for(let i=0;i<9;i++){const ang=i*2.4+L.x,rr=.2+((i*37)%10)/12,px=L.x+Math.cos(ang)*L.rx*rr*.9,py=L.y+Math.sin(ang)*L.ry*rr*.9,a=Math.max(0,Math.sin(t*1.7+i*1.3+L.x));if(a>.55)g.fillRect(px*sc,py*sc,sc*.35,sc*.08)}}
@@ -448,20 +475,21 @@ function panel(force){
   lastSig=sig;const p=$('panel'),top=p.scrollTop;
   p.innerHTML=tab==='diario'?`<ul class="log">${S.log.slice(0,100).map(l=>`<li class="t-${l.c}"><span class="d">Dia ${l.d}</span>${esc(l.t)}</li>`).join('')}</ul>`:tab==='ficha'?ficha():tab==='herois'?herois():tab==='creditos'?creditos():cemiterio();
   p.scrollTop=top}
+function openSide(v){document.querySelector('.side').classList.toggle('open',v)}
 function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));panel(true)}
 function header(){$('kDay').textContent=S.day;$('kHer').textContent=S.heroes.filter(h=>h.alive).length;$('kGrv').textContent=S.graves.length;$('kNem').textContent=S.mon.filter(m=>m.alive&&m.title).length;$('kFav').textContent='●'.repeat(S.favor)+'○'.repeat(5-S.favor)}
 cv.addEventListener('pointerdown',ev=>{
   const r=cv.getBoundingClientRect(),x=VX0+(ev.clientX-r.left)/r.width*VW,y=VY0+(ev.clientY-r.top)/r.height*VH;let best=0,bd=2.6;
   for(const e of [...S.mon,...S.heroes,...S.vill]){if(!e.alive)continue;const d=Math.hypot(e.x-x,e.y-.8-y);if(d<bd){bd=d;best=e.id}}
-  if(best){sel=best;follow=true;syncCam();setTab('ficha')}});
+  if(best){sel=best;follow=true;syncCam();setTab('ficha');openSide(true)}});
 function syncCam(){$('zf').setAttribute('aria-pressed',!follow);$('zf').textContent=follow?'Visão geral':'Seguir ação'}
 $('zf').onclick=()=>{follow=!follow;syncCam()};$('zp').onclick=()=>{ZT=Math.min(4.5,ZT*1.25);follow=true;syncCam()};$('zm').onclick=()=>{ZT=Math.max(1.2,ZT/1.25)};
 $('panel').addEventListener('pointerdown',ev=>{
   const a=ev.target.closest('.act'),s=ev.target.closest('[data-sel]'),rc=ev.target.closest('#recruit');
   if(a){god(a.dataset.a,sel);panel(true);header()}
-  else if(s){sel=+s.dataset.sel;setTab('ficha')}
+  else if(s){sel=+s.dataset.sel;setTab('ficha');openSide(true)}
   else if(rc){recruit();panel(true);header()}});
-$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)setTab(b.dataset.tab)});
+$('tabs').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b){const sd=document.querySelector('.side');const was=sd.classList.contains('open')&&b.dataset.tab===tab;setTab(b.dataset.tab);openSide(!was)}});
 document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
 let rt=0;$('reset').onclick=()=>{const b=$('reset');if(rt){clearTimeout(rt);rt=0;b.textContent='Novo reino';fresh();save();setTab('diario')}else{b.textContent='Apagar tudo? Toque de novo';rt=setTimeout(()=>{rt=0;b.textContent='Novo reino'},3000)}};
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
@@ -474,7 +502,7 @@ if(!load())fresh();
 resize();setTab('diario');
 let fr=0;(function loop(){
   for(let i=0;i<speed;i++)step();
-  for(const f of FX)f.ttl--;FX=FX.filter(f=>f.ttl>0);for(const b of BUB){if(b.w>0)b.w--;else b.ttl--}BUB=BUB.filter(b=>b.ttl>0);
+  updEffects();if(FX.length>40)FX.splice(0,FX.length-40);for(const f of FX)f.ttl--;FX=FX.filter(f=>f.ttl>0);for(const b of BUB){if(b.w>0)b.w--;else b.ttl--}BUB=BUB.filter(b=>b.ttl>0);
   draw();if(++fr%10===0){header();panel(false)}if(fr%300===0)save();requestAnimationFrame(loop)})();
 });
 }
