@@ -501,8 +501,8 @@ function draw(){
   for(const e of all0){if(e.k==='t'){drawTree(g,e);continue}
     if(sel===e.id){g.strokeStyle='#e8b64a';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.ellipse(e.x*sc,e.y*sc,sc*.8,sc*.32,0,0,7);g.stroke();g.setLineDash([])}
     e.k==='h'?drawHero(g,e):e.k==='v'?drawVill(g,e):drawMon(g,e)}
-  const fs=Math.max(11,Math.round(sc*.75));
-  LB=[];for(const e of all){const ly=e.y*sc+sc*.8,on=sel===e.id;if(e.k==='v'){if(on)label(g,e.name+' · '+e.role,e.x*sc,ly,'#bfe3c8',fs)}else if(e.k==='h')label(g,e.name+(on?' · Nv '+e.lvl:''),e.x*sc,ly,'#f0e4cc',fs);else if(on||e.title||e.boss||e.state==='fight')label(g,(e.title||on?mname(e):(e.boss?'Chefe ':'')+kn(e.kind))+' · Nv '+e.lvl,e.x*sc,ly,e.title||e.boss?'#ff9a8a':'#d8c8b0',fs)}
+  const fs=Math.max(9,Math.round(sc*.5));
+  LB=[];for(const e of all){const ly=e.y*sc+sc*.8,on=sel===e.id;if(e.k==='v'){if(on)label(g,e.name+' · '+e.role,e.x*sc,ly,'#bfe3c8',fs)}else if(e.k==='h')label(g,e.name+(on?' · Nv '+e.lvl:''),e.x*sc,ly,'#f0e4cc',fs);else if(on||e.title||e.boss||e.state==='fight')label(g,(on?mname(e):e.title?e.name:(e.boss?'Chefe ':'')+kn(e.kind))+' · Nv '+e.lvl,e.x*sc,ly,e.title||e.boss?'#ff9a8a':'#d8c8b0',fs)}
   drawEffects(g);
   LB=null;for(const b of FX){if(b.bx!==undefined){g.strokeStyle=b.c;g.lineWidth=2;g.beginPath();g.moveTo(b.bx*sc,b.by*sc);g.lineTo(b.ex*sc,b.ey*sc);g.stroke()}else{label(g,b.t,b.x*sc,(b.y-(40-b.ttl)*.03)*sc,b.c,Math.max(13,Math.round(sc*.9)))}}
   for(const b of BUB){const e=E(b.id);if(e&&e.alive&&b.w<=0)bubble(g,e,b.t,Math.min(1,b.ttl/30))}
