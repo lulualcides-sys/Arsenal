@@ -42,11 +42,16 @@ def frames(img, anim, k):
     fs = img.height // 4; n = img.width // fs
     return fs, n
 def bake(layers, atk):
-    sheet = Image.new('RGBA', (13 * C, 8 * C))
+    sheet = Image.new('RGBA', ((13 if atk == 'shoot' else 9) * C, 8 * C))
     for ri, anim in enumerate(['walk', atk]):
         n_out = FR[anim]
         for z, tpl, fam, col in sorted(layers, key=lambda l: l[0]):
             img = load(tpl.format(a=anim))
+            if img is None and anim != 'walk' and not tpl.startswith(('weapon', 'cape', 'shield')):
+                w0 = load(tpl.format(a='walk'))
+                if w0 is not None:
+                    fs0 = w0.height // 4; img = Image.new('RGBA', (fs0, w0.height))
+                    img.paste(w0.crop((0, 0, fs0, w0.height)), (0, 0))
             if img is None: continue
             img = recolor(img, fam, col)
             fs = img.height // 4; n = img.width // fs
@@ -71,41 +76,42 @@ def bow(kind, v):
     b = f'weapon/ranged/bow/{kind}'
     return [W(-1, f'{b}/universal/background/shoot/{v}.png', 'wood'), W(140, f'{b}/universal/foreground/shoot/{v}.png', 'wood'),
             W(-1, f'{b}/walk/background/{v}.png', 'wood'), W(141, f'{b}/walk/foreground/{v}.png', 'wood')]
-def make_look(rnd, cls, tier):
+def make_look(rnd, cls, tier, sx=None):
+    sx = sx or ('female' if cls in ('maga',) and rnd.random() < .7 else 'male' if rnd.random() < .6 else 'female'); th = 'thin' if sx == 'female' else 'male'
     skin, hair, hs = rnd.choice(SKIN), rnd.choice(HAIR), rnd.choice(HSTYLE)
     c1, c2 = rnd.choice(CLOTH), rnd.choice(CLOTH)
     metal = ['iron', 'iron', 'steel', 'steel', 'gold'][tier]
-    ly = [W(10, 'body/bodies/male/{a}.png', 'body', skin), W(11, 'head/heads/human/male/{a}.png', 'body', skin)]
+    ly = [W(10, f'body/bodies/{sx}/{{a}}.png', 'body', skin), W(11, f'head/heads/human/{sx}/{{a}}.png', 'body', skin)]
     atk = 'slash'
     if cls != 'maga': ly.append(W(110, f'hair/{hs}/adult/{{a}}.png', 'hair', hair))
     else: ly.append(W(110, f'hair/{rnd.choice(["long","long_tied","bob","pixie"])}/adult/{{a}}.png', 'hair', hair))
     shirt = rnd.choice(['longsleeve/longsleeve', 'longsleeve/longsleeve2', 'longsleeve/scoop', 'longsleeve/longsleeve2_vneck'])
-    ly.append(W(35, f'torso/clothes/{shirt}/male/{{a}}.png', 'cloth', c1))
-    ly.append(W(20, 'legs/pants/male/{a}.png', 'cloth', c2))
+    ly.append(W(35, f'torso/clothes/{shirt}/{sx}/{{a}}.png', 'cloth', c1))
+    ly.append(W(20, f'legs/pants/{th}/{{a}}.png', 'cloth', c2))
     boots = rnd.choice(['boots/basic', 'boots/fold', 'boots/revised', 'boots/rimmed', 'shoes/basic', 'shoes/sara'])
-    ly.append(W(25, f'feet/{boots}/male/{{a}}.png', 'cloth', rnd.choice(['brown', 'leather', 'walnut', 'black'])))
+    ly.append(W(25, f'feet/{boots}/{th}/{{a}}.png', 'cloth', rnd.choice(['brown', 'leather', 'walnut', 'black'])))
     if cls == 'guerreiro':
-        if tier >= 1: ly.append(W(60, 'torso/armour/leather/male/{a}.png', 'cloth', rnd.choice(['brown', 'leather', 'walnut'])))
-        if tier >= 3: ly.append(W(61, 'torso/armour/plate/male/{a}.png', 'metal', metal))
-        elif tier == 2: ly.append(W(61, 'torso/armour/legion/male/{a}.png', 'metal', metal))
-        if tier >= 2: ly.append(W(75, 'shoulders/pauldrons/male/{a}.png', 'metal', metal))
-        if tier >= 3: ly.append(W(30, 'legs/armour/plate/male/{a}.png', 'metal', metal))
-        if tier >= 1: ly.append(W(120, f'hat/helmet/{["nasal","kettle","norman","barbuta","greathelm"][tier] if tier>1 else "mail"}/{"male" if tier>=3 else "adult"}/{{a}}.png', 'metal', metal))
+        if tier >= 1: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', rnd.choice(['brown', 'leather', 'walnut'])))
+        if tier >= 3: ly.append(W(61, f'torso/armour/plate/{sx}/{{a}}.png', 'metal', metal))
+        elif tier == 2: ly.append(W(61, f'torso/armour/legion/{sx}/{{a}}.png', 'metal', metal))
+        if tier >= 2: ly.append(W(75, f'shoulders/pauldrons/{th}/{{a}}.png', 'metal', metal))
+        if tier >= 3: ly.append(W(30, f'legs/armour/plate/{th}/{{a}}.png', 'metal', metal))
+        if tier >= 1: ly.append(W(120, f'hat/helmet/{["nasal","kettle","norman","barbuta","greathelm"][tier] if tier>1 else "mail"}/{sx if tier>=3 else "adult"}/{{a}}.png', 'metal', metal))
         if tier >= 2: ly.append(W(130, 'shield/heater/original/wood/fg/{a}.png'))
         if tier >= 4: ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', c1)); ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', c1))
         ly += swordx_layers(metal)
     elif cls == 'clerigo':
-        if tier >= 1: ly.append(W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'white'))
-        if tier >= 3: ly.append(W(61, 'torso/armour/legion/male/{a}.png', 'metal', metal))
-        if tier >= 2: ly.append(W(75, 'shoulders/epaulets/male/{a}.png', 'metal', metal))
-        if tier >= 2: ly.append(W(120, f'hat/helmet/{["mail","mail","spangenhelm","norman","barbuta"][tier]}/{"male" if tier==4 else "adult"}/{{a}}.png', 'metal', metal))
+        if tier >= 1: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', 'white'))
+        if tier >= 3: ly.append(W(61, f'torso/armour/legion/{sx}/{{a}}.png', 'metal', metal))
+        if tier >= 2: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', metal))
+        if tier >= 2: ly.append(W(120, f'hat/helmet/{["mail","mail","spangenhelm","norman","barbuta"][tier]}/{sx if tier==4 else "adult"}/{{a}}.png', 'metal', metal))
         if tier >= 1: ly.append(W(130, 'shield/heater/original/wood/fg/{a}.png'))
         if tier >= 3: ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', 'white')); ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', 'white'))
         ly += [W(150, 'weapon/blunt/mace/attack_slash/mace.png'), W(140, 'weapon/blunt/mace/walk/mace.png')]
     elif cls == 'arqueiro':
         atk = 'shoot'
-        if tier >= 1: ly.append(W(60, 'torso/armour/leather/male/{a}.png', 'cloth', rnd.choice(['forest', 'brown', 'green'])))
-        if tier >= 3: ly.append(W(75, 'shoulders/epaulets/male/{a}.png', 'metal', metal))
+        if tier >= 1: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', rnd.choice(['forest', 'brown', 'green'])))
+        if tier >= 3: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', metal))
         hood = ['hat/cloth/bandana', 'hat/cloth/leather_cap', 'hat/cloth/hood', 'hat/cloth/hood', 'hat/cloth/hood'][tier]
         ly.append(W(120, f'{hood}/{"male" if "hood"==hood.split("/")[-1] and False else "adult"}/{{a}}.png', 'cloth', rnd.choice(['forest', 'green', 'brown'])))
         if tier >= 3: ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', 'forest')); ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', 'forest'))
@@ -116,10 +122,25 @@ def make_look(rnd, cls, tier):
         hat = ['hat/magic/wizard/base', 'hat/magic/wizard/base', 'hat/magic/celestial', 'hat/magic/celestial_moon', 'hat/magic/celestial_moon'][tier] if tier >= 1 else None
         if hat: ly.append(W(120, f'{hat}/adult/{{a}}.png', 'cloth', rnd.choice(['purple', 'navy', 'blue', 'maroon'])))
         ly += [W(140, 'weapon/magic/gnarled/universal/foreground/{a}/dark.png'), W(9, 'weapon/magic/gnarled/universal/background/{a}/dark.png')]
+    elif cls == 'barbaro':
+        ly = [l for l in ly if not (35 == l[0] or l[0] == 20)]
+        ly.append(W(20, f'legs/pants/{th}/{{a}}.png', 'cloth', 'leather'))
+        if tier >= 1: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', rnd.choice(['brown', 'leather', 'walnut'])))
+        ly.append(W(120, f'hat/helmet/{["barbarian","barbarian_nasal","barbarian_viking","horned","horned"][tier]}/adult/{{a}}.png', 'metal', metal))
+        if tier >= 2: ly.append(W(75, f'shoulders/pauldrons/{th}/{{a}}.png', 'metal', metal))
+        if tier >= 3: ly.append(W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'brown')); ly.append(W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'brown'))
+        ly += [W(150, 'weapon/blunt/mace/attack_slash/mace.png'), W(140, 'weapon/blunt/mace/walk/mace.png')]
+    elif cls == 'paladino':
+        ly.append(W(60, f'torso/armour/plate/{sx}/{{a}}.png', 'metal', metal)); ly.append(W(75, f'shoulders/pauldrons/{th}/{{a}}.png', 'metal', metal))
+        ly.append(W(30, f'legs/armour/plate/{th}/{{a}}.png', 'metal', metal))
+        ly.append(W(120, f'hat/helmet/{["kettle","nasal","norman","greathelm","barbuta"][tier]}/{sx if tier>=3 else "adult"}/{{a}}.png', 'metal', metal))
+        ly.append(W(130, 'shield/heater/original/wood/fg/{a}.png'))
+        ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', c1)); ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', c1))
+        ly += swordx_layers(metal)
     elif cls == 'ladino':
-        if tier >= 1: ly.append(W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'black'))
+        if tier >= 1: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', 'black'))
         ly.append(W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', rnd.choice(['black', 'charcoal', 'maroon'])))
-        if tier >= 3: ly.append(W(75, 'shoulders/epaulets/male/{a}.png', 'metal', metal))
+        if tier >= 3: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', metal))
         ly.append(W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'charcoal')); ly.append(W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'charcoal'))
         ly += swordx_layers(metal if tier else 'iron')
     return ly, atk
@@ -138,6 +159,31 @@ MON = {
 }
 def fix_slash(layers, anim):  # na anim 'slash' as camadas walk-only de espada saem; no 'walk' as de slash saem
     return layers
+def bow_m(v='normal'): return bow('normal', v)
+MON.update({
+ 'esqueleto_arq': ([W(10, 'body/bodies/skeleton/{a}.png'), W(11, 'head/heads/skeleton/adult/{a}.png'), W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', 'charcoal')] + bow_m('dark'), 'shoot'),
+ 'esqueleto_chefe': ([W(10, 'body/bodies/skeleton/{a}.png'), W(11, 'head/heads/skeleton/adult/{a}.png'), W(60, 'torso/armour/plate/male/{a}.png', 'metal', 'gold'), W(75, 'shoulders/pauldrons/male/{a}.png', 'metal', 'gold'), W(120, 'hat/helmet/horned/adult/{a}.png', 'metal', 'gold'), W(130, 'shield/heater/original/wood/fg/{a}.png'), W(5, 'cape/solid/bg/{a}.png', 'cloth', 'maroon'), W(80, 'cape/solid/fg/{a}.png', 'cloth', 'maroon')] + swordx_layers('gold'), 'slash'),
+ 'goblin_arq': ([W(10, 'body/bodies/male/{a}.png', 'body', 'pale_green'), W(11, 'head/heads/goblin/adult/{a}.png', 'body', 'pale_green'), W(35, 'torso/clothes/longsleeve/longsleeve/male/{a}.png', 'cloth', 'brown'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'leather'), W(120, 'hat/cloth/leather_cap/adult/{a}.png', 'cloth', 'brown')] + bow_m('normal'), 'shoot'),
+ 'orc_chefe': ([W(10, 'body/bodies/male/{a}.png', 'body', 'dark_green'), W(11, 'head/heads/orc/male/{a}.png', 'body', 'dark_green'), W(60, 'torso/armour/plate/male/{a}.png', 'metal', 'iron'), W(75, 'shoulders/pauldrons/male/{a}.png', 'metal', 'iron'), W(30, 'legs/armour/plate/male/{a}.png', 'metal', 'iron'), W(120, 'hat/helmet/barbarian_viking/adult/{a}.png', 'metal', 'iron'), W(150, 'weapon/blunt/mace/attack_slash/mace.png'), W(140, 'weapon/blunt/mace/walk/mace.png')], 'slash'),
+ 'orc_arq': ([W(10, 'body/bodies/male/{a}.png', 'body', 'green'), W(11, 'head/heads/orc/male/{a}.png', 'body', 'green'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'maroon'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'black')] + bow('recurve', 'dark'), 'shoot'),
+ 'lagarto': ([W(10, 'body/bodies/male/{a}.png', 'body', 'dark_green'), W(11, 'head/heads/lizard/male/{a}.png', 'body', 'dark_green'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'teal')] + swordx_layers('bronze'), 'slash'),
+ 'lobo_negro': ([W(10, 'body/bodies/male/{a}.png', 'body', 'fur_black'), W(11, 'head/heads/wolf/male/{a}.png', 'body', 'fur_black')], 'slash'),
+ 'bandido': ([W(10, 'body/bodies/male/{a}.png', 'body', 'light'), W(11, 'head/heads/human/male/{a}.png', 'body', 'light'), W(35, 'torso/clothes/longsleeve/longsleeve2/male/{a}.png', 'cloth', 'maroon'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'brown'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'charcoal'), W(25, 'feet/boots/basic/male/{a}.png', 'cloth', 'leather'), W(120, 'hat/cloth/bandana/adult/{a}.png', 'cloth', 'red')] + swordx_layers('iron'), 'slash'),
+ 'bandido_arq': ([W(10, 'body/bodies/male/{a}.png', 'body', 'amber'), W(11, 'head/heads/human/male/{a}.png', 'body', 'amber'), W(35, 'torso/clothes/longsleeve/longsleeve/male/{a}.png', 'cloth', 'forest'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'brown'), W(25, 'feet/boots/fold/male/{a}.png', 'cloth', 'leather'), W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', 'forest')] + bow('normal', 'normal'), 'shoot'),
+ 'cultista': ([W(10, 'body/bodies/male/{a}.png', 'body', 'taupe'), W(11, 'head/heads/human/male/{a}.png', 'body', 'taupe'), W(35, 'torso/clothes/longsleeve/longsleeve/male/{a}.png', 'cloth', 'black'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'black'), W(120, 'hat/magic/wizard/base/adult/{a}.png', 'cloth', 'maroon'), W(80, 'cape/solid/fg/{a}.png', 'cloth', 'maroon'), W(5, 'cape/solid/bg/{a}.png', 'cloth', 'maroon'), W(140, 'weapon/magic/gnarled/universal/foreground/{a}/dark.png'), W(9, 'weapon/magic/gnarled/universal/background/{a}/dark.png')], 'spellcast'),
+ 'troll_verde': ([W(10, 'body/bodies/male/{a}.png', 'body', 'pale_green'), W(11, 'head/heads/troll/adult/{a}.png', 'body', 'pale_green'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'forest'), W(150, 'weapon/blunt/mace/attack_slash/mace.png'), W(140, 'weapon/blunt/mace/walk/mace.png')], 'slash'),
+ 'zumbi_armado': ([W(10, 'body/bodies/zombie/{a}.png'), W(11, 'head/heads/zombie/adult/{a}.png'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'charcoal'), W(120, 'hat/helmet/kettle/adult/{a}.png', 'metal', 'iron')] + swordx_layers('iron'), 'slash'),
+})
+def vill(i, rnd):
+    sx = 'female' if i % 2 else 'male'; th = 'thin' if sx == 'female' else 'male'
+    sk, ha = rnd.choice(SKIN), rnd.choice(HAIR)
+    ly = [W(10, f'body/bodies/{sx}/{{a}}.png', 'body', sk), W(11, f'head/heads/human/{sx}/{{a}}.png', 'body', sk),
+          W(110, f'hair/{rnd.choice(HSTYLE)}/adult/{{a}}.png', 'hair', ha),
+          W(35, f'torso/clothes/{rnd.choice(["longsleeve/longsleeve","longsleeve/longsleeve2","longsleeve/scoop"])}/{sx}/{{a}}.png', 'cloth', rnd.choice(CLOTH)),
+          W(20, f'legs/pants/{th}/{{a}}.png', 'cloth', rnd.choice(['brown', 'tan', 'charcoal', 'navy'])),
+          W(25, f'feet/shoes/basic/{th}/{{a}}.png', 'cloth', 'brown')]
+    if i % 5 == 0: ly.append(W(120, 'hat/cloth/bandana/adult/{a}.png', 'cloth', 'tan'))
+    return ly
 def main():
     os.makedirs(OUT, exist_ok=True); meta = {'heroes': {}, 'mons': {}}
     rnd = random.Random(7)
@@ -145,7 +191,7 @@ def main():
         # espada: caminhar usa /walk/ ; atacar usa attack_slash. Filtramos por animacao via load() None quando ausente.
         sheet = bake(layers, atk); sheet.save(f'{OUT}/{name}.png', optimize=True)
         return atk
-    for cls in ['guerreiro', 'clerigo', 'arqueiro', 'maga', 'ladino']:
+    for cls in ['guerreiro', 'clerigo', 'arqueiro', 'maga', 'ladino', 'barbaro', 'paladino']:
         for tier in range(5):
             for v in range(3):
                 ly, atk = make_look(rnd, cls, tier)
@@ -153,6 +199,8 @@ def main():
         meta['heroes'][cls] = {'atk': atk, 'n': 3}
     for k, (ly, atk) in MON.items():
         run(f'm_{k}', ly, atk)
+    for i in range(10):
+        run(f'v_{i}', vill(i, rnd), 'slash')
     json.dump(meta, open(f'{OUT}/meta.json', 'w'))
     # creditos
     rows = {r['filename']: r for r in csv.DictReader(open(f'{ROOT}/CREDITS.csv', encoding='utf-8'))}
