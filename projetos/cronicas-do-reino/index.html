@@ -118,7 +118,7 @@ const TR={corajoso:{flee:.15,rate:1,rev:.7},covarde:{flee:.5,rate:1,rev:.2},leal
 const HN=['Borin','Lyra','Kael','Mira','Thorn','Elara','Dorn','Sela','Rurik','Nyx','Alden','Freya','Gorm','Isolde','Tavi','Bran','Vesna','Orik','Yara','Cael','Hilda','Ragnar','Selene','Taro'];
 const MN=['Grok','Zug','Mog','Skarn','Brug','Vruk','Gnash','Ruk','Thrag','Urzul','Snik','Dreg','Krag','Mulga'];
 const CLSN={guerreiro:'Guerreiro',maga:'Maga',arqueiro:'Arqueiro',clerigo:'Clérigo',ladino:'Ladino',barbaro:'Bárbaro',paladino:'Paladino'};
-let camX=24,camY=16,ZT=1.6,follow=true,ZZ=1,VX0=0,VY0=0,VW=48,VH=32,S=null,ID=new Map(),sel=0,speed=1,tab='diario',FX=[],BUB=[],terr=null,cv=$('map'),cx=cv.getContext('2d'),sc=10,lastSig='',lastLog=-1;
+let camX=24,camY=16,ZT=2.1,follow=true,ZZ=1,VX0=0,VY0=0,VW=48,VH=32,S=null,ID=new Map(),sel=0,speed=1,tab='diario',FX=[],BUB=[],terr=null,cv=$('map'),cx=cv.getContext('2d'),sc=10,lastSig='',lastLog=-1;
 
 /* ---------- estado ---------- */
 function idx(){ID=new Map();S.heroes.forEach(h=>ID.set(h.id,h));S.mon.forEach(m=>ID.set(m.id,m));(S.vill||[]).forEach(v=>ID.set(v.id,v))}
@@ -136,8 +136,8 @@ const RAR=['Gasto','Comum','Fino','Rúnico','Lendário'],RARF=['Gasta','Comum','
 const WN={guerreiro:'Espada',arqueiro:'Arco',maga:'Cajado',clerigo:'Maça',ladino:'Adaga',barbaro:'Maça',paladino:'Espada'},AN=['Couraça','Cota de malha','Gibão','Peitoral'],HNM=['Elmo','Capuz','Capacete','Coifa'];
 function mkItem(slot,p,cls,from){const base=slot==='w'?WN[cls]:slot==='a'?pick(AN):pick(HNM);p=cl(p,1,5);return{s:slot,p,n:`${base} ${(FEM.has(base)?RARF:RAR)[p-1]}`+(from&&p>=4?' de '+from:''),from:from||''}}
 const itemTxt=i=>`${i.n} (+${i.p})`;
-function equip(h,it,how){h.gear=h.gear||{};const cur=h.gear[it.s];if(cur&&cur.p>=it.p)return false;h.gear[it.s]=it;mem(h,`${how} ${itemTxt(it)}${it.from?', tirado de '+it.from:''}.`);
-  chron('saque',`${h.name} ${how.toLowerCase()} ${itemTxt(it)}${it.from?' (de '+it.from+')':''}.`);FX.push({x:h.x,y:h.y-2.4,t:it.n,ttl:60,c:RARC[it.p-1]});if(h.hp>heroMax(h))h.hp=heroMax(h);return true}
+function equip(h,it,how){h.gear=h.gear||{};const cur=h.gear[it.s];if(cur&&cur.p>=it.p)return false;h.gear[it.s]=it;mem(h,`${how} ${itemTxt(it)}${it.from&&!/ de /.test(it.n)?', tirado de '+it.from:''}.`);
+  chron('saque',`${h.name} ${how.toLowerCase()} ${itemTxt(it)}${it.from&&!/ de /.test(it.n)?' (de '+it.from+')':''}.`);FX.push({x:h.x,y:h.y-2.4,t:it.n,ttl:60,c:RARC[it.p-1]});if(h.hp>heroMax(h))h.hp=heroMax(h);return true}
 function dropLoot(m,h){
   const items=(m.loot||[]).slice();m.loot=[];
   if(m.boss||R()<.5+(m.title?.35:0)+(m.kills.length?.1:0)){const p=1+Math.floor(m.lvl/4)+(m.title?1:0)+(m.boss?2:0)+(R()<.18?1:0);items.push(mkItem(pick(['w','a','h']),p,h.cls,m.title?m.name:''))}
@@ -164,7 +164,7 @@ function villTick(v){
   if(dist(v,{x:tx,y:ty})>.5){moveTo(v,tx,ty,.55);v.at=false}else{v.at=true;v.wait=250+R()*350|0;v.i++}}
 function recruit(silent){
   const cls=pick(Object.keys(CLS)),n=uname(HN),trait=pick(Object.keys(TR));
-  const h={id:S.nid++,k:'h',name:n,cls,trait,lvl:1,xp:0,gift:0,gear:{},x:VIL.x+rnd(-2,2),y:VIL.y+rnd(-2,2),ox:rnd(-3,3),oy:rnd(-2.2,2.2),state:'rest',tgt:0,help:0,cd:0,cd2:0,faith:0,bonds:{},fled:{},revenge:0,mem:[],kills:0,titles:[],alive:true,walk:0,fx:1,born:S.day};
+  const h={id:S.nid++,k:'h',name:n,cls,trait,lvl:1,xp:0,gift:0,gear:{},x:VIL.x+rnd(-2,2),y:VIL.y+rnd(-2,2),ox:rnd(-4.2,4.2),oy:rnd(-3.2,3.2),state:'rest',tgt:0,help:0,cd:0,cd2:0,faith:0,bonds:{},fled:{},revenge:0,mem:[],kills:0,titles:[],alive:true,walk:0,fx:1,born:S.day};
   h.hp=heroMax(h);S.heroes.push(h);S.nm[h.id]={n,k:'h'};idx();
   mem(h,`Chegou à vila como ${CLSN[cls].toLowerCase()}, de temperamento ${trait}.`);
   if(!silent)chron('chegada',`${n} (${CLSN[cls].toLowerCase()}, ${trait}) chega à vila em busca de glória.`);
@@ -181,10 +181,10 @@ function badd(a,b,v){
   if(o<5&&n>=5){mem(a,`Tornou-se grande amigo de ${b.name}.`);if(a.id<b.id)chron('amizade',`${a.name} e ${b.name} se tornaram grandes amigos.`)}
   if(o>-4&&n<=-4){mem(a,`Passou a desprezar ${b.name}.`);chron('fuga',`${a.name} passou a desprezar ${b.name}.`)}}
 function bond(a,b,v){badd(a,b,v>0?v*TR[a.trait].rate:v);badd(b,a,v>0?v*TR[b.trait].rate:v)}
-function say(e,t,delay){if(BUB.length>=3&&e.k!=='h')return;if(BUB.length>=5)return;BUB.push({id:e.id,t,ttl:230,w:delay||0})}
+function say(e,t,delay){if(BUB.length>=2||(e.k==='v'&&BUB.length>=1))return;BUB.push({id:e.id,t,ttl:230,w:delay||0})}
 
 /* ---------- movimento e combate ---------- */
-function moveTo(e,x,y,sp){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<.05)return;const st=Math.min(d,.04*sp);e.x=cl(e.x+dx/d*st,1,W-1);e.y=cl(e.y+dy/d*st,1.5,H-1);if(Math.abs(dx)>.02)e.fx=dx>0?1:-1;e.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?3:1):(dy>0?2:0);e.walk++}
+function moveTo(e,x,y,sp){const dx=x-e.x,dy=y-e.y,d=Math.hypot(dx,dy);if(d<.05)return;const st=Math.min(d,.04*sp);e.x=cl(e.x+dx/d*st,1,W-1);e.y=cl(e.y+dy/d*st,1.5,H-1);if(Math.abs(dx)>.02)e.fx=dx>0?1:-1;{const ax=Math.abs(dx),ay=Math.abs(dy);if(e.dir===undefined||Math.abs(ax-ay)>.35*d||(e.dir%2===1)!==(ax>ay)&&Math.abs(ax-ay)>.15*d)e.dir=ax>ay?(dx>0?3:1):(dy>0?2:0)}e.sd=(e.sd||0)+st;e.walk++}
 function hit(a,b){
   const ah=a.k==='h';a.atkT=22;{const ddx=b.x-a.x,ddy=b.y-a.y;a.dir=Math.abs(ddx)>Math.abs(ddy)?(ddx>0?3:1):(ddy>0?2:0)}let atk=ah?heroAtk(a):monAtk(a);
   const df=(b.k==='h'?CLS[b.cls].def*(1+.1*(tier(b)-1))*(1+.07*(GP(b,'a')+GP(b,'h'))):MK[b.kind].def)*(1+.12*((b.lvl||1)-1));
@@ -293,7 +293,7 @@ function monTick(m){
     if(d>mk.rng){moveTo(m,t.x,t.y,mk.spd);m.state='chase'}else{m.state='fight';if(m.cd<=0)hit(m,t)}return}
   m.state='idle';m.hp=Math.min(mx,m.hp+mx*.001);
   if(!m.hunt&&dist(m,c)>12){moveTo(m,c.x,c.y,mk.spd);return}
-  if(--m.wt<=0){m.wt=150+R()*200|0;m.wx=c.x+rnd(-3,3);m.wy=c.y+rnd(-3,3)}
+  if(--m.wt<=0){m.wt=150+R()*200|0;m.wx=c.x+rnd(-4.5,4.5);m.wy=c.y+rnd(-3.5,3.5)}
   moveTo(m,m.wx,m.wy,.35)}
 function daily(){
   S.favor=Math.min(5,S.favor+1);
@@ -303,11 +303,15 @@ function daily(){
   S.mon=S.mon.filter(m=>m.alive||S.tick-m.deadAt<DAY);
   const dead=S.heroes.filter(h=>!h.alive);if(dead.length>50)S.heroes=S.heroes.filter(h=>h.alive||dead.indexOf(h)>=dead.length-50);
   idx()}
+function separate(){
+  const a=[];for(const h of S.heroes)if(h.alive)a.push(h);for(const m of S.mon)if(m.alive)a.push(m);for(const v of S.vill)a.push(v);
+  for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<1.1&&d>.001){if(p.state==='fight'&&q.state==='fight'&&d>.7)continue;const f=(1.1-d)*.06,ux=dx/d,uy=dy/d;p.x=cl(p.x-ux*f,1,W-1);p.y=cl(p.y-uy*f,1.5,H-1);q.x=cl(q.x+ux*f,1,W-1);q.y=cl(q.y+uy*f,1.5,H-1)}}}
 function step(){
   S.tick++;if(S.tick%DAY===0){S.day++;daily()}
   for(const h of S.heroes)if(h.alive)heroTick(h);
   for(const m of S.mon)if(m.alive)monTick(m);
   for(const v of S.vill)villTick(v);
+  if(S.tick%2===0)separate();
   if(S.tick%250===0)for(const c of CAMPS){const al=S.mon.filter(m=>m.alive&&m.camp===c.id);if(!al.some(m=>m.boss)&&(!c.bossT||S.tick-c.bossT>DAY*3)){spawnMon(c,true);c.bossT=S.tick;chron('chegada',`Um chefe surgiu em ${c.n}.`)}else if(al.length<c.cnt)spawnMon(c)}}
 
 /* ---------- ações divinas ---------- */
@@ -364,15 +368,15 @@ function buildTerrain(){
   items.sort((a,b)=>a.y-b.y);for(const t of items){if(t.k<.55){const yel=t.k<.12;T(g,tw,yel?3:4,0,t.x*16,(t.y-1)*16);T(g,tw,yel?3:4,1,t.x*16,t.y*16)}else if(t.k<.75)T(g,tw,t.k<.65?3:4,2,t.x*16,t.y*16);else if(t.k<.9)T(g,tw,5,0,t.x*16,t.y*16);else T(g,tw,5,2,t.x*16,t.y*16)}}
 const REQ={};function ensure(n){if(!REQ[n]){REQ[n]=1;loadImg(n,`assets/spr/${n}.png`)}return IMG[n]}
 function drawSpr(g,name,e,scale,flash){
-  const im=IMG[name]||ensure(name);if(!im)return false;const D=sc*6.2*scale,mv=e.lw!==e.walk;e.lw=e.walk;
+  const im=IMG[name]||ensure(name);if(!im)return false;const D=sc*8*scale,mv=e.lw!==e.walk;e.lw=e.walk;
   const dir=e.dir===undefined?2:e.dir;let row,fr;
   if(e.atkT>0){const n=e.k==='h'?ATKN[e.cls]:(MATK[e.kind]||6),p=1-e.atkT/22;row=4+dir;fr=Math.min(n-1,Math.floor(p*n))}
-  else{row=dir;fr=mv?1+Math.floor(e.walk*.32)%8:0}
+  else{row=dir;fr=mv?1+Math.floor((e.sd||0)*7.5)%8:0}
   if(e.atkT>0)e.atkT--;
   g.drawImage(im,fr*128,row*128,128,128,e.x*sc-D/2,e.y*sc-D*.7,D,D);return true}
 function drawHero(g,h){
   const x=h.x*sc,y=h.y*sc;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,sc*.7,sc*.28,0,0,7);g.fill();
-  drawSpr(g,heroLook(h),h,1);bar(g,x,y-sc*3.6,sc*.17,h.hp/heroMax(h),'#7ddc8f')}
+  drawSpr(g,heroLook(h),h,1);if(h.hp<heroMax(h)*.98||sel===h.id)bar(g,x,y-sc*4.4,sc*.2,h.hp/heroMax(h),'#7ddc8f')}
 function drawVill(g,v){const x=v.x*sc,y=v.y*sc;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,sc*.65,sc*.26,0,0,7);g.fill();drawSpr(g,'v_'+v.look,v,.95)}
 const MSCALE={troll:1.25,minotauro:1.3,goblin:.85,lobo:.9};
 function drawMon(g,m){
@@ -381,7 +385,7 @@ function drawMon(g,m){
   g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,sc*.7*z,sc*.28,0,0,7);g.fill();
   drawSpr(g,'m_'+m.kind,m,z);
   if(m.scars.length){g.fillStyle='#c0392b';g.fillRect(x-sc*.05,y-sc*2.2*z,sc*.1,sc*.4)}
-  bar(g,x,y-sc*3.6*z,sc*.17,m.hp/monMax(m),'#e0605a')}
+  if(m.hp<monMax(m)*.98||sel===m.id||m.boss)bar(g,x,y-sc*4.4*z,sc*.2,m.hp/monMax(m),m.boss?'#ffb347':'#e0605a')}
 function bar(g,x,y,p,v,col){const w=7*p;g.fillStyle='rgba(0,0,0,.6)';g.fillRect(x-w/2,y,w,Math.max(2,p*.9));g.fillStyle=col;g.fillRect(x-w/2,y,w*cl(v,0,1),Math.max(2,p*.9))}
 function label(g,text,x,y,col,size){size/=ZZ;g.font=`800 ${size}px Nunito,sans-serif`;g.textAlign='center';g.lineWidth=3/ZZ;g.strokeStyle='rgba(0,0,0,.8)';g.strokeText(text,x,y);g.fillStyle=col;g.fillText(text,x,y)}
 function bubble(g,e,t,a){
@@ -402,10 +406,12 @@ function draw(){
     if(sel===e.id){g.strokeStyle='#e8b64a';g.lineWidth=2;g.setLineDash([5,4]);g.beginPath();g.ellipse(e.x*sc,e.y*sc,4*sc*.35,1.7*sc*.35,0,0,7);g.stroke();g.setLineDash([])}
     e.k==='h'?drawHero(g,e):e.k==='v'?drawVill(g,e):drawMon(g,e)}
   const fs=Math.max(11,Math.round(sc*.75));
-  for(const e of all){if(e.k==='v')label(g,e.name+' · '+e.role,e.x*sc,e.y*sc+sc*.95,'#bfe3c8',fs);else if(e.k==='h')label(g,e.name+' · Nv '+e.lvl,e.x*sc,e.y*sc+sc*.95,'#f0e4cc',fs);else label(g,(e.title||sel===e.id?mname(e):(e.boss?'Chefe ':'')+kn(e.kind))+' · Nv '+e.lvl,e.x*sc,e.y*sc+sc*.95,e.title?'#ff9a8a':'#d8c8b0',fs)}
+  for(const e of all){const ly=e.y*sc+sc*1.05,on=sel===e.id;if(e.k==='v'){if(on)label(g,e.name+' · '+e.role,e.x*sc,ly,'#bfe3c8',fs)}else if(e.k==='h')label(g,e.name+(on?' · Nv '+e.lvl:''),e.x*sc,ly,'#f0e4cc',fs);else if(on||e.title||e.boss||e.state==='fight')label(g,(e.title||on?mname(e):(e.boss?'Chefe ':'')+kn(e.kind))+' · Nv '+e.lvl,e.x*sc,ly,e.title||e.boss?'#ff9a8a':'#d8c8b0',fs)}
   for(const b of FX){if(b.bx!==undefined){g.strokeStyle=b.c;g.lineWidth=2;g.beginPath();g.moveTo(b.bx*sc,b.by*sc);g.lineTo(b.ex*sc,b.ey*sc);g.stroke()}else{label(g,b.t,b.x*sc,(b.y-(40-b.ttl)*.03)*sc,b.c,Math.max(13,Math.round(sc*.9)))}}
   for(const b of BUB){const e=E(b.id);if(e&&e.alive&&b.w<=0)bubble(g,e,b.t,Math.min(1,b.ttl/30))}
-  const ph=(S.tick%DAY)/DAY,dk=.4*Math.pow(1-Math.sin(Math.PI*ph),1.6);g.fillStyle=`rgba(10,18,60,${dk})`;g.fillRect(0,0,W*sc,H*sc);if(dk>.1){const gl=(x,y,r)=>{const q=g.createRadialGradient(x*sc,y*sc,0,x*sc,y*sc,r*sc);q.addColorStop(0,`rgba(255,200,100,${dk*1.1})`);q.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=q;g.fillRect((x-r)*sc,(y-r)*sc,2*r*sc,2*r*sc)};gl(VIL.x,VIL.y,5);for(const c of CAMPS)gl(c.x,c.y,3.2)}}
+  {const t=performance.now()/1000;g.fillStyle='rgba(255,255,255,.55)';for(const L of LAKES)for(let i=0;i<9;i++){const ang=i*2.4+L.x,rr=.2+((i*37)%10)/12,px=L.x+Math.cos(ang)*L.rx*rr*.9,py=L.y+Math.sin(ang)*L.ry*rr*.9,a=Math.max(0,Math.sin(t*1.7+i*1.3+L.x));if(a>.55)g.fillRect(px*sc,py*sc,sc*.35,sc*.08)}}
+  const ph=(S.tick%DAY)/DAY,dk=.4*Math.pow(1-Math.sin(Math.PI*ph),1.6);g.fillStyle=`rgba(10,18,60,${dk})`;g.fillRect(0,0,W*sc,H*sc);if(dk>.12){const t=performance.now()/1000;for(let i=0;i<34;i++){const fx=(i*7.31+Math.sin(t*.3+i)*1.2)%W,fy=(i*5.17+Math.cos(t*.25+i*2)*1.2)%H,a=(.5+.5*Math.sin(t*2+i))*Math.min(1,dk*3);g.fillStyle=`rgba(255,235,120,${a})`;g.fillRect(fx*sc,fy*sc,sc*.14,sc*.14)}}
+  if(dk>.1){const gl=(x,y,r)=>{const q=g.createRadialGradient(x*sc,y*sc,0,x*sc,y*sc,r*sc);q.addColorStop(0,`rgba(255,200,100,${dk*1.1})`);q.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=q;g.fillRect((x-r)*sc,(y-r)*sc,2*r*sc,2*r*sc)};gl(VIL.x,VIL.y,5);for(const c of CAMPS)gl(c.x,c.y,3.2)}}
 
 /* ---------- interface ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
