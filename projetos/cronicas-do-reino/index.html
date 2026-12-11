@@ -80,22 +80,27 @@ canvas{border-radius:0;box-shadow:none}}
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=96,H=64,DAY=600,KEY='cronicas-do-reino-v7';
+const W=128,H=98,DAY=600,KEY='cronicas-do-reino-v8';
 const R=Math.random,rnd=(a,b)=>a+R()*(b-a),pick=a=>a[R()*a.length|0],cl=(v,a,b)=>v<a?a:v>b?b:v;
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-const VIL={x:48,y:33,r:9},GV={x:40.6,y:39.6};
+const VIL={x:64,y:49,r:9},GV={x:56.6,y:55.6};
 const CAMPS=[
- {id:'floresta',n:'a Floresta Sombria',x:33,y:43,lv:1,kinds:['goblin','goblin','goblin_arq','lobo','lobo_negro','bandido'],boss:'bandido',cnt:6},
- {id:'bandidos',n:'o Esconderijo dos Bandidos',x:50,y:19.5,lv:3,kinds:['bandido','bandido','bandido_arq','cultista','lobo_negro'],boss:'cultista',cnt:5},
- {id:'pantano',n:'o Pântano dos Orcs',x:66,y:40,lv:3,kinds:['orc','orc_arq','goblin','troll','troll_verde','lagarto','lagarto'],boss:'orc_chefe',cnt:6},
- {id:'castelo',n:'o Castelo Sombrio',x:66,y:23,lv:5,kinds:['orc','esqueleto','esqueleto_arq','minotauro','cultista'],boss:'minotauro',cnt:5},
- {id:'caverna',n:'a Caverna dos Goblins',x:11,y:36,t:'cave',lv:3,kinds:['goblin','goblin','goblin_arq','lobo','lobo_negro'],boss:'troll',cnt:5},
- {id:'cripta',n:'a Cripta Antiga',x:14,y:12,t:'dungeon',lv:5,kinds:['esqueleto','esqueleto','esqueleto_arq','zumbi','zumbi_armado'],boss:'esqueleto_chefe',cnt:5},
- {id:'mina',n:'a Mina Abandonada',x:17,y:56,t:'cave',lv:6,kinds:['esqueleto','zumbi','troll','lagarto'],boss:'troll_verde',cnt:5},
- {id:'masmorra',n:'a Masmorra Perdida',x:46,y:8,t:'dungeon',lv:7,kinds:['esqueleto_arq','zumbi_armado','cultista','minotauro'],boss:'esqueleto_chefe',cnt:5},
- {id:'gruta',n:'a Gruta das Sombras',x:86,y:38,t:'cave',lv:6,kinds:['lobo_negro','lagarto','orc','orc_arq'],boss:'orc_chefe',cnt:5},
- {id:'catacumbas',n:'as Catacumbas',x:84,y:11,t:'dungeon',lv:8,kinds:['cultista','esqueleto_arq','zumbi_armado','minotauro'],boss:'cultista',cnt:5},
- {id:'covil',n:'o Covil do Minotauro',x:80,y:56,t:'dungeon',lv:9,kinds:['minotauro','orc','troll_verde','cultista'],boss:'minotauro',cnt:4}];
+ {id:'floresta',n:'a Floresta Sombria',x:49,y:59,lv:1,kinds:['goblin','goblin','goblin_arq','lobo','bandido'],boss:'bandido',cnt:6},
+ {id:'bandidos',n:'o Esconderijo dos Bandidos',x:66,y:35.5,lv:2,kinds:['bandido','bandido','bandido_arq','lobo'],boss:'bandido',cnt:5},
+ {id:'pantano',n:'o Pântano dos Orcs',x:82,y:56,lv:3,kinds:['goblin','orc','orc_arq','lagarto','lagarto'],boss:'orc',cnt:6},
+ {id:'castelo',n:'o Castelo Sombrio',x:82,y:39,lv:4,kinds:['orc','esqueleto','esqueleto_arq','cultista','zumbi'],boss:'orc_chefe',cnt:5},
+ {id:'caverna',n:'a Caverna dos Goblins',x:27,y:52,t:'cave',lv:4,kinds:['goblin','goblin_arq','lobo','lobo_negro'],boss:'troll',cnt:5},
+ {id:'cripta',n:'a Cripta Antiga',x:30,y:28,t:'dungeon',lv:5,kinds:['esqueleto','esqueleto','esqueleto_arq','zumbi','zumbi_armado'],boss:'esqueleto_chefe',cnt:5},
+ {id:'masmorra',n:'a Masmorra Perdida',x:62,y:24,t:'dungeon',lv:6,kinds:['esqueleto_arq','zumbi_armado','cultista','troll'],boss:'esqueleto_chefe',cnt:5},
+ {id:'mina',n:'a Mina Abandonada',x:33,y:72,t:'cave',lv:6,kinds:['esqueleto','zumbi','troll','lagarto'],boss:'troll_verde',cnt:5},
+ {id:'ninho',n:'o Ninho dos Lagartos',x:58,y:88,t:'cave',lv:7,kinds:['lagarto','orc','orc_arq','troll_verde'],boss:'orc_chefe',cnt:5},
+ {id:'toca',n:'a Toca dos Lobos Negros',x:12,y:86,t:'cave',lv:7,kinds:['lobo','lobo_negro','lobo_negro','bandido_arq'],boss:'lobo_negro',cnt:5},
+ {id:'gruta',n:'a Gruta das Sombras',x:102,y:54,t:'cave',lv:8,kinds:['lobo_negro','lagarto','orc','orc_arq','troll_verde'],boss:'orc_chefe',cnt:5},
+ {id:'catacumbas',n:'as Catacumbas',x:100,y:27,t:'dungeon',lv:9,kinds:['cultista','esqueleto_arq','zumbi_armado','minotauro'],boss:'cultista',cnt:5},
+ {id:'tumulo',n:'o Túmulo Real',x:14,y:12,t:'dungeon',lv:10,kinds:['esqueleto_arq','zumbi_armado','cultista','minotauro'],boss:'esqueleto_chefe',cnt:4},
+ {id:'forja',n:'a Forja dos Trolls',x:112,y:10,t:'cave',lv:10,kinds:['troll','troll_verde','orc','minotauro'],boss:'troll_verde',cnt:4},
+ {id:'covil',n:'o Covil do Minotauro',x:96,y:72,t:'dungeon',lv:11,kinds:['minotauro','orc','troll_verde','cultista'],boss:'minotauro',cnt:4},
+ {id:'templo',n:'o Templo Profano',x:113,y:88,t:'dungeon',lv:12,kinds:['cultista','minotauro','zumbi_armado','esqueleto_arq'],boss:'cultista',cnt:4}];
 const CLS={
  guerreiro:{hp:62,atk:9,def:3,rng:1.3,spd:1,col:'#b04a3a',hair:'#5a3a22'},
  maga:{hp:38,atk:13,def:1,rng:4,spd:1,col:'#6a4cc0',hair:'#e8e8f0'},
@@ -155,7 +160,7 @@ function dropLoot(m,h){
   const ch=dropChance(m),roll=R();if(roll<ch){let p=1+Math.floor(m.lvl/7)+(m.title?1:0)+(m.boss?1:0);if(R()<.22)p++;if(R()<.06)p++;if(R()<.015)p++;items.push(mkItem(pick(['w','a','h']),p,h.cls,m.title?m.name:''))}
   for(const it of items)if(!equip(h,it,'Encontrou')&&R()<.4)FX.push({x:m.x,y:m.y-1,t:'saque descartado',ttl:30,c:'#9aa0aa'})}
 const monMax=m=>MK[m.kind].hp*(1+.2*(m.lvl-1));
-const monAtk=m=>MK[m.kind].atk*.58*(1+.09*(m.lvl-1))*(1+.04*(m.loot||[]).reduce((a,i)=>a+i.p,0)/2);
+const monAtk=m=>MK[m.kind].atk*.5*(1+.09*(m.lvl-1))*(1+.04*(m.loot||[]).reduce((a,i)=>a+i.p,0)/2);
 function where(e){let b=null,bd=1e9;for(const c of CAMPS){const d=dist(e,c);if(d<bd){bd=d;b=c}}return bd<9?'perto d'+b.n:(dist(e,VIL)<VIL.r+3?'perto da vila':'na estrada')}
 function fresh(){
   S={day:1,tick:0,favor:3,nid:1,heroes:[],mon:[],graves:[],log:[],nm:{},meet:{},spawnT:0};
@@ -183,7 +188,7 @@ function recruit(silent){
   return h}
 const avgLvl=()=>{const a=S.heroes.filter(h=>h.alive);return a.length?a.reduce((s,h)=>s+h.lvl,0)/a.length:1};
 function spawnMon(c,boss){
-  const kind=boss?c.boss:pick(c.kinds),lvl=(boss?3:0)+c.lv+(R()*2|0)+Math.floor(S.day/12)+Math.floor(avgLvl()/1.5);
+  const kind=boss?c.boss:pick(c.kinds),lvl=(boss?2:0)+c.lv+(R()*2|0)+Math.min(3,Math.floor(S.day/25));
   const m={id:S.nid++,k:'m',boss:!!boss,kind,name:uname(MN),camp:c.id,lvl,x:c.x+rnd(-2,2),y:c.y+rnd(-2,2),state:'idle',cd:0,mem:[],kills:[],scars:[],loot:[],title:'',grudge:0,hunt:0,huntEnd:0,fleeing:false,fledFrom:{},alive:true,walk:0,fx:-1,wx:c.x,wy:c.y,wt:0};
   solid(m);m.hp=monMax(m);S.mon.push(m);S.nm[m.id]={n:m.name,k:'m'};idx();mem(m,`Nasceu em ${c.n.replace(/^(as|os|a|o) /,'')}.`);return m}
 
@@ -271,7 +276,7 @@ function chooseTarget(h){
   for(const m of S.mon){if(!m.alive)continue;let s=-dist(h,m)*.6;const gap=m.lvl-h.lvl;
     if(gap>2+(TR[h.trait].rev>.5?1:0))s-=40*(gap-2);
     if(m.title&&TR[h.trait].titled)s+=14;if(h.fled[m.id]&&gap<=1)s+=18;if(m.fledFrom[h.id])s+=22;
-    if(h.trait==='ganancioso')s+=m.lvl*2;s+=rnd(0,6);if(s>bs){bs=s;best=m.id}}
+    if(gap>=-1&&gap<=1)s+=7;if(h.trait==='ganancioso')s+=m.lvl*2;s+=rnd(0,6);if(s>bs){bs=s;best=m.id}}
   return best}
 const inVil=e=>dist(e,VIL)<VIL.r;
 const ST=[{n:'a taverna',x:-4.7,y:-2.4,heal:1.8},{n:'a taverna',x:-6.5,y:-2.2,heal:1.8},{n:'a forja',x:-13.6,y:4.6,heal:1},{n:'o mercado',x:-6.5,y:2.8,heal:1},{n:'o mercado',x:5.5,y:2.8,heal:1},{n:'o poço',x:0,y:1.8,heal:1.2}];
@@ -315,7 +320,7 @@ function daily(){
   S.favor=Math.min(5,S.favor+1);
   const alive=S.heroes.filter(h=>h.alive).length;
   const cap=Math.min(7,3+Math.floor(S.day/12));if(alive<3||(alive<cap&&S.day%5===0&&R()<.7))recruit();
-  for(const m of S.mon)if(m.alive&&S.day%7===0&&m.lvl<12){m.lvl++;if(m.title)chron('sagrado',`${mname(m)} ficou mais forte (nível ${m.lvl}).`)}
+  for(const m of S.mon)if(m.alive&&S.day%10===0&&m.lvl<(CAMPS.find(c=>c.id===m.camp)||{lv:1}).lv+3){m.lvl++;if(m.title)chron('sagrado',`${mname(m)} ficou mais forte (nível ${m.lvl}).`)}
   S.mon=S.mon.filter(m=>m.alive||S.tick-m.deadAt<DAY);
   const dead=S.heroes.filter(h=>!h.alive);if(dead.length>50)S.heroes=S.heroes.filter(h=>h.alive||dead.indexOf(h)>=dead.length-50);
   idx()}
@@ -353,8 +358,8 @@ function burst(x,y,c,n,sp,up){if(PART.length>420)return;for(let i=0;i<n;i++){con
 function shoot(a,b,kind){if(PROJ.length<24)PROJ.push({kind,sx:a.x,sy:a.y-1.4,ex:b.x,ey:b.y-1.3,t:0,dur:kind==='arrow'?11:15,b})}
 function hurtFx(b,c,n){b.hurt=7;burst(b.x,b.y-1.3,c,n||6,.16)}
 function dieFx(e,look,sc0){if(DYING.length<30)DYING.push({look,x:e.x,y:e.y,dir:e.dir===undefined?2:e.dir,z:sc0||1,t:0});burst(e.x,e.y-.6,'#cfc7b0',10,.1,.02)}
-const IMG={};const LAKES=[{x:39,y:19.5,rx:4.5,ry:2.4},{x:49,y:45,rx:4,ry:2},{x:70,y:31,rx:2,ry:3},{x:27.2,y:33,rx:2.2,ry:3},{x:65,y:44.6,rx:5,ry:2.1,sw:1},{x:25,y:24,rx:3.5,ry:2.2},{x:34,y:6,rx:4,ry:2.2},{x:70,y:7,rx:3,ry:2},{x:78,y:48,rx:4,ry:2.4},{x:6,y:48,rx:3,ry:2},{x:91,y:24,rx:2.2,ry:3},{x:58,y:58,rx:4,ry:2},{x:28,y:60,rx:3.2,ry:1.8}];
-const RIV=y=>59.5+1.6*Math.sin((y-16)/4.5+.8),RHW=1.35,BRIDGES=[8.5,26.5,37.5,54.5],isBridge=(x,y)=>BRIDGES.some(b=>Math.abs(y-b)<1.5);
+const IMG={};const LAKES=[{x:55,y:35.5,rx:4.5,ry:2.4},{x:65,y:61,rx:4,ry:2},{x:86,y:47,rx:2,ry:3},{x:43.2,y:49,rx:2.2,ry:3},{x:81,y:60.6,rx:5,ry:2.1,sw:1},{x:41,y:40,rx:3.5,ry:2.2},{x:50,y:22,rx:4,ry:2.2},{x:86,y:23,rx:3,ry:2},{x:94,y:64,rx:4,ry:2.4},{x:22,y:64,rx:3,ry:2},{x:107,y:40,rx:2.2,ry:3},{x:74,y:74,rx:4,ry:2},{x:44,y:76,rx:3.2,ry:1.8},{x:20,y:40,rx:3,ry:2},{x:40,y:10,rx:3.5,ry:2},{x:90,y:8,rx:3,ry:2},{x:108,y:62,rx:3.5,ry:2},{x:74,y:92,rx:3.5,ry:1.8},{x:26,y:90,rx:3,ry:1.8},{x:100,y:84,rx:3,ry:2},{x:48,y:6,rx:3,ry:1.6},{x:8,y:60,rx:2,ry:3}];
+const RIV=y=>75.5+1.6*Math.sin((y-32)/4.5+.8),RHW=1.35,BRIDGES=[8.5,24.5,42.5,53.5,70.5,88.5],isBridge=(x,y)=>BRIDGES.some(b=>Math.abs(y-b)<1.5);
 const OB=[];const inOB=(x,y)=>OB.some(r=>x>r[0]&&x<r[0]+r[2]&&y>r[1]&&y<r[1]+r[3]);
 function solid(e){for(const r of OB){if(e.x>r[0]&&e.x<r[0]+r[2]&&e.y>r[1]&&e.y<r[1]+r[3]){const dl=e.x-r[0],dr=r[0]+r[2]-e.x,dt=e.y-r[1],db=r[1]+r[3]-e.y,m=Math.min(dl,dr,dt,db);if(m===db)e.y=r[1]+r[3]+.05;else if(m===dl)e.x=r[0]-.05;else if(m===dr)e.x=r[0]+r[2]+.05;else e.y=r[1]-.05}}
   for(const L of LAKES){const dx=e.x-L.x,dy=e.y-L.y,d=Math.hypot(dx/L.rx,dy/L.ry);if(d<.97&&d>.001){e.x=L.x+dx/d*L.rx;e.y=L.y+dy/d*L.ry}}
@@ -382,7 +387,7 @@ function buildTerrain(){
   const dirt=Array.from({length:H},()=>new Uint8Array(W));
   for(let y=0;y<H;y++)for(let x=0;x<W;x++)dirt[y][x]=roadD(x+.5,y+.5)<1?1:0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const r=hh(x,y);T(g,tw,r<.045?2:r<.55?0:1,0,x*16,y*16)}
-  for(let i=0;i<4400;i++){const px=hh(i,5)*W*16,py=hh(i,9)*H*16;g.fillStyle=vn(px/90,py/90)>.55?'rgba(20,70,25,.55)':'rgba(240,255,200,.28)';g.fillRect(px|0,py|0,1,2);g.fillRect((px|0)+2,(py|0)+1,1,2)}
+  for(let i=0;i<7800;i++){const px=hh(i,5)*W*16,py=hh(i,9)*H*16;g.fillStyle=vn(px/90,py/90)>.55?'rgba(20,70,25,.55)':'rgba(240,255,200,.28)';g.fillRect(px|0,py|0,1,2);g.fillRect((px|0)+2,(py|0)+1,1,2)}
   const dt=document.createElement('canvas');dt.width=dt.height=16;dt.getContext('2d').drawImage(tw,16,32,16,16,0,0,16,16);const dtd=dt.getContext('2d').getImageData(0,0,16,16).data;
   const id=g.getImageData(0,0,W*16,H*16),px=id.data,set=(i,hex,a)=>{px[i]=hex>>16&255;px[i+1]=hex>>8&255;px[i+2]=hex&255;px[i+3]=a===undefined?255:a};
   for(let py=0;py<H*16;py++)for(let pxx=0;pxx<W*16;pxx++){
@@ -398,7 +403,7 @@ function buildTerrain(){
   g.putImageData(id,0,0);
   for(const by of BRIDGES){const rx=RIV(by),x0=(rx-RHW-.9)*16,w=(RHW*2+1.8)*16,y0=(by-1.15)*16,h=2.3*16;g.fillStyle='#8a5e3a';g.fillRect(x0,y0,w,h);for(let k=0;k<w;k+=5){g.fillStyle=k%10?'#9a6c44':'#7a5232';g.fillRect(x0+k,y0,4,h)}g.fillStyle='#4a2e18';g.fillRect(x0,y0-2,w,4);g.fillRect(x0,y0+h-2,w,4);g.fillStyle='#6a4426';g.fillRect(x0-3,y0-4,5,h+8);g.fillRect(x0+w-2,y0-4,5,h+8)}
   // pedras
-  for(let i=0;i<280;i++){const x=hh(i,21)*W,y=hh(i,22)*H;if(dirt[y|0][x|0]||LAKES.some(L=>Math.hypot((x-L.x)/(L.rx+.6),(y-L.y)/(L.ry+.6))<1)||Math.abs(x-RIV(y))<RHW+1)continue;const X=x*16,Y=y*16;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X,Y+5,8,2);g.fillStyle='#7d8088';g.fillRect(X+1,Y+1,6,5);g.fillStyle='#a2a6ae';g.fillRect(X+2,Y+1,3,2);g.fillStyle='#5a5d65';g.fillRect(X+1,Y+5,6,1)}
+  for(let i=0;i<500;i++){const x=hh(i,21)*W,y=hh(i,22)*H;if(dirt[y|0][x|0]||LAKES.some(L=>Math.hypot((x-L.x)/(L.rx+.6),(y-L.y)/(L.ry+.6))<1)||Math.abs(x-RIV(y))<RHW+1)continue;const X=x*16,Y=y*16;g.fillStyle='rgba(0,0,0,.25)';g.fillRect(X,Y+5,8,2);g.fillStyle='#7d8088';g.fillRect(X+1,Y+1,6,5);g.fillStyle='#a2a6ae';g.fillRect(X+2,Y+1,3,2);g.fillStyle='#5a5d65';g.fillRect(X+1,Y+5,6,1)}
   // cemiterio
   {const x0=(GV.x-3.7)*16,y0=(GV.y-2.5)*16,w=7.4*16,h=5.4*16;
    for(let j=0;j<h;j+=2)for(let i=0;i<w;i+=2){const e=Math.min(i,j,w-i,h-j);if(e<5&&hh(i+x0,j+y0)<.5-e*.08)continue;const v=hh(i*3+x0,j*3+y0);g.fillStyle=v<.3?'#4d6b40':v<.6?'#557547':'#5d7d4d';g.fillRect(x0+i,y0+j,2,2)}
