@@ -44,4 +44,4 @@ Peças CC-BY-SA e GPL exigem manter os créditos e compartilhar sob a mesma lice
 - kcilds/Rocetti/Eredah
 
 ## Terreno e tumbas
-**Kenney** — Tiny Town e Tiny Dungeon (CC0), https://kenney.nl.
+**Kenney** — Tiny Town, Tiny Dungeon e Particle Pack (CC0), https://kenney.nl. Os efeitos de golpe usam texturas do Particle Pack, obtidas em https://github.com/Calinou/kenney-particle-pack (atlas `assets/fx.png`).
