@@ -75,3 +75,23 @@ canvas{box-shadow:0 0 0 2px #3a3027,0 10px 30px rgba(0,0,0,.55)}
 .tabs button:hover{background:rgba(255,255,255,.07);color:var(--text,#f1e7d3)}
 .tabs button.on{background:var(--panel2);color:var(--gold);border-color:var(--edge);box-shadow:inset 0 3px 0 var(--gold);font-weight:800}
 @media(max-width:480px){.tabs{padding:6px 6px 0;gap:2px}.tabs button{padding:0 8px;font-size:13px;min-height:38px}}
+
+/* ficha do herói */
+.hero-card .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.hero-card .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.07);border:1px solid var(--edge);color:var(--text,#f1e7d3)}
+.hero-card .chip.cls{background:color-mix(in srgb,var(--cc) 30%,#1a1410);border-color:var(--cc);color:#fff}
+.hero-card .chip.set{border-color:var(--gold);color:var(--gold)}
+.hero-card .lore{margin:0 0 10px;line-height:1.45;color:var(--text,#f1e7d3);opacity:.92}
+.hero-card h4{margin:14px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px}
+.hero-card h4::after{content:"";flex:1;height:1px;background:var(--edge)}
+.hero-card .vit>div:not(.pb){display:flex;justify-content:space-between;align-items:baseline;font-size:13px}
+.hero-card .vit small{color:var(--dim)}
+.hero-card .pb{height:8px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden;margin:3px 0 9px}
+.hero-card .pb i{display:block;height:100%;border-radius:6px}
+.hero-card .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:2px}
+.hero-card .tile{background:rgba(255,255,255,.04);border:1px solid var(--edge);border-radius:10px;padding:7px 6px;text-align:center;display:flex;flex-direction:column;gap:1px}
+.hero-card .tile .ti{font-size:16px;line-height:1}.hero-card .tile small{color:var(--dim);font-size:11px}.hero-card .tile b{font-size:15px;color:var(--gold)}
+.hero-card .sks{display:grid;gap:6px}
+.hero-card .skc{border:1px solid var(--edge);border-left:3px solid var(--gold);border-radius:8px;padding:7px 10px;background:rgba(232,182,74,.06);display:flex;flex-direction:column;gap:2px}
+.hero-card .skc b{color:var(--gold);font-size:14px}.hero-card .skc span{font-size:13px;line-height:1.35;opacity:.9}
+.hero-card .dim{display:block;margin-top:10px;color:var(--dim)}
