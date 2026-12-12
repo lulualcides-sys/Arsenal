@@ -1,0 +1,150 @@
+<title>Aquário Vivo</title>
+<meta name="claude:search" content="Um aquário simulado no navegador onde peixes nascem, comem, se reproduzem com mutações e evoluem em novas espécies. Toque na água para jogar comida ou toque num peixe para ver seus genes. Cena submarina noturna com plantas, raios de luz e um gráfico da população. Também conhecido como simulador de evolução, vida artificial ou ecossistema."><meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a calm toy, hushed deep-sea night
+   IDEA a real lit aquarium tank at night, with a keeper's logbook strip
+   PICTURE the living tank itself, full-bleed canvas
+   COLOUR deep teal-navy water, sand, coral accent #ff7a59, plankton green #b6f36b
+   TYPE Fredoka + Nunito
+   LAYOUT tank fills the screen; slim log bar on top, control bar at bottom; phone same, stacked */
+:root{color-scheme:dark;--ink:#eaf7f6;--dim:#9cc3c4;--panel:rgba(6,30,40,.72);--edge:rgba(160,230,230,.18);--coral:#ff7a59;--green:#b6f36b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#04202b;color:var(--ink);font:15px/1.4 Nunito,system-ui,sans-serif;overflow:hidden}
+#tank{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.bar{position:fixed;left:0;right:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));pointer-events:none}
+.top{top:0;padding-top:calc(10px + env(safe-area-inset-top,0px));background:linear-gradient(rgba(2,16,24,.85),rgba(2,16,24,0))}
+.bottom{bottom:0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(2,16,24,0),rgba(2,16,24,.88))}
+.bar>*{pointer-events:auto}
+h1{font:700 26px/1 Fredoka,sans-serif;margin:0 8px 0 0;letter-spacing:-.01em}
+.stat{display:flex;flex-direction:column;line-height:1.1}
+.stat b{font:700 20px Fredoka,sans-serif;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--dim)}
+#spark{width:min(260px,40vw);height:40px;margin-left:auto}
+button{font:700 15px Nunito,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--edge);border-radius:999px;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{border-color:rgba(160,230,230,.5)}
+button[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#2a0d05}
+.seg{display:flex;gap:4px}
+label{display:flex;align-items:center;gap:8px;color:var(--dim);font-size:14px}
+input[type=range]{accent-color:var(--green);width:120px}
+.hint{color:var(--dim);font-size:13px;margin-left:auto}
+#card{position:fixed;right:max(16px,env(safe-area-inset-right,0px));top:calc(84px + env(safe-area-inset-top,0px));width:min(260px,calc(100vw - 32px));background:var(--panel);backdrop-filter:blur(6px);border:1px solid var(--edge);border-radius:16px;padding:14px 16px}
+#card h2{font:700 20px Fredoka,sans-serif;margin:0 0 2px}
+#card p{margin:0 0 10px;color:var(--dim);font-size:13px}
+.g{display:grid;grid-template-columns:78px 1fr;gap:6px 10px;align-items:center;font-size:13px}
+.g i{display:block;height:8px;border-radius:4px;background:rgba(255,255,255,.12)}
+.g i b{display:block;height:100%;border-radius:4px;background:var(--green)}
+#card .x{position:absolute;top:6px;right:6px;min-height:32px;padding:0 10px}
+@media(max-width:600px){h1{font-size:21px}.stat b{font-size:17px}#spark{width:100%;order:9}.hint{display:none}#card{top:auto;bottom:calc(120px + env(safe-area-inset-bottom,0px))}}
+</style>
+<canvas id="tank" aria-label="Aquário com peixes evoluindo"></canvas>
+<div class="bar top">
+  <h1>Aquário Vivo</h1>
+  <div class="stat"><b id="sPop">0</b><span>peixes</span></div>
+  <div class="stat"><b id="sSp">0</b><span>espécies</span></div>
+  <div class="stat"><b id="sGen">1</b><span>geração máx.</span></div>
+  <div class="stat"><b id="sPred" style="color:var(--coral)">0</b><span>predadores</span></div>
+  <canvas id="spark" aria-label="Gráfico da população"></canvas>
+</div>
+<div class="bar bottom">
+  <div class="seg" role="group" aria-label="Velocidade">
+    <button id="pause" aria-pressed="false">Pausar</button>
+    <button data-sp="1" aria-pressed="true">1×</button><button data-sp="3" aria-pressed="false">3×</button><button data-sp="8" aria-pressed="false">8×</button>
+  </div>
+  <label for="food">Plâncton <input id="food" type="range" min="0" max="3" step="0.1" value="1.2"></label>
+  <button id="reset">Novo oceano</button>
+  <span class="hint">Toque na água para jogar comida · toque num peixe para ver os genes</span>
+</div>
+<div id="card" hidden></div>
+<script>
+{
+const cv=document.getElementById('tank'),cx=cv.getContext('2d'),sp=document.getElementById('spark'),sx=sp.getContext('2d');
+let W=0,H=0,DPR=1;
+const R=Math.random,cl=(v,a,b)=>v<a?a:v>b?b:v;
+let fish=[],food=[],bubbles=[],plants=[],hist=[],t=0,speed=1,paused=false,sel=null,nextId=1,maxGen=1;
+const SYL=['ka','lu','mi','zo','ri','na','po','te','qui','ba','sa','ro','fi','ne','du','la'];
+function sname(g){const k=Math.round(g.hue/36)%10,c=g.diet>.62?1:0,s=Math.round(g.size*2);return(SYL[k]+SYL[(k*3+s)%16]+(c?'ra':'li')).replace(/^./,m=>m.toUpperCase())}
+function skey(g){return Math.round(g.hue/36)%10+'-'+(g.diet>.62?'c':'h')+'-'+Math.round(g.size*2)}
+function genes(base){if(!base)return{hue:R()*360,size:.7+R()*.6,speed:.7+R()*.6,sense:60+R()*70,stripes:R(),fin:R(),diet:R()*.45};
+  const m=(v,a,lo,hi)=>cl(v+(R()-.5)*a,lo,hi);
+  return{hue:(base.hue+(R()-.5)*28+360)%360,size:m(base.size,.16,.45,2),speed:m(base.speed,.16,.4,2),sense:m(base.sense,18,30,200),stripes:m(base.stripes,.2,0,1),fin:m(base.fin,.2,0,1),diet:m(base.diet,R()<.08?.5:.1,0,1)}}
+function spawn(g,x,y,gen,energy){const f={id:nextId++,g,x,y,vx:(R()-.5)*2,vy:(R()-.5),a:0,e:energy||60,age:0,max:2600+R()*1800,gen:gen||1,ph:R()*6,born:t};fish.push(f);maxGen=Math.max(maxGen,f.gen);return f}
+function seed(){fish=[];food=[];hist=[];t=0;maxGen=1;sel=null;card.hidden=true;
+  for(let k=0;k<4;k++){const g=genes();for(let i=0;i<6;i++)spawn(genes(g),R()*W,H*.2+R()*H*.55,1,70)}
+  for(let i=0;i<80;i++)food.push({x:R()*W,y:R()*H*.85,vy:.08+R()*.1,v:8});
+  plants=[];let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;
+  for(let i=0;i<Math.max(10,W/70);i++)plants.push({x:rnd()*W,h:60+rnd()*Math.min(220,H*.35),w:6+rnd()*10,hue:110+rnd()*60,ph:rnd()*6,k:rnd()<.35})}
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;cx.setTransform(DPR,0,0,DPR,0,0);
+  const r=sp.getBoundingClientRect();sp.width=r.width*DPR;sp.height=r.height*DPR;sx.setTransform(DPR,0,0,DPR,0,0)}
+const floor=()=>H-40;
+function step(){t++;
+  const rate=+document.getElementById('food').value;
+  if(R()<rate*.9*(W/1200+.3))food.push({x:R()*W,y:90+R()*(floor()-200),vy:.05+R()*.08,v:8});
+  for(const p of food){p.y+=p.vy;p.x+=Math.sin((t+p.x)*.01)*.15;if(p.y>floor())p.y=floor()}
+  if(food.length>600)food.splice(0,food.length-600);
+  const born=[];
+  for(const f of fish){const g=f.g,r=10*g.size,carn=g.diet>.62;f.age++;
+    let tx=null,ty=null,best=g.sense*g.sense,flee=null;
+    for(const o of fish){if(o===f)continue;const dx=o.x-f.x,dy=o.y-f.y,d=dx*dx+dy*dy;
+      if(d<best&&o.g.diet>.62&&o.g.size>g.size*1.25&&d<g.sense*g.sense*.6)flee=o;
+      if(carn&&g.size>o.g.size*1.25&&d<best){best=d;tx=o.x;ty=o.y;if(d<r*r){f.e+=o.e*.6+25*o.g.size;o.e=-999}}}
+    if(!carn||tx===null)for(let i=food.length-1;i>=0;i--){const p=food[i],dx=p.x-f.x,dy=p.y-f.y,d=dx*dx+dy*dy;
+      if(d<(r+4)*(r+4)){f.e+=p.v*(1-g.diet*.8);food.splice(i,1);continue}
+      if(d<best){best=d;tx=p.x;ty=p.y}}
+    const mx=1.1*g.speed;let ax=0,ay=0;
+    if(flee){ax=f.x-flee.x;ay=f.y-flee.y}else if(tx!==null){ax=tx-f.x;ay=ty-f.y}else{f.a+=(R()-.5)*.3;ax=Math.cos(f.a);ay=Math.sin(f.a)*.4}
+    const l=Math.hypot(ax,ay)||1;f.vx+=ax/l*.08*g.speed;f.vy+=ay/l*.08*g.speed;
+    if(f.y<95)f.vy+=.08;if(f.y>floor()-r)f.vy-=.08;if(f.x<r)f.vx+=.1;if(f.x>W-r)f.vx-=.1;
+    const v=Math.hypot(f.vx,f.vy);if(v>mx){f.vx*=mx/v;f.vy*=mx/v}
+    f.x+=f.vx;f.y+=f.vy;f.ph+=.15+v*.25;
+    f.e-=.02+.018*g.size*g.size*g.speed*g.speed+g.sense*.00006;
+    if(f.e>120*g.size&&f.age>500&&fish.length+born.length<260){f.e*=.5;born.push([genes(g),f.x,f.y,f.gen+1,f.e])}}
+  for(let i=fish.length-1;i>=0;i--){const f=fish[i];if(f.e<=0||f.age>f.max){if(f.e>-999)for(let k=0;k<3;k++)food.push({x:f.x+(R()-.5)*10,y:f.y,vy:.2,v:6});if(sel===f)closeCard();fish.splice(i,1)}}
+  for(const b of born)spawn(...b);
+  if(fish.length===0)for(let i=0;i<10;i++)spawn(genes(),R()*W,H*.4,1,70);
+  if(t%30===0){const c=fish.filter(f=>f.g.diet>.62).length;hist.push([fish.length-c,c]);if(hist.length>160)hist.shift()}}
+function bg(){const gr=cx.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#0d5b6b');gr.addColorStop(.55,'#063447');gr.addColorStop(1,'#031a26');cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  cx.save();cx.globalAlpha=.07;cx.fillStyle='#bff';for(let i=0;i<5;i++){const x=(i*W/4.2+Math.sin(t*.002+i)*60);cx.beginPath();cx.moveTo(x-30,0);cx.lineTo(x+40,0);cx.lineTo(x+160,H);cx.lineTo(x+20,H);cx.fill()}cx.restore();
+  const fy=floor();cx.fillStyle='#1d3c3a';cx.beginPath();cx.moveTo(0,fy+10);for(let x=0;x<=W;x+=40)cx.lineTo(x,fy+Math.sin(x*.013)*8);cx.lineTo(W,H);cx.lineTo(0,H);cx.fill();
+  cx.fillStyle='#c9b48a';cx.beginPath();cx.moveTo(0,fy+18);for(let x=0;x<=W;x+=30)cx.lineTo(x,fy+14+Math.sin(x*.02+1)*5);cx.lineTo(W,H);cx.lineTo(0,H);cx.fill();
+  for(const p of plants){const sw=Math.sin(t*.02+p.ph)*10;cx.strokeStyle=`hsl(${p.hue} 55% ${p.k?30:38}%)`;cx.lineWidth=p.w;cx.lineCap='round';
+    for(let k=0;k<(p.k?3:1);k++){cx.beginPath();cx.moveTo(p.x+k*7,fy+12);cx.quadraticCurveTo(p.x+k*7+sw*.4,fy-p.h*.5,p.x+k*9+sw,fy-p.h*(1-k*.2));cx.stroke()}}}
+function drawFish(f){const g=f.g,r=10*g.size,carn=g.diet>.62,dir=f.vx<0?-1:1,wag=Math.sin(f.ph)*.35;
+  cx.save();cx.translate(f.x,f.y);cx.scale(dir,1);cx.rotate(cl(f.vy*.3,-.5,.5)*dir);
+  const L=carn?52:62,col=`hsl(${g.hue} 75% ${L}%)`,dark=`hsl(${g.hue} 70% ${L-22}%)`;
+  cx.fillStyle=dark;cx.beginPath();cx.moveTo(-r*.9,0);cx.lineTo(-r*1.8,-r*(.6+g.fin*.4)+wag*r);cx.lineTo(-r*1.6,wag*r*.3);cx.lineTo(-r*1.8,r*(.6+g.fin*.4)+wag*r);cx.fill();
+  cx.beginPath();cx.moveTo(-r*.2,-r*.55);cx.quadraticCurveTo(r*.1,-r*(1+g.fin*.6),r*.5,-r*.5);cx.fill();
+  const bg2=cx.createLinearGradient(0,-r,0,r);bg2.addColorStop(0,col);bg2.addColorStop(1,dark);cx.fillStyle=bg2;
+  cx.beginPath();if(carn){cx.moveTo(r*1.3,0);cx.quadraticCurveTo(r*.4,-r*.85,-r,0);cx.quadraticCurveTo(r*.4,r*.85,r*1.3,0)}else cx.ellipse(0,0,r*1.1,r*.65,0,0,7);cx.fill();
+  if(g.stripes>.45){cx.save();cx.clip();cx.fillStyle='rgba(10,20,30,.28)';for(let k=-1;k<2;k++)cx.fillRect(k*r*.5-r*.08,-r,r*.16,r*2);cx.restore()}
+  cx.fillStyle='rgba(255,255,255,.25)';cx.beginPath();cx.ellipse(r*.1,-r*.3,r*.5,r*.12,0,0,7);cx.fill();
+  cx.fillStyle='#fff';cx.beginPath();cx.arc(r*.6,-r*.12,r*.22,0,7);cx.fill();cx.fillStyle='#071318';cx.beginPath();cx.arc(r*.66,-r*.12,r*.12,0,7);cx.fill();
+  if(carn){cx.fillStyle='#fff';for(let k=0;k<3;k++){cx.beginPath();cx.moveTo(r*(.85+k*.12),r*.12);cx.lineTo(r*(.9+k*.12),r*.28);cx.lineTo(r*(.95+k*.12),r*.1);cx.fill()}}
+  cx.restore();
+  if(sel===f){cx.strokeStyle='#ff7a59';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.arc(f.x,f.y,r*2,0,7);cx.stroke();cx.setLineDash([])}}
+function draw(){bg();
+  cx.fillStyle='#b6f36b';for(const p of food){cx.globalAlpha=.75;cx.fillRect(p.x-1.5,p.y-1.5,3,3)}cx.globalAlpha=1;
+  for(const f of fish)drawFish(f);
+  if(R()<.15)bubbles.push({x:R()*W,y:floor(),r:1+R()*3});cx.strokeStyle='rgba(220,255,255,.45)';cx.lineWidth=1;
+  for(let i=bubbles.length-1;i>=0;i--){const b=bubbles[i];b.y-=.6+b.r*.2;b.x+=Math.sin(b.y*.05)*.3;cx.beginPath();cx.arc(b.x,b.y,b.r,0,7);cx.stroke();if(b.y<0)bubbles.splice(i,1)}
+  const w=sp.clientWidth,h=sp.clientHeight;sx.clearRect(0,0,w,h);if(hist.length>1){const m=Math.max(10,...hist.map(a=>a[0]+a[1]));
+    const line=(fn,c)=>{sx.strokeStyle=c;sx.lineWidth=2;sx.beginPath();hist.forEach((a,i)=>{const x=i/(159)*w,y=h-2-fn(a)/m*(h-4);i?sx.lineTo(x,y):sx.moveTo(x,y)});sx.stroke()};
+    line(a=>a[0]+a[1],'#eaf7f6');line(a=>a[1],'#ff7a59')}}
+const $=id=>document.getElementById(id),card=$('card');
+function stats(){const sp=new Set(fish.map(f=>skey(f.g)));$('sPop').textContent=fish.length;$('sSp').textContent=sp.size;$('sGen').textContent=maxGen;$('sPred').textContent=fish.filter(f=>f.g.diet>.62).length;if(sel)showCard()}
+function bar(n,v){return`<span>${n}</span><i><b style="width:${Math.round(cl(v,0,1)*100)}%"></b></i>`}
+function showCard(){const f=sel,g=f.g;card.hidden=false;
+  card.innerHTML=`<button class="x" id="cx" aria-label="Fechar">✕</button><h2>${sname(g)}</h2><p>${g.diet>.62?'Predador':'Come plâncton'} · geração ${f.gen} · ${Math.round(f.age/60)} s de vida</p><div class="g">${bar('Energia',f.e/(120*g.size))}${bar('Tamanho',(g.size-.45)/1.55)}${bar('Velocidade',(g.speed-.4)/1.6)}${bar('Visão',(g.sense-30)/170)}${bar('Carnívoro',g.diet)}${bar('Listras',g.stripes)}</div>`;
+  $('cx').onclick=closeCard}
+function closeCard(){sel=null;card.hidden=true}
+cv.addEventListener('pointerdown',e=>{const x=e.clientX,y=e.clientY;let hit=null,bd=900;for(const f of fish){const d=(f.x-x)**2+(f.y-y)**2;if(d<bd){bd=d;hit=f}}
+  if(hit){sel=hit;showCard()}else for(let i=0;i<14;i++)food.push({x:x+(R()-.5)*40,y:y+(R()-.5)*20,vy:.15+R()*.1,v:8})});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;document.querySelectorAll('[data-sp]').forEach(o=>o.setAttribute('aria-pressed',o===b))});
+$('pause').onclick=()=>{paused=!paused;$('pause').setAttribute('aria-pressed',paused);$('pause').textContent=paused?'Continuar':'Pausar'};
+$('reset').onclick=()=>seed();
+addEventListener('resize',resize);resize();seed();
+for(let i=0;i<900;i++)step();
+let fr=0;(function loop(){if(!paused)for(let i=0;i<speed;i++)step();draw();if(++fr%15===0)stats();requestAnimationFrame(loop)})();
+}
+</script>
