@@ -5,6 +5,9 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=MedievalSharp&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0d0a08">
+<link rel="icon" href="assets/icon-192.png">
 <header class="hd">
   <h1>Crônicas do Reino</h1>
   <div class="kpi"><b id="kDay">1</b><span>dia</span></div>
@@ -26,3 +29,4 @@
   </aside>
 </main>
 <script src="game.js"></script>
+<script>if("serviceWorker"in navigator&&/^https?:/.test(location.protocol))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
