@@ -174,13 +174,13 @@ function mentorHelp(){
     if(S.shop&&S.shop.length&&(st.gold||0)>=300){let best=null;for(const it of S.shop){const cur=n.gear&&n.gear[it.s],gain=it.p-(cur?cur.p:0);if(gain>0&&it.price*2.5<=st.gold&&(!best||gain>best.g))best={it,g:gain}}
       if(best){const it=best.it;st.gold-=it.price;st.spent=(st.spent||0)+it.price;S.shop=S.shop.filter(x=>x!==it);n.giftDay=S.day;S.bought=(S.bought||0)+1;if(equip(n,it,'Ganhou de '+st.name+':'))parts.push('um item comprado no mercado ('+itemTxt(it)+', '+it.price+' de ouro)')}}
     // item: a cada 3 dias, o espaço mais fraco do novato
-    if(S.day-(n.giftDay||-9)>=3){const ks=['w','a','h','b','r'].sort((a,b)=>((n.gear&&n.gear[a])?n.gear[a].p:0)-((n.gear&&n.gear[b])?n.gear[b].p:0)),sl=ks[0],cur=(n.gear&&n.gear[sl])?n.gear[sl].p:0,cap=Math.max(1,Math.max(...['w','a','h','b','r'].map(k=>GP(st,k)))-1),p=cl(Math.min(cur+1+(R()<.3?1:0),cap),1,10);
+    if(S.day-(n.giftDay||-9)>=3){const ks=['w','a','h','b','r'].sort((a,b)=>((n.gear&&n.gear[a])?n.gear[a].p:0)-((n.gear&&n.gear[b])?n.gear[b].p:0)),sl=ks[0],cur=(n.gear&&n.gear[sl])?n.gear[sl].p:0,cap=Math.min(3,Math.max(1,Math.max(...['w','a','h','b','r'].map(k=>GP(st,k)))-1)),p=cl(Math.min(cur+1+(R()<.3?1:0),cap),1,10);
       if(p>cur){const it=mkItem(sl,p,n.cls,'Presente de '+st.name);n.giftDay=S.day;if(equip(n,it,'Ganhou de '+st.name+':'))parts.push('um item ('+itemTxt(it)+')')}}
     bond(n,st,2.5);n.mentor=st.id;st.mentorOf=n.id;S.mentored=(S.mentored||0)+1;
     mem(n,`${st.name} me ajudou hoje: ${parts.join(', ')}.`);mem(st,`Ajudei ${n.name}, que ainda está começando.`);
     chron('amizade',`${st.name} ajudou o novato ${n.name}${via}: ${parts.join(', ')}.`);levelCheck(n)}}
 function restock(){S.shop=(S.shop||[]).filter(x=>S.day-x.d<=1);const hs=S.heroes.filter(h=>h.alive);if(!hs.length)return;const avg=hs.reduce((a,h)=>a+h.lvl,0)/hs.length;
-  for(let i=0;i<4&&S.shop.length<8;i++){const h=pick(hs),p=cl(1+Math.floor(avg/4)+(R()*3|0)-1,1,8),it=mkItem(pick(['w','a','h','b','r']),p,h.cls,'Mercador');it.d=S.day;it.price=shopPrice(it);S.shop.push(it)}}
+  for(let i=0;i<4&&S.shop.length<8;i++){const h=pick(hs),p=cl(1+Math.floor(avg/7)+(R()<.35?1:0)-(R()<.3?1:0),1,3),it=mkItem(pick(['w','a','h','b','r']),p,h.cls,'Mercador');it.pk=[];it.el='';it.n=itemName(it);it.d=S.day;it.price=shopPrice(it);S.shop.push(it)}}
 function shopBuy(h){if(!S.shop||!S.shop.length)return;let best=null;for(const it of S.shop){const cur=h.gear&&h.gear[it.s];if((h.gold||0)<it.price)continue;const gain=it.p-(cur?cur.p:0);if(gain<=0)continue;if(!best||gain>best.g)best={it,g:gain}}
   if(!best)return;const it=best.it;h.gold-=it.price;h.spent=(h.spent||0)+it.price;S.shop=S.shop.filter(x=>x!==it);S.bought=(S.bought||0)+1;equip(h,it,'Comprou no mercador:');chron('evento',`${h.name} gastou ${it.price} de ouro no mercador e comprou ${itemTxt(it)}.`)}
 function forgeUp(h){if(!h.gear)return false;const ks=Object.keys(h.gear).filter(k=>h.gear[k].p<10).sort((a,b)=>h.gear[a].p-h.gear[b].p);if(!ks.length)return false;const it=h.gear[ks[0]],c=forgeCost(it);if((h.gold||0)<c)return false;h.gold-=c;h.spent=(h.spent||0)+c;it.p++;if(!it.base)it.base=it.n.split(' ')[0];it.n=itemName(it);mem(h,`Pagou ${c} de ouro ao ferreiro e reforçou ${itemTxt(it)}.`);chron('saque',`${h.name} pagou ${c} de ouro ao ferreiro e reforçou ${itemTxt(it)}.`);burst(h.x,h.y-1,'#ffb347',14,.14,.05);if(it.p>=7)ef('pillar',h.x,h.y,RARC[it.p-1],{max:50});return true}
@@ -1194,7 +1194,7 @@ function story(){const hs=S.heroes.filter(h=>h.alive),top=hs.slice().sort((a,b)=
 function hallGet(){try{return JSON.parse(localStorage.getItem('cdr-hall')||'[]')}catch(e){return[]}}
 function hallAdd(h,why){try{const a=hallGet();a.push({n:h.name,c:CLSN[h.cls],l:h.lvl,w:why,t:(h.titles||[]).slice(0,2).join(', '),d:S.day});localStorage.setItem('cdr-hall',JSON.stringify(a.slice(-30)))}catch(e){}}
 function hallHtml(){const a=hallGet();return`<h3>Salão da Fama</h3>`+(a.length?a.slice().reverse().map(x=>`<div class="itemdesc" style="margin:6px 0"><b>${esc(x.n)}</b> <small>${esc(x.c)} nv ${x.l} · ${esc(x.w)}${x.t?' · '+esc(x.t):''} (dia ${x.d})</small></div>`).join(''):'<p class="sub">Heróis que se aposentam como lenda, matam um dragão ou terminam um reino entram aqui e permanecem em reinos futuros.</p>')}
-const VERSION='v45';
+const VERSION='v46';
 function balHtml(){const rows={},add=(c,f)=>{const r=rows[c]||(rows[c]={n:0,m:0,k:0,l:0});f(r)};
   for(const h of S.heroes)if(h.alive)add(h.cls,r=>{r.n++;r.k+=h.kills;r.l+=h.lvl});
   for(const g of S.graves)if(g.cls)add(g.cls,r=>{r.n++;r.m++;r.k+=g.kills||0;r.l+=g.lvl||0});
