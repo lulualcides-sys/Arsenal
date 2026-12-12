@@ -95,3 +95,13 @@ canvas{box-shadow:0 0 0 2px #3a3027,0 10px 30px rgba(0,0,0,.55)}
 .hero-card .skc{border:1px solid var(--edge);border-left:3px solid var(--gold);border-radius:8px;padding:7px 10px;background:rgba(232,182,74,.06);display:flex;flex-direction:column;gap:2px}
 .hero-card .skc b{color:var(--gold);font-size:14px}.hero-card .skc span{font-size:13px;line-height:1.35;opacity:.9}
 .hero-card .dim{display:block;margin-top:10px;color:var(--dim)}
+table.bal{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px}
+table.bal th{color:var(--gold);text-align:left;font-size:11px;letter-spacing:.04em;padding:4px 4px;border-bottom:1px solid var(--edge)}
+table.bal td{padding:4px;border-bottom:1px solid rgba(255,255,255,.05)}
+
+/* celular, acessibilidade */
+canvas#map{touch-action:none}
+@media(max-width:900px){.side::before{content:"";display:block;width:46px;height:4px;border-radius:3px;background:var(--edge);margin:7px auto 0}.tabs{padding-top:4px}}
+body.big{font-size:18px}body.big #panel,body.big .hero-card .lore,body.big ul.log li{font-size:17px}body.big .tabs button{font-size:15px}
+body.cb .hero-card .pb i{background:linear-gradient(90deg,#ff9a2a,#4aa8ff)!important}
+body.cb ul.log li{border-left-width:5px}
