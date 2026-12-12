@@ -231,8 +231,9 @@ function recruit(silent){
   if(!silent)chron('chegada',`${n} (${CLSN[cls].toLowerCase()}, ${trait}) chega à vila em busca de glória.`);
   return h}
 const avgLvl=()=>{const a=S.heroes.filter(h=>h.alive);return a.length?a.reduce((s,h)=>s+h.lvl,0)/a.length:1};
+const HREF=()=>{const l=S.heroes.filter(h=>h.alive).map(h=>h.lvl);return l.length?Math.round((Math.max(...l)*2+l.reduce((a,b)=>a+b,0)/l.length)/3):1},CTGT=c=>Math.min(HREF()+3,Math.round(HREF()*.75+c.lv*.3));
 function spawnMon(c,boss){
-  const kind=boss?c.boss:pick(c.kinds),lvl=(boss?2:0)+c.lv+(R()*2|0)+Math.min(7,Math.floor(S.day/18));
+  const kind=boss?c.boss:pick(c.kinds),lvl=Math.max((boss?2:0)+c.lv+(R()*2|0)+Math.min(7,Math.floor(S.day/18)),CTGT(c)-(R()*2|0)+(boss?2:0));
   const m={id:S.nid++,k:'m',boss:!!boss,kind,name:uname(MN),camp:c.id,lvl,x:c.x+rnd(-2,2),y:c.y+rnd(-2,2),state:'idle',cd:0,mem:[],kills:[],scars:[],loot:[],title:'',grudge:0,hunt:0,huntEnd:0,fleeing:false,fledFrom:{},alive:true,walk:0,fx:-1,wx:c.x,wy:c.y,wt:0};
   if(c.t&&(boss||c.guard)){m.z=c.id;m.x=c.rm.cx+rnd(-2,2);m.y=c.rm.cy+rnd(-1,1)}else solid(m);m.hp=monMax(m);S.mon.push(m);S.nm[m.id]={n:m.name,k:'m'};idx();if(boss&&c.t&&!c.guard){c.guard=1;for(let i=0;i<2;i++){const g=spawnMon(c,false);g.lvl=Math.max(g.lvl,m.lvl-2);g.hp=monMax(g)}c.guard=0}mem(m,`Nasceu ${c.n.replace(/^(as|os|a|o) /,(m,x)=>({a:'na ',o:'no ',as:'nas ',os:'nos '})[x])}.`);return m}
 
@@ -499,6 +500,7 @@ function daily(){
   S.favor=Math.min(5,S.favor+1);
   const alive=S.heroes.filter(h=>h.alive).length;
   const cap=Math.min(7,3+Math.floor(S.day/12));if(alive<3||(alive<cap&&S.day%5===0&&R()<.7))recruit();if(S.legends&&S.heroes.length){const nh=S.heroes[S.heroes.length-1];if(nh.lvl===1&&!nh.legacy){nh.legacy=1;nh.lvl=1+Math.min(4,S.legends);nh.hp=heroMax(nh)}}
+  for(const m of S.mon)if(m.alive&&!m.wb&&m.lvl<CTGT(CAMPS.find(c=>c.id===m.camp)||{lv:1})-1){m.lvl++;if(m.title)chron('sagrado',`${mname(m)} ficou mais forte (nível ${m.lvl}).`)}
   for(const m of S.mon)if(m.alive&&S.day%10===0&&m.lvl<(CAMPS.find(c=>c.id===m.camp)||{lv:1}).lv+3+Math.min(7,Math.floor(S.day/18))){m.lvl++;if(m.title)chron('sagrado',`${mname(m)} ficou mais forte (nível ${m.lvl}).`)}
 
   /* chefe mundial */
