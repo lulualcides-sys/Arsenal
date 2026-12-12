@@ -702,7 +702,8 @@ function route(e,x,y){const a=e.x-RIV(e.y),b=x-RIV(y);if(a*b>=0&&Math.abs(a)>RHW
   if(sa===sb)return[x,y];
   if(Math.abs(e.y-best)<1.3&&Math.abs(e.x-rx)<RHW+3.2)return[rx+sb*3.2,best];
   return[rx+sa*3,best]}
-function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src=src})}
+const SPRQ=(()=>{try{const q=new URLSearchParams(location.search).get('q');if(q)return Math.min(1,Math.max(.4,+q))}catch(e){}return(navigator.deviceMemory||4)>=8?1:.75})();
+function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{let o=i;if(SPRQ<1&&/^[hmv]_/.test(k)){const cs=Math.round(128*SPRQ),c=document.createElement('canvas');c.width=Math.round(i.width/128)*cs;c.height=Math.round(i.height/128)*cs;const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(i,0,0,c.width,c.height);c.cs=cs;o=c}IMG[k]=o;r()};i.onerror=()=>r();i.src=src})}
 const LOOKT=[0,1,2,2,3,4,4],ATKN={cacador:13,bardo:6,bruxo:7,cavaleiro:6,xama:7,guerreiro:6,clerigo:6,ladino:6,arqueiro:13,maga:7,barbaro:6,paladino:6,druida:7,monge:6},MATK={esqueleto_arq:13,goblin_arq:13,orc_arq:13,bandido_arq:13,cultista:7,esqueleto_mago:7,orc_xama:7,goblin_xama:7,bruxa:7,necromante:7};
 function heroLook(h){return`h_${SPRC[h.cls]||h.cls}_${LOOKT[Math.min(7,tier(h))-1]}_${h.id%6}`}
 function T(g,img,c,r,x,y,w,h){g.drawImage(img,c*16,r*16,16,16,x,y,w||16,h||16)}
@@ -993,25 +994,27 @@ function drawTree(g,t){const tw=IMG.town;if(!tw)return;if(t.v<2){const X=t.x*sc,
 const X=t.x*sc,Y=t.y*sc,u=sc*1.7*t.sz;g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(X,Y,u*.42,u*.16,0,0,7);g.fill();
   const sp=(c,r,dx,dy,w,h)=>g.drawImage(tw,c*16,r*16,16,16,dx,dy,w,h);
   if(t.v<2){const c=t.v?3:4;sp(c,0,X-u/2,Y-2*u,u,u);sp(c,1,X-u/2,Y-u,u,u)}else if(t.v===2){sp(4,2,X-u*.45,Y-u*.9,u*.9,u*.9)}else if(t.v===3){sp(3,2,X-u*.45,Y-u*.9,u*.9,u*.9)}else if(t.v===5){g.strokeStyle='#2b1d16';g.lineCap='round';g.lineWidth=Math.max(2,u*.09);g.beginPath();g.moveTo(X,Y);g.lineTo(X,Y-u*1.05);g.moveTo(X,Y-u*.55);g.lineTo(X-u*.32,Y-u*.9);g.moveTo(X,Y-u*.75);g.lineTo(X+u*.3,Y-u*1.15);g.moveTo(X,Y-u*.9);g.lineTo(X-u*.12,Y-u*1.3);g.moveTo(X-u*.2,Y-u*.75);g.lineTo(X-u*.45,Y-u*.78);g.stroke();g.strokeStyle='#4a3326';g.lineWidth=Math.max(1,u*.03);g.beginPath();g.moveTo(X+u*.03,Y);g.lineTo(X+u*.03,Y-u*1);g.stroke()}else if(t.v===6){const im=snowPine();g.drawImage(im,0,0,16,32,X-u/2,Y-2*u,u,2*u)}else sp(5,0,X-u*.4,Y-u*.75,u*.8,u*.8)}
-const REQ={};function ensure(n){if(!REQ[n]){REQ[n]=1;loadImg(n,`assets/spr/${n}.png`)}return IMG[n]}
+const REQ={},USED={};function ensure(n){if(!REQ[n]){REQ[n]=1;loadImg(n,`assets/spr/${n}.png`)}return IMG[n]}
+/* libera folhas de sprite sem uso (cada uma ocupa ~7 MB decodificada) para não estourar a memória em celulares e navegadores leves */
+setInterval(()=>{const now=performance.now(),ks=Object.keys(IMG).filter(k=>/^[hmv]_/.test(k));if(ks.length<=36)return;ks.sort((x,y)=>(USED[x]||0)-(USED[y]||0));for(const k of ks.slice(0,ks.length-36)){if(now-(USED[k]||0)>3000){delete IMG[k];delete REQ[k]}}},2500);
 const BORN=new WeakMap();
 function drawSpr(g,name,e,scale,flash){
-  const im=IMG[name]||ensure(name);if(!im)return false;const D=sc*4.6*scale,mv=e.lw!==e.walk;e.lw=e.walk;
+  const im=IMG[name]||ensure(name);if(!im)return false;const Q=im.cs||128;USED[name]=performance.now();const D=sc*4.6*scale,mv=e.lw!==e.walk;e.lw=e.walk;
   const dir=e.dir===undefined?2:e.dir;let row,fr;
   if(e.atkT>0){const n=e.k==='h'?ATKN[e.cls]:(MATK[e.kind]||6),p=1-e.atkT/22;row=4+dir;fr=Math.min(n-1,Math.floor(p*n))}
   else{row=dir;fr=mv?1+Math.floor((e.sd||0)*7.5)%8:0}
   if(e.atkT>0)e.atkT--;
-  if(!(fr>=0)||(fr+1)*128>im.width)fr=0;if(!(row>=0)||(row+1)*128>im.height)row=Math.min(3,Math.max(0,dir|0));
+  if(!(fr>=0)||(fr+1)*Q>im.width)fr=0;if(!(row>=0)||(row+1)*Q>im.height)row=Math.min(3,Math.max(0,dir|0));
   const T=performance.now()/1000,ph=(e.id||0)*1.7;let ox=0,oy=0,rot=0,sx=1,sy=1,src=im,fl=false;
   let bn=BORN.get(e);if(bn===undefined){bn=performance.now();BORN.set(e,bn)}const age=(performance.now()-bn)/1000;
   if(e.hurt>0){const k=e.hurt/7;e.hurt--;ox=(e.kdx||0)*sc*.34*k+(e.hurt%2?1:-1)*sc*.025;oy=-Math.sin(k*Math.PI)*sc*.1;rot=(e.kdx||0)*.14*k;sx=1+.12*k;sy=1-.12*k;
-    if(!FLASH){FLASH=document.createElement('canvas');FLASH.width=FLASH.height=128}const f=FLASH.getContext('2d');f.globalCompositeOperation='source-over';f.clearRect(0,0,128,128);f.drawImage(im,fr*128,row*128,128,128,0,0,128,128);f.globalCompositeOperation='source-atop';f.fillStyle='rgba(255,70,70,.55)';f.fillRect(0,0,128,128);src=FLASH;fl=true}
+    if(!FLASH){FLASH=document.createElement('canvas');FLASH.width=FLASH.height=Q}const f=FLASH.getContext('2d');f.globalCompositeOperation='source-over';f.clearRect(0,0,Q,Q);f.drawImage(im,fr*Q,row*Q,Q,Q,0,0,Q,Q);f.globalCompositeOperation='source-atop';f.fillStyle='rgba(255,70,70,.55)';f.fillRect(0,0,Q,Q);src=FLASH;fl=true}
   else if(e.atkT>0){const p=1-e.atkT/22,lunge=Math.sin(Math.min(1,p*1.7)*Math.PI)*(p<.65?1:.35),dv=[[0,-1],[-1,0],[0,1],[1,0]][dir];ox=dv[0]*sc*.3*lunge;oy=dv[1]*sc*.22*lunge;sy=1-.07*lunge;sx=1+.07*lunge}
   else if(mv){if(R()<.045)PART.push({x:e.x+rnd(-.15,.15),y:e.y-.05,vx:rnd(-.01,.01),vy:-.012,ttl:16,max:16,c:'#b8a888',s:.1});const w=(e.sd||0)*7.5*Math.PI*.5;oy=-Math.abs(Math.sin(w))*sc*.09;rot=Math.sin(w)*.04*(e.fx||1)}
   else{const b=Math.sin(T*2.1+ph);sy=1+b*.02;sx=1-b*.012}
   let al=1;if(age<.45){const k=age/.45;al=k;sy*=.75+.25*k;oy-=(1-k)*sc*.25}
   g.save();if(al<1)g.globalAlpha=al;g.translate(e.x*sc+ox,e.y*sc+oy);if(rot)g.rotate(rot);g.scale(Math.min(1.4,Math.max(.6,sx||1)),Math.min(1.4,Math.max(.6,sy||1)));
-  if(fl)g.drawImage(src,0,0,128,128,-D/2,-D*.7,D,D);else g.drawImage(src,fr*128,row*128,128,128,-D/2,-D*.7,D,D);g.restore();return true}
+  if(fl)g.drawImage(src,0,0,Q,Q,-D/2,-D*.7,D,D);else g.drawImage(src,fr*Q,row*Q,Q,Q,-D/2,-D*.7,D,D);g.restore();return true}
 function drawHero(g,h){
   const x=h.x*sc,y=h.y*sc;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(x,y,sc*.5,sc*.2,0,0,7);g.fill();
   if(TINT[h.cls])g.filter=TINT[h.cls];drawSpr(g,heroLook(h),h,1);if(TINT[h.cls])g.filter='none';if(h.hp<heroMax(h)*.98||sel===h.id)bar(g,x,y-sc*2.9,sc*.17,h.hp/heroMax(h),'#7ddc8f')}
@@ -1104,7 +1107,7 @@ function drawAmbient(g,dk){const t=performance.now()/1000;g.save();
     g.globalAlpha=1;g.globalCompositeOperation='source-over';if(R()<.03+lvl*.012)PART.push({x:h.x+rnd(-.5,.5),y:h.y-rnd(0,.4),vx:0,vy:-.04,ttl:36,max:36,c:col,s:.1})}
   g.restore()}
 function drawEffects(g){
-  for(const d of DYING){const im=IMG[d.look];if(!im)continue;const D=sc*4.6*d.z,k=Math.min(1,d.t/18),al=d.t<40?1:Math.max(0,1-(d.t-40)/30);g.save();g.globalAlpha=al;g.translate(d.x*sc,d.y*sc-D*.0);g.rotate(k*1.45*(d.dir===3?-1:1));g.drawImage(im,0,d.dir*128,128,128,-D/2,-D*.7,D,D);g.restore()}
+  for(const d of DYING){const im=IMG[d.look];if(!im)continue;const D=sc*4.6*d.z,k=Math.min(1,d.t/18),al=d.t<40?1:Math.max(0,1-(d.t-40)/30);g.save();g.globalAlpha=al;g.translate(d.x*sc,d.y*sc-D*.0);g.rotate(k*1.45*(d.dir===3?-1:1));{const Q=im.cs||128;g.drawImage(im,0,d.dir*Q,Q,Q,-D/2,-D*.7,D,D)};g.restore()}
   for(const q of PROJ){const k=Math.min(1,q.t/q.dur),x=q.sx+(q.ex-q.sx)*k,y=q.sy+(q.ey-q.sy)*k-Math.sin(k*Math.PI)*(q.kind==='arrow'?.5:.15);
     if(q.kind==='arrow'){const ang=Math.atan2(q.ey-q.sy-Math.cos(k*Math.PI)*.5*Math.PI/ (q.dur/ q.dur)*0,q.ex-q.sx);g.save();g.translate(x*sc,y*sc);g.rotate(ang);g.fillStyle='#e8d8a0';g.fillRect(-sc*.7,-sc*.04,sc*.8,sc*.08);g.fillStyle='#cfd2dc';g.fillRect(sc*.1,-sc*.09,sc*.22,sc*.18);g.restore()}
     else if(q.kind==='bolt'){g.strokeStyle='#fff';g.lineWidth=Math.max(2,sc*.2);g.shadowColor='#bfe0ff';g.shadowBlur=sc;g.beginPath();let px=q.ex,py=q.sy;g.moveTo(px*sc,py*sc);for(let i=1;i<=6;i++){px=q.ex+(R()-.5)*1.2*(i<6?1:0);py=q.sy+(q.ey-q.sy)*i/6;g.lineTo(px*sc,py*sc)}g.stroke();g.shadowBlur=0;g.fillStyle='rgba(255,255,255,.35)';g.fillRect(VX0*sc,VY0*sc,VW*sc,VH*sc)}
@@ -1232,7 +1235,7 @@ function story(){const hs=S.heroes.filter(h=>h.alive),top=hs.slice().sort((a,b)=
 function hallGet(){try{return JSON.parse(localStorage.getItem('cdr-hall')||'[]')}catch(e){return[]}}
 function hallAdd(h,why){try{const a=hallGet();a.push({n:h.name,c:CLSN[h.cls],l:h.lvl,w:why,t:(h.titles||[]).slice(0,2).join(', '),d:S.day});localStorage.setItem('cdr-hall',JSON.stringify(a.slice(-30)))}catch(e){}}
 function hallHtml(){const a=hallGet();return`<h3>Salão da Fama</h3>`+(a.length?a.slice().reverse().map(x=>`<div class="itemdesc" style="margin:6px 0"><b>${esc(x.n)}</b> <small>${esc(x.c)} nv ${x.l} · ${esc(x.w)}${x.t?' · '+esc(x.t):''} (dia ${x.d})</small></div>`).join(''):'<p class="sub">Heróis que se aposentam como lenda, matam um dragão ou terminam um reino entram aqui e permanecem em reinos futuros.</p>')}
-const VERSION='v48';
+const VERSION='v49';
 function balHtml(){const rows={},add=(c,f)=>{const r=rows[c]||(rows[c]={n:0,m:0,k:0,l:0});f(r)};
   for(const h of S.heroes)if(h.alive)add(h.cls,r=>{r.n++;r.k+=h.kills;r.l+=h.lvl});
   for(const g of S.graves)if(g.cls)add(g.cls,r=>{r.n++;r.m++;r.k+=g.kills||0;r.l+=g.lvl||0});
@@ -1320,7 +1323,7 @@ function save(){if(saving)return;saving=true;let j;try{S.savedAt=Date.now();j=JS
   idbPut(KEY,j).catch(()=>{try{localStorage.setItem(KEY,j)}catch(e){}}).finally(()=>{saving=false})}
 function load(){try{const j=JSON.parse(SAVED||localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.heroes)&&Array.isArray(j.mon)&&j.heroes.length){S=j;if(!S.vill||!S.vill.length){idx();initVill()}else if(S.vill.length<VR.length){idx();initVill(S.vill.length)}idx();return true}}catch(e){}return false}
 addEventListener('resize',resize);
-window.__inOB=(x,y)=>inOB(x,y);window.__rpg={spawnDragon,ef,RAINY,get BUB(){return BUB},clr:()=>{BUB.length=0},PICK,equip,mkItem,S:()=>S,step,god,fresh,recruit,E,speed:v=>speed=v,select:id=>{sel=id}};
+window.__inOB=(x,y)=>inOB(x,y);window.__rpg={IMGN:()=>Object.keys(IMG).filter(k=>/^[hmv]_/.test(k)).length,spawnDragon,ef,RAINY,get BUB(){return BUB},clr:()=>{BUB.length=0},PICK,equip,mkItem,S:()=>S,step,god,fresh,recruit,E,speed:v=>speed=v,select:id=>{sel=id}};
 const jobs=[loadImg('town','assets/town.png'),loadImg('dungeon','assets/dungeon.png')];
 Promise.all(jobs).then(()=>idbGet(KEY)).then(v=>{SAVED=v}).then(()=>new Promise(r=>setTimeout(r,80))).then(()=>{try{buildTerrain();buildUnder();buildBlk();window.__ready=true;
 if(!load())fresh();
