@@ -157,6 +157,42 @@ def make_look(rnd, cls, tier, sx=None):
         if tier >= 2: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', metal))
         if tier >= 3: ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', 'tan'))
         if tier >= 4: ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', 'orange')); ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', 'orange'))
+    elif cls == 'cacador':
+        atk = 'shoot'
+        ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', rnd.choice(['brown', 'walnut', 'tan'])))
+        ly.append(W(120, 'hat/pirate/tricorne/adult/{a}.png', 'cloth', rnd.choice(['brown', 'walnut', 'forest']))) if tier >= 2 else ly.append(W(120, 'hat/cloth/leather_cap/adult/{a}.png', 'cloth', 'brown'))
+        if tier >= 3: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', metal))
+        ly.append(W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'forest')); ly.append(W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'forest'))
+        ly += bow(['normal', 'recurve', 'recurve', 'great', 'great'][tier], ['dark'] * 5 if False else 'dark')
+    elif cls == 'bardo':
+        if sx == 'male': ly.append(W(36, 'torso/clothes/vest/male/{a}.png', 'cloth', rnd.choice(['purple', 'maroon', 'teal', 'orange'])))
+        ly.append(W(120, 'hat/pirate/cavalier/adult/{a}.png', 'cloth', rnd.choice(['red', 'purple', 'teal', 'navy'])))
+        if tier >= 2: ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', c1)); ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', c1))
+        ly += swordx_layers('iron' if tier < 2 else 'steel' if tier < 4 else 'gold')
+    elif cls == 'bruxo':
+        atk = 'spellcast'
+        ly = [l for l in ly if l[0] != 35]
+        ly.append(W(35, f'torso/clothes/longsleeve/longsleeve/{sx}/{{a}}.png', 'cloth', rnd.choice(['black', 'charcoal', 'maroon'])))
+        ly.append(W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', rnd.choice(['black', 'purple', 'charcoal'])))
+        ly.append(W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'black')); ly.append(W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'black'))
+        if tier >= 3: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', 'iron'))
+        ly += stf()
+    elif cls == 'cavaleiro':
+        metal = ['steel', 'steel', 'steel', 'gold', 'gold'][tier]
+        ly.append(W(60, f'torso/armour/plate/{sx}/{{a}}.png', 'metal', metal)); ly.append(W(75, f'shoulders/pauldrons/{th}/{{a}}.png', 'metal', metal))
+        ly.append(W(30, f'legs/armour/plate/{th}/{{a}}.png', 'metal', metal))
+        ly.append(W(120, f'hat/helmet/{["bascinet","armet","armet","greathelm","maximus"][tier]}/{sx if tier>=3 else "adult"}/{{a}}.png', 'metal', metal))
+        ly.append(W(130, 'shield/heater/original/wood/fg/{a}.png'))
+        if tier >= 2: ly.append(W(150, 'hat/accessory/plumage/adult/{a}.png', 'cloth', rnd.choice(['red', 'blue', 'white'])))
+        ly.append(W(5, 'cape/solid/bg/{a}.png', 'cloth', 'maroon')); ly.append(W(80, 'cape/solid/fg/{a}.png', 'cloth', 'maroon'))
+        ly += swordx_layers(metal)
+    elif cls == 'xama':
+        atk = 'spellcast'
+        ly.append(W(60, f'torso/armour/leather/{sx}/{{a}}.png', 'cloth', rnd.choice(['tan', 'brown', 'orange'])))
+        ly.append(W(120, 'hat/accessory/horns_short/adult/{a}.png', 'body', 'bone')) if tier >= 1 else None
+        if tier >= 2: ly.append(W(75, f'shoulders/epaulets/{th}/{{a}}.png', 'metal', 'bronze'))
+        ly.append(W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'tan')); ly.append(W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'tan'))
+        ly += stf()
     return ly, atk
 def swordx_layers(m):
     return [W(140, f'weapon/sword/arming/universal/fg/{{a}}/{m}.png', 'metal'), W(9, f'weapon/sword/arming/universal/bg/{{a}}/{m}.png', 'metal')]
@@ -206,6 +242,7 @@ NEWMON = {
  'assassino': ([W(10, 'body/bodies/male/{a}.png', 'body', 'taupe'), W(11, 'head/heads/human/male/{a}.png', 'body', 'taupe'), W(60, 'torso/armour/leather/male/{a}.png', 'cloth', 'black'), W(20, 'legs/pants/male/{a}.png', 'cloth', 'black'), W(25, 'feet/boots/basic/male/{a}.png', 'cloth', 'black'), W(120, 'hat/cloth/hood/adult/{a}.png', 'cloth', 'black'), W(80, 'cape/tattered/fg/{a}.png', 'cloth', 'charcoal'), W(5, 'cape/tattered/bg/{a}.png', 'cloth', 'charcoal')] + swordx_layers('steel'), 'slash'),
 }
 NEWCLS = ['druida', 'monge']
+CLS5 = ['cacador', 'bardo', 'bruxo', 'cavaleiro', 'xama']
 ALLCLS = ['guerreiro', 'clerigo', 'arqueiro', 'maga', 'ladino', 'barbaro', 'paladino'] + NEWCLS
 VARMON = {
  'bruxa': ([W(10, 'body/bodies/female/{a}.png', 'body', 'olive'), W(11, 'head/heads/human/female/{a}.png', 'body', 'olive'), W(110, 'hair/long/adult/{a}.png', 'hair', 'gray'), W(35, 'torso/clothes/longsleeve/longsleeve/female/{a}.png', 'cloth', 'purple'), W(20, 'legs/pants/thin/{a}.png', 'cloth', 'black'), W(120, 'hat/magic/wizard/base/adult/{a}.png', 'cloth', 'purple'), W(80, 'cape/solid/fg/{a}.png', 'cloth', 'black'), W(5, 'cape/solid/bg/{a}.png', 'cloth', 'black')] + stf(), 'spellcast'),
@@ -231,9 +268,17 @@ def main():
         # espada: caminhar usa /walk/ ; atacar usa attack_slash. Filtramos por animacao via load() None quando ausente.
         sheet = bake(layers, atk); sheet.save(f'{OUT}/{name}.png', optimize=True)
         return atk
-    MODE = os.environ.get('ONLY'); ONLY = MODE in ('new', 'var')
+    MODE = os.environ.get('ONLY'); ONLY = MODE in ('new', 'var', 'cls5')
     meta = json.load(open(f'{OUT}/meta.json')) if ONLY and os.path.exists(f'{OUT}/meta.json') else meta
-    if MODE == 'var':
+    if MODE == 'cls5':
+        rv = random.Random(555)
+        for cls in CLS5:
+            for tier in range(5):
+                for v in range(6):
+                    ly, atk = make_look(rv, cls, tier)
+                    run(f'h_{cls}_{tier}_{v}', ly, atk)
+            meta['heroes'][cls] = {'atk': atk, 'n': 6}
+    elif MODE == 'var':
         rv = random.Random(900)
         for cls in ALLCLS:
             for tier in range(5):
@@ -250,9 +295,9 @@ def main():
                 ly, atk = make_look(rnd, cls, tier)
                 run(f'h_{cls}_{tier}_{v}', ly, atk)
         meta['heroes'][cls] = {'atk': atk, 'n': 3}
-      for k, (ly, atk) in (NEWMON if ONLY else {**MON, **NEWMON}).items():
+      for k, (ly, atk) in ({} if MODE == 'cls5' else NEWMON if ONLY else {**MON, **NEWMON}).items():
         run(f'm_{k}', ly, atk)
-      for i in (range(10, 16) if ONLY else range(16)):
+      for i in (range(10, 16) if MODE == 'new' else [] if MODE == 'cls5' else range(16)):
         run(f'v_{i}', vill(i, random.Random(100 + i) if i >= 10 else rnd), 'slash')
     json.dump(meta, open(f'{OUT}/meta.json', 'w'))
     # creditos
