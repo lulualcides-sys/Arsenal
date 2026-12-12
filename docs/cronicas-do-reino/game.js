@@ -128,7 +128,7 @@ const TRD={corajoso:'Só foge abaixo de 15% de vida e costuma buscar vingança c
 function heroStats(e){const c=CLS[e.cls],df=c.def*(1+.1*(tier(e)-1))*(1+.07*(GP(e,'a')+GP(e,'h')))*(1+.12*(e.lvl-1)),need=Math.round(34*e.lvl*(1+e.lvl/3.5)),mx=heroMax(e);
   const T=(ic,a,b)=>`<div class="tile"><span class="ti">${ic}</span><small>${a}</small><b>${b}</b></div>`,bar=(v,col)=>`<div class="pb"><i style="width:${Math.round(cl(v,0,1)*100)}%;background:${col}"></i></div>`;
   const role=c.rng>=6?'Longo alcance':c.rng>=2.4?'Médio alcance':'Corpo a corpo';
-  const sk=(SKS[e.cls]||[]).map(x=>`<div class="skc"><b>${esc(x.n)}</b><span>${esc(x.d)}</span></div>`).join('');
+  const sk=(SKS[e.cls]||[]).map(x=>`<div class="skc${x.u?' ult':''}"><b>${x.u?'★ ':''}${esc(x.n)}</b><span>${esc(x.d)}</span></div>`).join('');
   const gl=e.goal&&GOALS.find(x=>x.t===e.goal.t),si=setInfo(e);
   const tr=TRD[e.trait]||'';
   return `<div class="hero-card"><div class="chips"><span class="chip cls" style="--cc:${c.col}">${esc(CLSN[e.cls])}</span><span class="chip">${role}</span><span class="chip">${esc(e.trait)}</span>${si.name?`<span class="chip set">${esc(si.name)} +${Math.round(si.bonus*100)}%</span>`:''}</div>
@@ -472,7 +472,7 @@ function chooseTarget(h){
 const inVil=e=>dist(e,VIL)<VIL.r;
 const ST=[{n:'a taverna',x:-4.7,y:-2.4,heal:1.8},{n:'a taverna',x:-6.5,y:-2.2,heal:1.8},{n:'a forja',x:-13.6,y:4.6,heal:1},{n:'o mercado',x:-6.5,y:2.8,heal:1},{n:'o mercado',x:5.5,y:2.8,heal:1},{n:'o poço',x:0,y:1.8,heal:1.2}];
 function heroTick(h){
-  const c=CLS[h.cls],mx=heroMax(h);if(h.cd>0)h.cd--;if(h.skc){if(h.skc[0]>0)h.skc[0]--;if(h.skc[1]>0)h.skc[1]--}
+  const c=CLS[h.cls],mx=heroMax(h);if(h.cd>0)h.cd--;if(h.skc){for(let i=0;i<3;i++)if(h.skc[i]>0)h.skc[i]--}
   let near=null,nd=99;for(const m of S.mon)if(m.alive){const d=dist(h,m);if(d<nd){nd=d;near=m}}
   if(h.state==='rest'){
     if(h.stn===undefined||h.stn<0||(S.tick+h.id*37)%1100===0)h.stn=R()*ST.length|0;const st=ST[h.stn];
@@ -500,20 +500,20 @@ function heroTick(h){
     if(h.pot>0&&h.hp<heroMax(h)*.35){h.pot--;h.hp=Math.min(heroMax(h),h.hp+heroMax(h)*.45);FX.push({x:h.x,y:h.y-2.4,t:'Poção! +'+Math.round(heroMax(h)*.45),ttl:50,c:'#ff9ad0'});ef('heal',h.x,h.y,'#ff9ad0',{max:30});ef('ring',h.x,h.y,'#ff9ad0',{max:24,r:1.6});mem(h,'Bebeu uma poção no meio da luta e se salvou.');S.potUse=(S.potUse||0)+1}
     if(h.cd<=0){if(!skill(h,t))hit(h,t)}}}
 const SKS={
- guerreiro:[{n:'Golpe giratório',d:'2+ inimigos colados: acerta todos ao redor.'},{n:'Brado de guerra',d:'Aliados próximos ganham +35% de ataque quando o grupo luta.'}],
- arqueiro:[{n:'Chuva de flechas',d:'3+ inimigos juntos: atinge até 5 alvos.'},{n:'Tiro certeiro',d:'Contra chefe ou inimigo famoso: três flechas em sequência.'}],
- maga:[{n:'Meteoro',d:'Grupo de 3+, chefe ou dragão: dano dobrado em área.'},{n:'Nova de gelo',d:'Abaixo de 50% de vida com inimigos colados: atordoa todos ao redor.'}],
- clerigo:[{n:'Prece coletiva',d:'2+ aliados feridos: cura todos os próximos.'},{n:'Luz purificadora',d:'Contra mortos-vivos ou chefes: golpe sagrado duplo.'}],
- barbaro:[{n:'Fúria',d:'Abaixo de 65% de vida: +35% de ataque por alguns segundos.'},{n:'Grito aterrador',d:'3+ inimigos por perto: todos hesitam por um instante.'}],
- paladino:[{n:'Escudo sagrado',d:'Abaixo de 55% de vida: recebe metade do dano.'},{n:'Julgamento',d:'Contra chefes e criaturas sombrias: três golpes sagrados.'}],
- ladino:[{n:'Golpe sombrio',d:'Alvo com vida cheia: três golpes seguidos.'},{n:'Bomba de fumaça',d:'Abaixo de 40% de vida: atordoa quem está colado e reduz o dano recebido.'}],
- druida:[{n:'Espinhos',d:'2+ inimigos: acerta todos e os deixa atordoados.'},{n:'Tempestade',d:'Grupo de 3+: dois golpes em todos ao redor.'}],
- monge:[{n:'Rajada de socos',d:'Alvo com vida alta: quatro golpes rápidos.'},{n:'Palma explosiva',d:'2+ inimigos: onda que acerta e atordoa todos.'}],
- cacador:[{n:'Armadilha',d:'Prende o alvo e quem está colado nele.'},{n:'Marca da presa',d:'Contra chefe ou inimigo famoso: dois tiros extras.'}],
- bardo:[{n:'Canção de guerra',d:'Aliados próximos ganham +35% de ataque.'},{n:'Acorde dissonante',d:'2+ inimigos: atordoa todos num raio curto.'}],
- bruxo:[{n:'Drenar vida',d:'Abaixo de 70% de vida: dois golpes e recupera vida.'},{n:'Maldição',d:'Chefe ou grupo de 3+: golpe e atordoamento em área.'}],
- cavaleiro:[{n:'Investida',d:'Alvo com vida alta: dois golpes e atordoa o alvo.'},{n:'Baluarte',d:'Abaixo de 50% de vida: protege você e aliados próximos (metade do dano).'}],
- xama:[{n:'Totem de cura',d:'Aliado abaixo de 65% de vida: cura todos os próximos.'},{n:'Relâmpago',d:'2+ inimigos: dois golpes em todos ao redor.'}]};
+ guerreiro:[{n:'Golpe giratório',d:'2+ inimigos colados: acerta todos ao redor.'},{n:'Brado de guerra',d:'Aliados próximos ganham +35% de ataque quando o grupo luta.'},{n:"Tormenta de aço",d:"Nível 8: gira a lâmina em fúria, golpeando todos ao redor várias vezes.",u:1}],
+ arqueiro:[{n:'Chuva de flechas',d:'3+ inimigos juntos: atinge até 5 alvos.'},{n:'Tiro certeiro',d:'Contra chefe ou inimigo famoso: três flechas em sequência.'},{n:"Chuva do céu",d:"Nível 8: uma saraivada de flechas cobre uma grande área.",u:1}],
+ maga:[{n:'Meteoro',d:'Grupo de 3+, chefe ou dragão: dano dobrado em área.'},{n:'Nova de gelo',d:'Abaixo de 50% de vida com inimigos colados: atordoa todos ao redor.'},{n:"Meteoro ancestral",d:"Nível 8: um meteoro cai sobre o alvo e devasta o grupo inteiro.",u:1}],
+ clerigo:[{n:'Prece coletiva',d:'2+ aliados feridos: cura todos os próximos.'},{n:'Luz purificadora',d:'Contra mortos-vivos ou chefes: golpe sagrado duplo.'},{n:"Luz divina",d:"Nível 8: onda sagrada que cura 40% da vida de todos os aliados próximos.",u:1}],
+ barbaro:[{n:'Fúria',d:'Abaixo de 65% de vida: +35% de ataque por alguns segundos.'},{n:'Grito aterrador',d:'3+ inimigos por perto: todos hesitam por um instante.'},{n:"Fúria sanguinária",d:"Nível 8: cura 25% da vida e ataca com +35% por muito tempo.",u:1}],
+ paladino:[{n:'Escudo sagrado',d:'Abaixo de 55% de vida: recebe metade do dano.'},{n:'Julgamento',d:'Contra chefes e criaturas sombrias: três golpes sagrados.'},{n:"Aura sagrada",d:"Nível 8: aliados próximos curam 20% e recebem metade do dano.",u:1}],
+ ladino:[{n:'Golpe sombrio',d:'Alvo com vida cheia: três golpes seguidos.'},{n:'Bomba de fumaça',d:'Abaixo de 40% de vida: atordoa quem está colado e reduz o dano recebido.'},{n:"Dança das lâminas",d:"Nível 8: cinco golpes cruzados em sequência no alvo.",u:1}],
+ druida:[{n:'Espinhos',d:'2+ inimigos: acerta todos e os deixa atordoados.'},{n:'Tempestade',d:'Grupo de 3+: dois golpes em todos ao redor.'},{n:"Despertar da floresta",d:"Nível 8: raízes prendem inimigos e a natureza cura os aliados.",u:1}],
+ monge:[{n:'Rajada de socos',d:'Alvo com vida alta: quatro golpes rápidos.'},{n:'Palma explosiva',d:'2+ inimigos: onda que acerta e atordoa todos.'},{n:"Mil punhos",d:"Nível 8: seis golpes relâmpago contra o alvo.",u:1}],
+ cacador:[{n:'Armadilha',d:'Prende o alvo e quem está colado nele.'},{n:'Marca da presa',d:'Contra chefe ou inimigo famoso: dois tiros extras.'},{n:"Disparo mortal",d:"Nível 8: tiro perfurante contra chefes e inimigos famosos.",u:1}],
+ bardo:[{n:'Canção de guerra',d:'Aliados próximos ganham +35% de ataque.'},{n:'Acorde dissonante',d:'2+ inimigos: atordoa todos num raio curto.'},{n:"Canção épica",d:"Nível 8: aliados próximos ganham ataque e proteção; notas enchem o ar.",u:1}],
+ bruxo:[{n:'Drenar vida',d:'Abaixo de 70% de vida: dois golpes e recupera vida.'},{n:'Maldição',d:'Chefe ou grupo de 3+: golpe e atordoamento em área.'},{n:"Colheita de almas",d:"Nível 8: golpeia em área e recupera 30% da vida.",u:1}],
+ cavaleiro:[{n:'Investida',d:'Alvo com vida alta: dois golpes e atordoa o alvo.'},{n:'Baluarte',d:'Abaixo de 50% de vida: protege você e aliados próximos (metade do dano).'},{n:"Carga devastadora",d:"Nível 8: abala o chão, golpeia e atordoa todos num raio amplo.",u:1}],
+ xama:[{n:'Totem de cura',d:'Aliado abaixo de 65% de vida: cura todos os próximos.'},{n:'Relâmpago',d:'2+ inimigos: dois golpes em todos ao redor.'},{n:"Tempestade de raios",d:"Nível 8: raios saltam entre vários inimigos e os atordoam.",u:1}]};
 function near(x,y,r){return S.mon.filter(m=>m.alive&&Math.hypot(m.x-x,m.y-y)<r)}
 const stun=(m,n)=>{m.cd=Math.max(m.cd||0,n)},allies=(h,r)=>S.heroes.filter(o=>o.alive&&Math.hypot(o.x-h.x,o.y-h.y)<r);
 function skfx(h,i){FX.push({x:h.x,y:h.y-2.9,t:SKS[h.cls][i].n,ttl:46,c:'#ffe9a0'});S.skUse=(S.skUse||0)+1}
@@ -546,6 +546,21 @@ const SKR={
   (h,t,g,hp)=>{if(hp<.5){const al=allies(h,4);for(const o of al.concat(h))o.shield=S.tick+220;ef('ring',h.x,h.y,'#9fc0ff',{max:34,r:4});return 1300}}],
  xama:[(h)=>{const al=allies(h,6).filter(o=>o.hp<heroMax(o)*.65);if(al.length){for(const o of allies(h,6)){o.hp=Math.min(heroMax(o),o.hp+heroMax(o)*.2);FX.push({x:o.x,y:o.y-1.8,t:'+',ttl:40,c:'#8fffd0'})}ef('ring',h.x,h.y,'#5affd0',{max:34,r:3.5});return 1000}},
   (h,t,g)=>{if(g.length>=2){ef('pillar',t.x,t.y,'#bfe8ff',{max:44});for(const m of g.slice(0,5)){hit(h,m);hit(h,m)}return 800}}]};
+const UL=h=>h.lvl>=8,BIG=t=>t.boss||t.wb||t.title,CD=2400,HEALA=(h,r,f)=>{for(const o of allies(h,r)){o.hp=Math.min(heroMax(o),o.hp+heroMax(o)*f);ef('heal',o.x,o.y,'#9fffb0',{max:30})}};
+SKR.guerreiro.push((h,t,g)=>{if(UL(h)&&(g.length>=3||BIG(t))){SHAKE=Math.max(SHAKE,9);ef('nova',h.x,h.y,'#ffd27a',{max:26,r:4});for(let i=0;i<3;i++)ef('slash',h.x,h.y-.6,'#fff',{max:14+i*3,ang:i*2.1});for(const m of near(h.x,h.y,3.2).slice(0,8)){hit(h,m);hit(h,m);hit(h,m)}return CD}});
+SKR.arqueiro.push((h,t,g)=>{if(UL(h)&&(g.length>=3||BIG(t))){ef('rain',t.x,t.y,'#bfe8a0',{max:44,r:4});SHAKE=Math.max(SHAKE,4);for(const m of near(t.x,t.y,4).slice(0,8)){hit(h,m);hit(h,m);ef('impact',m.x,m.y-1,'#9fe39a',{max:10,r:1.2})}return CD}});
+SKR.maga.push((h,t,g)=>{if(UL(h)&&(g.length>=3||BIG(t))){ef('meteor',t.x,t.y,'#ff7a2a',{max:42,r:4.5});SHAKE=Math.max(SHAKE,14);ef('flash',0,0,'#ffb060',{max:8});for(const m of near(t.x,t.y,3.8).slice(0,10)){hit(h,m);hit(h,m);hit(h,m);stun(m,50)}return CD}});
+SKR.clerigo.push((h,t,g,hp)=>{const al=allies(h,8);if(UL(h)&&al.filter(o=>o.hp<heroMax(o)*.6).length>=1&&(g.length>=1)){ef('nova',h.x,h.y,'#fff3a0',{max:40,r:8});ef('pillar',h.x,h.y,'#fff3a0',{max:50});HEALA(h,8,.4);return CD}});
+SKR.barbaro.push((h,t,g,hp)=>{if(UL(h)&&(g.length>=2||BIG(t))&&hp<.8){h.rage=S.tick+700;h.hp=Math.min(heroMax(h),h.hp+heroMax(h)*.25);ef('nova',h.x,h.y,'#ff3a3a',{max:30,r:4});ef('spiral',h.x,h.y,'#ff5a3a',{max:50});SHAKE=Math.max(SHAKE,8);for(const m of near(h.x,h.y,4))stun(m,40);return CD}});
+SKR.paladino.push((h,t,g,hp)=>{if(UL(h)&&(g.length>=2||BIG(t))&&allies(h,7).length>=1){for(const o of allies(h,7)){o.shield=S.tick+400}HEALA(h,7,.2);ef('nova',h.x,h.y,'#ffe9a0',{max:40,r:7});ef('pillar',h.x,h.y,'#fff3a0',{max:50});ef('ring',h.x,h.y,'#ffd24a',{max:50,r:5});return CD}});
+SKR.ladino.push((h,t)=>{if(UL(h)&&(BIG(t)||t.hp>monMax(t)*.5)){for(let i=0;i<5;i++){hit(h,t);ef('cross',t.x+rnd(-.5,.5),t.y-1+rnd(-.4,.4),i%2?'#c9b8ff':'#fff',{max:14+i*3})}ef('vortex',t.x,t.y,'#8a6aff',{max:34,r:2});return CD}});
+SKR.druida.push((h,t,g)=>{if(UL(h)&&(g.length>=2||BIG(t)||allies(h,7).some(o=>o.hp<heroMax(o)*.6))){ef('nova',h.x,h.y,'#7ddc8f',{max:44,r:7});ef('spiral',h.x,h.y,'#7ddc8f',{max:60});for(const m of near(h.x,h.y,6)){stun(m,90);hit(h,m);ef('impact',m.x,m.y,'#4a8a3a',{max:14,r:1.4})}HEALA(h,7,.3);return CD}});
+SKR.monge.push((h,t)=>{if(UL(h)&&(BIG(t)||t.hp>monMax(t)*.6)){for(let i=0;i<6;i++){hit(h,t);ef('impact',t.x+rnd(-.6,.6),t.y-1+rnd(-.5,.5),'#ffd27a',{max:9+i*2,r:1})}ef('ring',t.x,t.y,'#ffd27a',{max:30,r:3});stun(t,50);return CD}});
+SKR.cacador.push((h,t)=>{if(UL(h)&&BIG(t)){for(let i=0;i<6;i++)hit(h,t);ef('bolt',t.x,t.y-1,'#9fe39a',{max:14,x2:h.x,y2:h.y-1.2});ef('beam',t.x,t.y,'#bfe8a0',{max:30});ef('impact',t.x,t.y-1,'#fff',{max:14,r:2});return CD}});
+SKR.bardo.push((h,t,g)=>{const al=allies(h,9);if(UL(h)&&al.length>=2&&(g.length>=2||BIG(t))){for(const o of al){o.rage=S.tick+500;o.shield=S.tick+300}ef('notes',h.x,h.y-1,'#ffd9ff',{max:60,r:3.5});ef('nova',h.x,h.y,'#ff9ad0',{max:50,r:9});return CD}});
+SKR.bruxo.push((h,t,g)=>{if(UL(h)&&(g.length>=3||BIG(t))){const a=near(t.x,t.y,4).slice(0,6);ef('vortex',t.x,t.y,'#a040ff',{max:50,r:4});for(const m of a){hit(h,m);hit(h,m);ef('soul',m.x,m.y,'#c07aff',{max:36})}h.hp=Math.min(heroMax(h),h.hp+heroMax(h)*.3);ef('heal',h.x,h.y,'#c07aff',{max:30});return CD}});
+SKR.cavaleiro.push((h,t,g)=>{if(UL(h)&&(g.length>=2||BIG(t))){SHAKE=Math.max(SHAKE,12);ef('nova',h.x,h.y,'#c0c8d8',{max:30,r:6});ef('ring',h.x,h.y,'#fff',{max:30,r:6});for(const m of near(h.x,h.y,5)){hit(h,m);hit(h,m);stun(m,70)}return CD}});
+SKR.xama.push((h,t,g)=>{if(UL(h)&&(g.length>=2||BIG(t))){const a=near(t.x,t.y,5).slice(0,6);let px=h.x,py=h.y-2;for(const m of a){ef('bolt',m.x,m.y-.6,'#9fe0ff',{max:16,x2:px,y2:py});px=m.x;py=m.y-1;hit(h,m);hit(h,m);stun(m,60)}ef('flash',0,0,'#bfe8ff',{max:6});SHAKE=Math.max(SHAKE,6);return CD}});
 function skill(h,t){
   const L=SKR[h.cls];if(!L||t.k!=='m')return false;h.skc=h.skc||[0,0];
   const g=near(t.x,t.y,3).filter(m=>(m.z||0)===(t.z||0)),hp=h.hp/heroMax(h);
@@ -1115,6 +1130,13 @@ function drawEffects(g){
     else if(f.type==='ring'){g.globalAlpha=a*.8;g.strokeStyle=f.c;g.lineWidth=Math.max(2,sc*.18*a);g.beginPath();g.ellipse(x,y,sc*(.4+k*(f.r||2.2)),sc*(.15+k*(f.r||2.2)*.38),0,0,7);g.stroke()}
     else if(f.type==='pillar'){const w=sc*.9*(1-k*.4);g.globalAlpha=a*.8;const gr=g.createLinearGradient(0,y-sc*7,0,y);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,f.c);g.fillStyle=gr;g.fillRect(x-w/2,y-sc*7,w,sc*7);g.globalAlpha=a;g.fillStyle='#fff';g.fillRect(x-w*.15,y-sc*7*(.4+.6*(1-k)),w*.3,sc*7*(.4+.6*(1-k)))}
     else if(f.type==='slash'){g.globalAlpha=a;g.strokeStyle=f.c;g.lineWidth=Math.max(2,sc*.22*a);g.lineCap='round';const an=f.ang||0,r=sc*(.8+k*.5);g.beginPath();g.arc(x,y,r,an-.9+k*.5,an+.2+k*1.1);g.stroke();g.strokeStyle='#fff';g.lineWidth=Math.max(1,sc*.07);g.beginPath();g.arc(x,y,r*.98,an-.7+k*.5,an+.1+k*1.1);g.stroke()}
+    else if(f.type==='bolt'){g.globalCompositeOperation='lighter';const x2=(f.x2!==undefined?f.x2:f.x)*sc,y2=(f.y2!==undefined?f.y2:f.y-7)*sc,sg=Math.floor(f.t/2);const seg=9,pts=[];for(let i=0;i<=seg;i++){const q=i/seg,jx=i&&i<seg?(Math.sin(sg*12.9+i*78.2+f.x*3)*43758.5%1)*sc*.9-sc*.45:0;pts.push([x2+(x-x2)*q+jx,y2+(y-y2)*q])}g.globalAlpha=a;for(const[w,c]of[[sc*.32,f.c],[sc*.1,'#fff']]){g.strokeStyle=c;g.lineWidth=Math.max(1.5,w*a);g.lineJoin='round';g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke()}}
+    else if(f.type==='meteor'){g.globalCompositeOperation='lighter';const fall=.45;if(k<fall){const q=k/fall,mx=x+sc*(1-q)*5,my=y-sc*(1-q)*9;g.globalAlpha=.9;for(let i=0;i<8;i++){const q2=Math.max(0,q-i*.03),tx=x+sc*(1-q2)*5,ty=y-sc*(1-q2)*9;g.fillStyle=i?f.c:'#fff';g.beginPath();g.arc(tx,ty,sc*(.55-i*.05),0,7);g.globalAlpha=.9-i*.1;g.fill()}}else{const q=(k-fall)/(1-fall);g.globalAlpha=1-q;const r=sc*(.4+q*(f.r||3));const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,'#fff');gr.addColorStop(.35,f.c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.fill()}}
+    else if(f.type==='nova'){g.globalCompositeOperation='lighter';const r=sc*(.3+k*(f.r||4));g.globalAlpha=a*.85;const gr=g.createRadialGradient(x,y,r*.2,x,y,r);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.7,f.c);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*.45,0,0,7);g.fill()}
+    else if(f.type==='notes'){g.globalAlpha=a;g.fillStyle=f.c;g.font=`bold ${Math.round(sc*.9)}px serif`;g.textAlign='center';for(let i=0;i<6;i++){const q=(k*1.2+i/6)%1,an=i*1.05;g.globalAlpha=Math.sin(q*3.14)*a;g.fillText(i%2?'♪':'♫',x+Math.cos(an+k*3)*sc*(1+q*(f.r||2.5)),y-q*sc*3.5)}}
+    else if(f.type==='rain'){g.globalCompositeOperation='lighter';g.strokeStyle=f.c;g.lineWidth=Math.max(1.5,sc*.07);g.globalAlpha=a;for(let i=0;i<22;i++){const ax=(Math.sin(i*91.7+f.x)*.5)*(f.r||4)*sc*2,ay=(Math.cos(i*47.3+f.y)*.5)*(f.r||4)*sc,q=(k*2+i*.137)%1,py=y+ay-(1-q)*sc*7;g.beginPath();g.moveTo(x+ax-sc*.15*(1-q),py-sc*.9);g.lineTo(x+ax,py);g.stroke()}}
+    else if(f.type==='vortex'){g.globalCompositeOperation='lighter';for(let i=0;i<24;i++){const q=((k*1.3+i/24)%1),an=q*10+i,rr=sc*(f.r||3)*(1-q);g.globalAlpha=Math.sin(q*3.14)*a;g.fillStyle=f.c;g.fillRect(x+Math.cos(an)*rr-2,y+Math.sin(an)*rr*.4-q*sc*.8-2,Math.max(2,sc*.14),Math.max(2,sc*.14))}}
+    else if(f.type==='cross'){g.globalAlpha=a;g.strokeStyle=f.c;g.lineWidth=Math.max(2,sc*.2*a);g.lineCap='round';const r=sc*(.7+k*.9);g.beginPath();g.moveTo(x-r,y-r*.8);g.lineTo(x+r,y+r*.8);g.moveTo(x+r,y-r*.8);g.lineTo(x-r,y+r*.8);g.stroke();g.strokeStyle='#fff';g.lineWidth=Math.max(1,sc*.06);g.stroke()}
     else if(f.type==='star'){g.globalAlpha=a;g.strokeStyle=f.c;g.lineWidth=Math.max(2,sc*.12);g.beginPath();for(let i=0;i<8;i++){const an=i*.785+.3,r0=sc*(.2+k*.3),r1=sc*(.5+k*1.1)*(i%2?.6:1);g.moveTo(x+Math.cos(an)*r0,y+Math.sin(an)*r0);g.lineTo(x+Math.cos(an)*r1,y+Math.sin(an)*r1)}g.stroke()}
     else if(f.type==='soul'){const yy=y-k*sc*3.2,xx=x+Math.sin(k*9+f.x)*sc*.4;g.globalAlpha=a*.75;g.fillStyle='#e8f4ff';g.shadowColor='#bfe0ff';g.shadowBlur=sc*.6;g.beginPath();g.ellipse(xx,yy,sc*.2,sc*.34,0,0,7);g.fill();g.beginPath();g.moveTo(xx-sc*.14,yy+sc*.2);g.quadraticCurveTo(xx,yy+sc*(.9+k),xx+sc*.14,yy+sc*.2);g.fill();g.fillStyle='#223';g.globalAlpha=a;g.fillRect(xx-sc*.1,yy-sc*.08,sc*.05,sc*.08);g.fillRect(xx+sc*.05,yy-sc*.08,sc*.05,sc*.08)}
     else if(f.type==='flame'){const L=sc*(f.len||7)*Math.min(1,k*3+.15),an=f.ang;g.globalCompositeOperation='lighter';for(let i=0;i<5;i++){const w=.5-i*.07,fl=Math.sin(f.t*.9+i)*.08;g.globalAlpha=a*(.35+i*.1);g.fillStyle=(f.fl||['#a82a0a','#ff5a14','#ff9a2a','#ffd24a','#fff3b0'])[i];g.beginPath();g.moveTo(x,y);g.arc(x,y,L*(1-i*.12),an-w+fl,an+w+fl);g.closePath();g.fill()}g.globalCompositeOperation='source-over'}
@@ -1210,7 +1232,7 @@ function story(){const hs=S.heroes.filter(h=>h.alive),top=hs.slice().sort((a,b)=
 function hallGet(){try{return JSON.parse(localStorage.getItem('cdr-hall')||'[]')}catch(e){return[]}}
 function hallAdd(h,why){try{const a=hallGet();a.push({n:h.name,c:CLSN[h.cls],l:h.lvl,w:why,t:(h.titles||[]).slice(0,2).join(', '),d:S.day});localStorage.setItem('cdr-hall',JSON.stringify(a.slice(-30)))}catch(e){}}
 function hallHtml(){const a=hallGet();return`<h3>Salão da Fama</h3>`+(a.length?a.slice().reverse().map(x=>`<div class="itemdesc" style="margin:6px 0"><b>${esc(x.n)}</b> <small>${esc(x.c)} nv ${x.l} · ${esc(x.w)}${x.t?' · '+esc(x.t):''} (dia ${x.d})</small></div>`).join(''):'<p class="sub">Heróis que se aposentam como lenda, matam um dragão ou terminam um reino entram aqui e permanecem em reinos futuros.</p>')}
-const VERSION='v47';
+const VERSION='v48';
 function balHtml(){const rows={},add=(c,f)=>{const r=rows[c]||(rows[c]={n:0,m:0,k:0,l:0});f(r)};
   for(const h of S.heroes)if(h.alive)add(h.cls,r=>{r.n++;r.k+=h.kills;r.l+=h.lvl});
   for(const g of S.graves)if(g.cls)add(g.cls,r=>{r.n++;r.m++;r.k+=g.kills||0;r.l+=g.lvl||0});
