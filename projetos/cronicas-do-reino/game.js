@@ -330,7 +330,7 @@ function monDies(m,h){if(m.wb)wbDies(m,h);
    const weak=S.heroes.filter(o=>o.alive&&o!==h&&o.lvl<=h.lvl-3&&dist(o,m)<9);
    if(weak.length){gain*=.7;for(const o of weak){o.xp+=base*gm*.6;o.guided=(o.guided||0)+1;bond(o,h,.04);if(o.guided%12===0){mem(o,`Aprendi muito lutando ao lado de ${h.name}.`);mem(h,`Ensinei ${o.name} a lutar.`)}}}
    h.xp+=gain;G.xp+=base*.5}
-  if(m.boss)chron('vitoria',`${h.name} derrubou o chefe ${m.name} (${kn(m.kind)})!`);
+  if(m.boss){S.bossKills=(S.bossKills||0)+1;const al=S.heroes.filter(o=>o.alive&&o!==h&&dist(o,m)<9).map(o=>o.name);chron('vitoria',`${h.name} (nv ${h.lvl}) derrubou o chefe ${m.name}, ${kn(m.kind)} de nível ${m.lvl}, ${where(m)}${al.length?', com a ajuda de '+al.join(' e '):', sozinho'}. ${m.kills.length?'O chefe havia matado '+m.kills.length+' herói'+(m.kills.length>1?'s':'')+'. ':''}É o ${S.bossKills}º chefe derrubado no reino.`)}
   if(m.title||m.boss)for(const v of S.vill){mem(v,`${h.name} derrubou ${mname(m)}!`);if(R()<.4)talk(v,'hero',{n:h.name},1)}
   if(m.title){h.titles.push('Algoz de '+m.name);h.faith+=0;mem(h,`Derrubou o temido ${mname(m)}.`);chron('vitoria',`${h.name} derrubou o temido ${mname(m)}! Ganhou o título “Algoz de ${m.name}”.`);
     for(const o of S.heroes)if(o.alive&&o!==h&&(o.bonds[h.id]||0)>=1)mem(o,`Viu ${h.name} derrubar ${mname(m)}.`)}
@@ -482,7 +482,7 @@ function separate(){
   for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);if(d<1.1&&d>.001&&(p.z||0)===(q.z||0)){if(p.state==='fight'&&q.state==='fight'&&d>.7)continue;const f=(1.1-d)*.06,ux=dx/d,uy=dy/d;p.x=cl(p.x-ux*f,1,W-1);p.y=cl(p.y-uy*f,p.z?H+1:1.5,p.z?HW-1:H-1);q.x=cl(q.x+ux*f,1,W-1);q.y=cl(q.y+uy*f,q.z?H+1:1.5,q.z?HW-1:H-1)}}
   for(const e of a)solid(e)}
 function step(){
-  S.tick++;if(S.tick%DAY===0){S.day++;daily()}
+  S.tick++;if(S.tick%DAY===0){S.day++;daily();checkFeats()}
   for(const h of S.heroes)if(h.alive)heroTick(h);
   for(const m of S.mon)if(m.alive)monTick(m);
   for(const v of S.vill)villTick(v);
@@ -1021,12 +1021,33 @@ function herois(){
   return `${gld}<h3>Aventureiros</h3>${hs}<button id="recruit" ${S.heroes.filter(h=>h.alive).length>=7?'disabled':''}>Chamar novo herói</button><h3>Monstros temidos</h3>${ms}`}
 function cemiterio(){return S.graves.length?S.graves.slice().reverse().map(g=>{const h=E(g.id);return`<button class="row" data-sel="${g.id}"><span>† ${esc(nmn(g.id))} <small>${h?CLSN[h.cls]+' nv '+h.lvl:''}</small></span><small>dia ${g.day} · ${esc(g.killer)}</small></button>${g.cause?`<p class="sub" style="margin:-4px 0 2px 4px">Causa: ${esc(g.cause)}</p>`:''}<p class="sub" style="margin:-2px 0 10px 4px">“${esc(g.epi)}”</p>`}).join(''):'<p class="empty">Nenhuma tumba ainda. Dê tempo.</p>'}
 const CRED={"authors": ["AntumDeluge", "Benjamin K. Smith (BenCreating)", "Bluecarrot16", "Daniel Eddeland (daneeklu)", "Durrani", "Eliza Wyatt (ElizaWy)", "ElizaWy", "Evert", "JaidynReiman", "Joe White", "Johannes Sjölund (wulax)", "Mandi Paugh", "Manuel Riecke (MrBeast)", "Marcel van de Steeg (MadMarcel)", "Matthew Krohn (Makrohn)", "Matthew Krohn (makrohn)", "Michael Whitlock (bigbeargames)", "MuffinElZangano", "Napsio", "Napsio (Vitruvian Studio)", "Nila122", "Page", "Pierre Vigier (pvigier)", "Radomir Dopieralski", "Sander Frenken (castelonia)", "Shaun Williams", "Stephen Challener (Redshrike)", "TheraHedwig", "Tracy", "Tuomo Untinen (reemax)", "William.Thompsonj", "William.Thomsponj", "Zi Ye", "bluecarrot16", "kcilds/Rocetti/Eredah"], "licenses": ["CC-BY 3.0", "CC-BY 3.0+", "CC-BY 4.0", "CC-BY-SA 3.0", "CC-BY-SA 4.0", "CC0", "GPL 2.0", "GPL 3.0", "OGA-BY 3.0", "OGA-BY 3.0+"], "files": 695, "nomatch": 21};
+const FEATS=[
+ {id:'sangue',n:'Primeiro sangue',d:'Um herói derrota seu primeiro monstro.',f:()=>S.heroes.find(h=>h.kills>0)},
+ {id:'chefe1',n:'Quebra-chefe',d:'Derrube o primeiro chefe de acampamento.',f:()=>(S.bossKills||0)>=1&&'o reino'},
+ {id:'chefe10',n:'Flagelo dos Chefes',d:'Derrube 10 chefes. Cada acampamento passa a temer a vila.',f:()=>(S.bossKills||0)>=10&&'o reino'},
+ {id:'dia30',n:'Um mês de crônica',d:'Sobreviva 30 dias como reino.',f:()=>S.day>=30&&'o reino'},
+ {id:'dia100',n:'Cem dias',d:'O reino chega ao dia 100.',f:()=>S.day>=100&&'o reino'},
+ {id:'n10',n:'Veterano de guerra',d:'Um herói chega ao nível 10.',f:()=>S.heroes.find(h=>h.lvl>=10)},
+ {id:'n20',n:'Herói de lendas',d:'Um herói chega ao nível 20.',f:()=>S.heroes.find(h=>h.lvl>=20)},
+ {id:'n30',n:'Semideus',d:'Um herói chega ao nível 30.',f:()=>S.heroes.find(h=>h.lvl>=30)},
+ {id:'dragao',n:'Matador de Dragão',d:'Derrube o dragão ancião do Pico. Dá mitos, títulos e uma relíquia mítica.',f:()=>S.heroes.find(h=>h.titles.includes('Matador de Dragão'))},
+ {id:'lenda',n:'Entrar para a lenda',d:'Um herói nível 14 ou mais se aposenta na vila e vira lenda.',f:()=>(S.legends||0)>=1&&'o reino'},
+ {id:'conj',n:'Panóplia',d:'Complete um conjunto de 3 ou mais peças do mesmo elemento (bônus de ataque e defesa).',f:()=>S.heroes.find(h=>setInfo(h).t>=2)},
+ {id:'rara',n:'Brilho divino',d:'Equipe um item lendário ou mítico (raridade 5 ou 6).',f:()=>S.heroes.find(h=>Object.values(h.gear||{}).some(i=>i.p>=5))},
+ {id:'pk',n:'Encantado',d:'Equipe um item com propriedade mágica ✦.',f:()=>S.heroes.find(h=>Object.values(h.gear||{}).some(i=>i.pk&&i.pk.length))},
+ {id:'casal',n:'Amor em tempos sombrios',d:'Dois heróis se casam.',f:()=>S.heroes.find(h=>h.spouse)},
+ {id:'cem',n:'Memória viva',d:'Um herói acumula 100 lembranças.',f:()=>S.heroes.find(h=>h.mem.length>=100)},
+ {id:'tumba10',n:'Cemitério cheio',d:'10 heróis já caíram. A vila os lembra.',f:()=>S.graves.length>=10&&'o reino'},
+ {id:'guilda5',n:'Guilda reconhecida',d:'A guilda chega ao nível 5 (+12% de XP para todos).',f:()=>S.guild&&S.guild.lv>=5&&'o reino'},
+ {id:'temido',n:'Nêmesis',d:'Um monstro mata 3 heróis e vira lenda do mal (título "o Terror de ...").',f:()=>S.mon.find(m=>m.kills&&m.kills.length>=3)&&'um monstro'}];
+function checkFeats(){S.feats=S.feats||{};for(const f of FEATS)if(!S.feats[f.id]){let r=false;try{r=f.f()}catch(e){}if(r){S.feats[f.id]={day:S.day,by:typeof r==='object'?r.name:'o reino'};chron('sagrado',`Feito desbloqueado: ${f.n}. ${f.d}${typeof r==='object'?' Por '+r.name+'.':''}`);SND.play('rare')}}}
+function feitos(){S.feats=S.feats||{};const n=FEATS.filter(f=>S.feats[f.id]).length;return`<h3>Feitos (${n}/${FEATS.length})</h3><div style="height:6px;background:#0006;border-radius:3px"><div style="height:6px;width:${Math.round(n/FEATS.length*100)}%;background:#e8b64a;border-radius:3px"></div></div>`+FEATS.map(f=>{const o=S.feats[f.id];return`<div class="itemdesc" style="margin:8px 0;${o?'':'opacity:.55'}"><b style="color:${o?'#e8b64a':'#b3a58b'}">${o?'★':'☆'} ${esc(f.n)}</b><small>${o?'Dia '+o.day+(o.by&&o.by!=='o reino'?' · '+esc(o.by):''):'Ainda não conquistado'}</small><div>${esc(f.d)}</div></div>`}).join('')}
 function creditos(){return`<h3>Seu reino</h3><p class="sub">Exporte o save para um arquivo e importe depois (ou em outro aparelho). Importar substitui o reino atual.</p><div class="chips"><button id="expsave">Exportar save</button><label class="chip" style="cursor:pointer">Importar save<input id="impsave" type="file" accept="application/json,.json" hidden></label></div><h3>Créditos da arte</h3><p class="sub">Personagens: <b>Universal LPC Spritesheet Character Generator</b> (Liberated Pixel Cup e colaboradores), camadas recoloridas e combinadas por script próprio. Licenças das peças: ${CRED.licenses.join(', ')}. Se redistribuir, mantenha estes créditos e a licença (CC-BY-SA / GPL exigem compartilhar igual).</p><p class="sub">Terreno e tumbas: <b>Kenney</b> (Tiny Town e Tiny Dungeon, CC0, kenney.nl).</p><h3>Artistas (${CRED.authors.length})</h3><p class="sub">${CRED.authors.map(esc).join(' · ')}</p><p class="sub">Lista detalhada por arquivo: CREDITS.csv do repositório LiberatedPixelCup/Universal-LPC-Spritesheet-Character-Generator (${CRED.files} arquivos usados aqui).</p>`}
 function panel(force){
   const sig=tab+'|'+sel+'|'+S.log.length+'|'+S.favor+'|'+(E(sel)?E(sel).mem.length+'|'+E(sel).faith+'|'+E(sel).alive:'')+'|'+S.graves.length+'|'+S.heroes.filter(h=>h.alive).length+'|'+S.mon.filter(m=>m.title).length;
   if(!force&&sig===lastSig){const e=E(sel),f=$('fHp');if(f&&e&&e.alive)f.style.width=Math.round(e.hp/(e.k==='h'?heroMax(e):monMax(e))*100)+'%';return}
   lastSig=sig;const p=$('panel'),top=p.scrollTop;
-  p.innerHTML=tab==='diario'?`<ul class="log">${S.log.slice(0,100).map(l=>`<li class="t-${l.c}"><span class="d">Dia ${l.d}</span>${esc(l.t)}</li>`).join('')}</ul>`:tab==='ficha'?ficha():tab==='herois'?herois():tab==='creditos'?creditos():cemiterio();
+  p.innerHTML=tab==='diario'?`<ul class="log">${S.log.slice(0,100).map(l=>`<li class="t-${l.c}"><span class="d">Dia ${l.d}</span>${esc(l.t)}</li>`).join('')}</ul>`:tab==='ficha'?ficha():tab==='herois'?herois():tab==='creditos'?creditos():tab==='feitos'?feitos():cemiterio();
   p.scrollTop=top}
 function openSide(v){document.querySelector('.side').classList.toggle('open',v)}
 function setTab(t){tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));panel(true)}
