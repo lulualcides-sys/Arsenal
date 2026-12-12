@@ -161,7 +161,28 @@ let ISEL='',ISELS=0;const ISL=()=>ISELS===sel?ISEL:'';
 
 function equip(h,it,how){h.gear=h.gear||{};const cur=h.gear[it.s];if(cur&&cur.p>=it.p)return false;h.gear[it.s]=it;mem(h,`${how} ${itemTxt(it)}${it.from&&!/ de /.test(it.n)?', tirado de '+it.from:''}.`);
   chron('saque',`${h.name} ${how.toLowerCase()} ${itemTxt(it)}${it.from&&!/ de /.test(it.n)?' (de '+it.from+')':''}.`);FX.push({x:h.x,y:h.y-2.4,t:it.n,ttl:60,c:RARC[it.p-1]});PICK.push({h,it,t:0});SND.play(it.p>=5?'rare':'loot');if(it.p>=4)ef('spiral',h.x,h.y,RARC[it.p-1],{max:50});ef('beam',h.x,h.y,RARC[it.p-1],{max:45});if(it.p>=4)ef('ring',h.x,h.y,RARC[it.p-1],{max:40,r:3});if(it.p>=5){ef('pillar',h.x,h.y,RARC[it.p-1],{max:60});ef('ring',h.x,h.y,'#fff',{max:55,r:5});for(let i=0;i<6;i++)ef('star',h.x+rnd(-1.5,1.5),h.y-rnd(.5,2.5),RARC[it.p-1],{max:20+i*4});burst(h.x,h.y-1,RARC[it.p-1],26,.2,.08);if(it.p>=6)SHAKE=Math.max(SHAKE,8)}if(PICK.length>12)PICK.shift();if(h.hp>heroMax(h))h.hp=heroMax(h);return true}
-const forgeCost=it=>Math.round(20*it.p*it.p);
+const forgeCost=it=>Math.round(20*it.p*it.p),shopPrice=it=>Math.round(30*it.p*it.p+20);
+function mentorHelp(){
+  const all=S.heroes.filter(h=>h.alive),nov=all.filter(h=>h.lvl<=9&&inVil(h)).sort((a,b)=>a.lvl-b.lvl);
+  for(const n of nov){const st=all.filter(o=>o!==n&&o.lvl>=n.lvl+4).sort((a,b)=>(inVil(b)-inVil(a))||b.lvl-a.lvl)[0];if(!st)continue;const via=inVil(st)?'':' (por recado, pelo mercador)';
+    const parts=[];
+    // ouro: 10% do ouro do mentor, ao menos o que ele pode dar sem zerar
+    const g=Math.min(Math.round((st.gold||0)*.15),30+st.lvl*4);if(g>=5){st.gold-=g;n.gold=(n.gold||0)+g;parts.push(g+' de ouro')}
+    // experiência: aulas diárias
+    const xp=Math.round(8+n.lvl*4+st.lvl*1.5);n.xp+=xp;parts.push(xp+' de experiência');
+    // item: se o mentor é rico, compra no mercado o que mais melhora o novato
+    if(S.shop&&S.shop.length&&(st.gold||0)>=300){let best=null;for(const it of S.shop){const cur=n.gear&&n.gear[it.s],gain=it.p-(cur?cur.p:0);if(gain>0&&it.price*2.5<=st.gold&&(!best||gain>best.g))best={it,g:gain}}
+      if(best){const it=best.it;st.gold-=it.price;st.spent=(st.spent||0)+it.price;S.shop=S.shop.filter(x=>x!==it);n.giftDay=S.day;S.bought=(S.bought||0)+1;if(equip(n,it,'Ganhou de '+st.name+':'))parts.push('um item comprado no mercado ('+itemTxt(it)+', '+it.price+' de ouro)')}}
+    // item: a cada 3 dias, o espaço mais fraco do novato
+    if(S.day-(n.giftDay||-9)>=3){const ks=['w','a','h','b','r'].sort((a,b)=>((n.gear&&n.gear[a])?n.gear[a].p:0)-((n.gear&&n.gear[b])?n.gear[b].p:0)),sl=ks[0],cur=(n.gear&&n.gear[sl])?n.gear[sl].p:0,cap=Math.max(1,Math.max(...['w','a','h','b','r'].map(k=>GP(st,k)))-1),p=cl(Math.min(cur+1+(R()<.3?1:0),cap),1,10);
+      if(p>cur){const it=mkItem(sl,p,n.cls,'Presente de '+st.name);n.giftDay=S.day;if(equip(n,it,'Ganhou de '+st.name+':'))parts.push('um item ('+itemTxt(it)+')')}}
+    bond(n,st,2.5);n.mentor=st.id;st.mentorOf=n.id;S.mentored=(S.mentored||0)+1;
+    mem(n,`${st.name} me ajudou hoje: ${parts.join(', ')}.`);mem(st,`Ajudei ${n.name}, que ainda está começando.`);
+    chron('amizade',`${st.name} ajudou o novato ${n.name}${via}: ${parts.join(', ')}.`);levelCheck(n)}}
+function restock(){S.shop=(S.shop||[]).filter(x=>S.day-x.d<=1);const hs=S.heroes.filter(h=>h.alive);if(!hs.length)return;const avg=hs.reduce((a,h)=>a+h.lvl,0)/hs.length;
+  for(let i=0;i<4&&S.shop.length<8;i++){const h=pick(hs),p=cl(1+Math.floor(avg/4)+(R()*3|0)-1,1,8),it=mkItem(pick(['w','a','h','b','r']),p,h.cls,'Mercador');it.d=S.day;it.price=shopPrice(it);S.shop.push(it)}}
+function shopBuy(h){if(!S.shop||!S.shop.length)return;let best=null;for(const it of S.shop){const cur=h.gear&&h.gear[it.s];if((h.gold||0)<it.price)continue;const gain=it.p-(cur?cur.p:0);if(gain<=0)continue;if(!best||gain>best.g)best={it,g:gain}}
+  if(!best)return;const it=best.it;h.gold-=it.price;h.spent=(h.spent||0)+it.price;S.shop=S.shop.filter(x=>x!==it);S.bought=(S.bought||0)+1;equip(h,it,'Comprou no mercador:');chron('evento',`${h.name} gastou ${it.price} de ouro no mercador e comprou ${itemTxt(it)}.`)}
 function forgeUp(h){if(!h.gear)return false;const ks=Object.keys(h.gear).filter(k=>h.gear[k].p<10).sort((a,b)=>h.gear[a].p-h.gear[b].p);if(!ks.length)return false;const it=h.gear[ks[0]],c=forgeCost(it);if((h.gold||0)<c)return false;h.gold-=c;h.spent=(h.spent||0)+c;it.p++;if(!it.base)it.base=it.n.split(' ')[0];it.n=itemName(it);mem(h,`Pagou ${c} de ouro ao ferreiro e reforçou ${itemTxt(it)}.`);chron('saque',`${h.name} pagou ${c} de ouro ao ferreiro e reforçou ${itemTxt(it)}.`);burst(h.x,h.y-1,'#ffb347',14,.14,.05);if(it.p>=7)ef('pillar',h.x,h.y,RARC[it.p-1],{max:50});return true}
 const dropChance=m=>Math.min(.5,(SEAS()==='Outono'?.02:0)+DIFF().d*.07+(m.boss?.12:0)+(m.title?.12:0)+(m.kills.length?.03:0)+.003*m.lvl);
 function dropLoot(m,h){
@@ -535,7 +556,7 @@ function monTick(m){
   if(!m.hunt&&dist(m,c)>12){moveTo(m,c.x,c.y,mk.spd);return}
   if(--m.wt<=0){m.wt=150+R()*200|0;for(let k=0;k<8;k++){m.wx=c.x+rnd(m.z?-7:-4.5,m.z?7:4.5);m.wy=c.y+rnd(m.z?-3:-3.5,m.z?3:3.5);if(m.z||!inOB(m.wx,m.wy))break}}
   moveTo(m,m.wx,m.wy,.35)}
-function daily(){
+function daily(){restock();mentorHelp();
   S.favor=Math.min(5,S.favor+1);
   const alive=S.heroes.filter(h=>h.alive).length;
   const cap=Math.min(7,3+Math.floor(S.day/12));if(alive<3||(alive<cap&&S.day%5===0&&R()<.7))recruit();if(S.legends&&S.heroes.length){const nh=S.heroes[S.heroes.length-1];if(nh.lvl===1&&!nh.legacy){nh.legacy=1;nh.lvl=1+Math.min(4,S.legends);nh.hp=heroMax(nh)}}
@@ -572,7 +593,7 @@ function daily(){
    {const G=S.guild||(S.guild={xp:0,lv:1});if(!G.name)G.name='Ordem do Reino';const nl=1+Math.floor(Math.sqrt(G.xp/500));if(nl>G.lv){G.lv=nl;chron('vitoria',`A guilda ${G.name} chegou ao nível ${nl}! Todos os membros ganham +${Math.min(30,3*(nl-1))}% de experiência.`)}
     for(const h of hs){const rk=RANK(h.lvl);if(h.rk&&h.rk!==rk&&RANKS.indexOf(rk)>RANKS.indexOf(h.rk)){mem(h,`Promovido a ${rk} da guilda.`);chron('vitoria',`${h.name} foi promovido a ${rk} na guilda.`)}h.rk=rk}}
    if(S.day>=8&&S.day%13===6&&!(S.plague&&S.plague>S.day)){S.plague=S.day+3;chron('sagrado','Uma praga se espalha pela vila. Por 3 dias, a vida máxima dos heróis cai 15%. Descansem e evitem chefes.');for(const v of S.vill)if(R()<.5)talk(v,'hero',{n:'a praga'},1)}
-   for(const h of hs)if(inVil(h)&&h.state!=='fight'){while((h.pot||0)<2&&(h.gold||0)>=50+h.lvl*2){h.gold-=50+h.lvl*2;h.spent=(h.spent||0)+50+h.lvl*2;h.pot=(h.pot||0)+1;mem(h,'Comprou uma poção de cura no mercado.')}forgeUp(h)}
+   for(const h of hs)if(inVil(h)&&h.state!=='fight'){while((h.pot||0)<2&&(h.gold||0)>=50+h.lvl*2){h.gold-=50+h.lvl*2;h.spent=(h.spent||0)+50+h.lvl*2;h.pot=(h.pot||0)+1;mem(h,'Comprou uma poção de cura no mercado.')}shopBuy(h);forgeUp(h)}
    if(S.day%7===3){const m=hs.filter(h=>h.lvl>=8&&!h.mentorOf).sort((x,y)=>y.lvl-x.lvl)[0],ap=hs.filter(h=>h.lvl<=4&&!h.mentor).sort((x,y)=>x.lvl-y.lvl)[0];if(m&&ap&&m!==ap){ap.mentor=m.id;m.mentorOf=ap.id;bond(m,ap,3);mem(ap,`${m.name} aceitou me treinar.`);mem(m,`Aceitei ${ap.name} como aprendiz.`);chron('amizade',`${m.name} aceitou ${ap.name} como aprendiz.`)}}
    for(const a of hs)if(a.mentor){const m=E(a.mentor);if(m&&m.alive){a.xp+=m.lvl*4;bond(a,m,.5);if(a.lvl>=m.lvl-2||a.lvl>=9){mem(a,`Terminei meu treinamento com ${m.name}.`);chron('amizade',`${a.name} concluiu o treino com ${m.name}.`);a.mentor=0;m.mentorOf=0}}else a.mentor=0}
    for(const a of hs)if(!a.rival)for(const b of hs)if(b.id>a.id&&!b.rival&&(a.bonds[b.id]||0)<=-2&&(b.bonds[a.id]||0)<=-2){a.rival=b.id;b.rival=a.id;mem(a,`${b.name} virou meu rival.`);mem(b,`${a.name} virou meu rival.`);chron('amizade',`${a.name} e ${b.name} tornaram-se rivais.`);break}
@@ -1133,7 +1154,8 @@ function herois(){
   const ms=S.mon.filter(m=>m.alive&&(m.title||m.scars.length)).map(m=>`<button class="row" data-sel="${m.id}"><span>${esc(mname(m))} <small>nv ${m.lvl}</small></span><small>${m.kills.length} mortes${m.scars.length?' · cicatriz':''}</small></button>`).join('')||'<p class="empty">Nenhum monstro temido ainda.</p>';
   const G=S.guild||{xp:0,lv:1},nx=500*G.lv*G.lv,pv=500*(G.lv-1)*(G.lv-1),pc=Math.min(100,Math.round((G.xp-pv)/(nx-pv)*100));
   const gld=`<h3>Guilda · ${esc(G.name||'Ordem do Reino')}</h3><div class="itemdesc"><b>Nível ${G.lv}</b> — bônus de +${Math.min(30,3*(G.lv-1))}% de experiência para todos. Heróis fortes escoltam e ensinam os novatos.<div style="height:6px;background:#0006;border-radius:3px;margin-top:6px"><div style="height:6px;width:${pc}%;background:#e8b64a;border-radius:3px"></div></div><small>${Math.floor(G.xp)} / ${nx} pontos · ${RANKS.slice().reverse().map(r=>r+' '+S.heroes.filter(h=>h.alive&&RANK(h.lvl)===r).length).join(' · ')}</small></div>`;
-  return `${gld}<h3>Aventureiros</h3>${hs}<button id="recruit" ${S.heroes.filter(h=>h.alive).length>=7?'disabled':''}>Chamar novo herói</button><h3>Monstros temidos</h3>${ms}`}
+  const shop=`<h3>Mercado · estoque do dia</h3>`+((S.shop||[]).length?(S.shop||[]).map(it=>`<div class="itemdesc" style="margin:5px 0;display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="color:${RARC[it.p-1]}"><b>${esc(itemTxt(it))}</b> <small>${esc(SLN[it.s])}</small></span><small style="color:var(--gold);white-space:nowrap">${it.price} ouro</small></div>`).join('')+`<small class="dim">Os heróis compram sozinhos o que melhora o equipamento e cabe no bolso. Itens não vendidos ficam 2 dias. ${S.bought||0} compra${(S.bought||0)===1?'':'s'} até agora.</small>`:'<p class="sub">O mercador reabastece a cada dia.</p>');
+  return `${gld}<h3>Aventureiros</h3>${hs}${shop}<button id="recruit" ${S.heroes.filter(h=>h.alive).length>=7?'disabled':''}>Chamar novo herói</button><h3>Monstros temidos</h3>${ms}`}
 function cemiterio(){return S.graves.length?S.graves.slice().reverse().map(g=>{const h=E(g.id);return`<button class="row" data-sel="${g.id}"><span>† ${esc(nmn(g.id))} <small>${h?CLSN[h.cls]+' nv '+h.lvl:''}</small></span><small>dia ${g.day} · ${esc(g.killer)}</small></button>${g.cause?`<p class="sub" style="margin:-4px 0 2px 4px">Causa: ${esc(g.cause)}</p>`:''}<p class="sub" style="margin:-2px 0 10px 4px">“${esc(g.epi)}”</p>`}).join(''):'<p class="empty">Nenhuma tumba ainda. Dê tempo.</p>'}
 const CRED={"authors": ["AntumDeluge", "Benjamin K. Smith (BenCreating)", "Bluecarrot16", "Daniel Eddeland (daneeklu)", "Durrani", "Eliza Wyatt (ElizaWy)", "ElizaWy", "Evert", "JaidynReiman", "Joe White", "Johannes Sjölund (wulax)", "Mandi Paugh", "Manuel Riecke (MrBeast)", "Marcel van de Steeg (MadMarcel)", "Matthew Krohn (Makrohn)", "Matthew Krohn (makrohn)", "Michael Whitlock (bigbeargames)", "MuffinElZangano", "Napsio", "Napsio (Vitruvian Studio)", "Nila122", "Page", "Pierre Vigier (pvigier)", "Radomir Dopieralski", "Sander Frenken (castelonia)", "Shaun Williams", "Stephen Challener (Redshrike)", "TheraHedwig", "Tracy", "Tuomo Untinen (reemax)", "William.Thompsonj", "William.Thomsponj", "Zi Ye", "bluecarrot16", "kcilds/Rocetti/Eredah"], "licenses": ["CC-BY 3.0", "CC-BY 3.0+", "CC-BY 4.0", "CC-BY-SA 3.0", "CC-BY-SA 4.0", "CC0", "GPL 2.0", "GPL 3.0", "OGA-BY 3.0", "OGA-BY 3.0+"], "files": 695, "nomatch": 21};
 const FEATS=[
@@ -1172,7 +1194,7 @@ function story(){const hs=S.heroes.filter(h=>h.alive),top=hs.slice().sort((a,b)=
 function hallGet(){try{return JSON.parse(localStorage.getItem('cdr-hall')||'[]')}catch(e){return[]}}
 function hallAdd(h,why){try{const a=hallGet();a.push({n:h.name,c:CLSN[h.cls],l:h.lvl,w:why,t:(h.titles||[]).slice(0,2).join(', '),d:S.day});localStorage.setItem('cdr-hall',JSON.stringify(a.slice(-30)))}catch(e){}}
 function hallHtml(){const a=hallGet();return`<h3>Salão da Fama</h3>`+(a.length?a.slice().reverse().map(x=>`<div class="itemdesc" style="margin:6px 0"><b>${esc(x.n)}</b> <small>${esc(x.c)} nv ${x.l} · ${esc(x.w)}${x.t?' · '+esc(x.t):''} (dia ${x.d})</small></div>`).join(''):'<p class="sub">Heróis que se aposentam como lenda, matam um dragão ou terminam um reino entram aqui e permanecem em reinos futuros.</p>')}
-const VERSION='v44';
+const VERSION='v45';
 function balHtml(){const rows={},add=(c,f)=>{const r=rows[c]||(rows[c]={n:0,m:0,k:0,l:0});f(r)};
   for(const h of S.heroes)if(h.alive)add(h.cls,r=>{r.n++;r.k+=h.kills;r.l+=h.lvl});
   for(const g of S.graves)if(g.cls)add(g.cls,r=>{r.n++;r.m++;r.k+=g.kills||0;r.l+=g.lvl||0});
