@@ -190,6 +190,15 @@ function heroStats(e){const c=CLS[e.cls],df=c.def*(1+.1*(tier(e)-1))*(1+.07*(GP(
   const R=(a,b)=>`<div>${a}<b>${b}</b></div>`;
   return `<p class="sub">${esc(CLD[e.cls]||'')}</p><p class="sub"><b>${esc(e.trait)}:</b> ${esc(TRD[e.trait]||'')}</p><div class="stats">${R('Vida',Math.round(e.hp)+' / '+Math.round(heroMax(e)))}${R('Ataque',heroAtk(e).toFixed(1))}${R('Defesa',df.toFixed(1))}${R('Velocidade',hspd(e).toFixed(2))}${R('Alcance',c.rng.toFixed(1)+' tiles')}${R('Nível',e.lvl)}${R('Experiência',Math.round(e.xp)+' / '+need)}${R('Monstros mortos',e.kills)}${R('Grau de equip.',tier(e))}${R('Foge com',Math.round(TR[e.trait].flee*100)+'% de vida')}${setInfo(e).name?R('Conjunto',setInfo(e).name+' (+'+Math.round(setInfo(e).bonus*100)+'%)'):''}</div>`}
 const SLN={w:'Arma',a:'Armadura',h:'Capacete',b:'Botas',r:'Amuleto'},ELD={gelo:'monstros de gelo',sombras:'monstros sombrios',pantano:'monstros do pântano',cripta:'mortos-vivos',fogo:'monstros de fogo',floresta:'feras da floresta'};
+function tagDesc(k,e){const bx=(t,b)=>`<div class="itemdesc"><b>${esc(t)}</b>${b}</div>`;
+  if(k==='tT')return bx('Traço: '+e.trait,esc(TRD[e.trait]||''));
+  if(k==='tF'){const f=e.faith;return bx('Fé '+(f>0?'+':'')+f,'Cada ponto de fé muda o ataque em 4% (de −3 a +3, ou seja, até ±12%). '+(f>0?'Os deuses o favorecem: bônus de ataque ativo. Você ganha fé para ele usando Abençoar.':f<0?'Os deuses o desaprovam: penalidade de ataque. Abençoá-lo recupera a fé.':'Fé neutra: sem bônus nem penalidade.')+' A fé também define o epitáfio no túmulo.')}
+  if(k[0]==='t'&&k[1]==='t'){const t=e.titles[+k.slice(2)]||'';return bx(t,/Dragão/.test(t)?'Matou o dragão ancião que aterrorizava o reino. Os aldeões o celebram e os monstros temem seu nome.':/^Algoz de /.test(t)?`Derrubou o temido ${esc(t.slice(9))}, um monstro que já havia matado heróis e ganhou fama. Aldeões e outros heróis lembram do feito.`:/^Matador de /.test(t)?'Título ganho por derrotar um herói. Heróis mais fortes o procuram para vingança.':'Título conquistado por feitos memoráveis. Os habitantes do reino lembram dele.')}
+  if(k==='tV'){const rv=E(e.revenge);return bx('Vingança',`Jurou vingança contra ${rv?esc(mname(rv)):'um monstro'}. Ele prioriza esse alvo e luta com mais determinação. Ao cumprir, ganha XP extra e fecha o ciclo.`)}
+  if(k[0]==='m'&&k[1]==='s'){const sc=e.scars[+k.slice(2)]||'';return bx(sc,'Cicatriz de uma luta anterior. Monstros marcados são lembrados pelos heróis e crescem em fama.')}
+  if(k==='mK')return bx(e.kills.length+' morte'+(e.kills.length>1?'s':''),'Heróis que este monstro já derrotou: '+esc(e.kills.map(x=>x.name).join(', '))+'. Cada vitória o torna mais famoso e perigoso.');
+  if(k==='mG'){const gr=E(e.grudge);return bx('Ódio',`Guarda rancor de ${gr?esc(gr.name):'um herói'} por uma derrota anterior e o persegue quando o encontra.`)}
+  return''}
 function itemDesc(it){const p=it.p,L=[],sl=it.s;
   if(sl==='w'){L.push(`Ataque do herói <b>+${8*p}%</b>.`);if(it.el)L.push(`Elemento <b style="color:${ELC[it.el]}">${it.el}</b>: 14% de chance por golpe de causar dano elemental <b>×1,5</b> com efeito visual.`)}
   else if(sl==='a'||sl==='h'){L.push(`Defesa <b>+${7*p}%</b> contra todos os golpes.`);L.push(`Vida máxima <b>+${3*p}%</b>.`)}
@@ -953,10 +962,13 @@ function bubble(g,e,t,a){
   const lh=fz*1.25,w=Math.max(...lines.map(l=>g.measureText(l).width))+14*k,h=lines.length*lh+10*k;let x=e.x*sc-w/2,y=e.y*sc-sc*3.1-h;x=cl(x,VX0*sc+4*k,(VX0+VW)*sc-w-4*k);y=Math.max(VY0*sc+4*k,y);
   g.globalAlpha=a;g.fillStyle='#fff8e6';g.beginPath();g.roundRect(x,y,w,h,8*k);g.fill();g.beginPath();g.moveTo(e.x*sc-5*k,y+h);g.lineTo(e.x*sc+5*k,y+h);g.lineTo(e.x*sc,y+h+8*k);g.fill();
   g.fillStyle='#2a1d0a';lines.forEach((l,i)=>g.fillText(l,x+7*k,y+5*k+lh*(i+.8)));g.globalAlpha=1}
+let CLIPR=null;
 function camera(){
   let t=E(sel);if(!t||!t.alive){t=S.heroes.filter(h=>h.alive&&h.state==='fight')[0]||S.mon.filter(m=>m.alive&&m.state==='fight')[0]||S.heroes.find(h=>h.alive)}
   if(t&&follow){const zz=t.z||0;if(zz!==camZ){camZ=zz;camX=t.x;camY=t.y}camX+=(t.x-camX)*.06;camY+=(t.y-camY)*.06}
   const z=follow?Math.max(Math.max(1,Math.round(sc*ZT*(t&&t.z?1.7:1)/16))*16,8*Math.ceil(cv.height/H/8))/sc:Math.max(1,cv.height/(H*sc)*0+1);ZZ=z;VW=cv.width/(sc*z);VH=cv.height/(sc*z);
+  CLIPR=null;
+  if(follow&&t&&t.z){const r=campZ(t.z).rm,zf=Math.min(cv.width/(sc*(r.w+1.5)),cv.height/(sc*(r.h+1.5)));ZZ=zf;VW=cv.width/(sc*zf);VH=cv.height/(sc*zf);VX0=r.x0+r.w/2-VW/2;VY0=r.y0+r.h/2-VH/2;CLIPR=[r.x0-.2,r.y0-.2,r.w+.4,r.h+.4];return}
   VX0=VW>=W?(W-VW)/2:cl(camX-VW/2,0,W-VW);{const inz=follow&&t&&t.z;if(inz){const lo=H,hi=HW;VY0=VH>=hi-lo?(lo+hi-VH)/2:cl(camY-VH/2,lo,hi-VH)}else VY0=VH>=H?(H-VH)/2:cl(camY-VH/2,0,H-VH)}}
 function updEffects(){
   for(const p of PART){p.x+=p.vx*.5;p.y+=p.vy*.5;p.vy+=.012;p.ttl--}for(let i=PART.length-1;i>=0;i--)if(PART[i].ttl<=0)PART.splice(i,1);
@@ -1024,6 +1036,7 @@ function drawEffects(g){
   for(const p of PART){g.globalAlpha=Math.max(0,p.ttl/p.max);g.fillStyle=p.c;g.fillRect(p.x*sc,p.y*sc,sc*p.s,sc*p.s)}g.globalAlpha=1}
 function draw(){
   const g=cx;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d0a08';g.fillRect(0,0,cv.width,cv.height);camera();{const sx=SHAKE>0?(R()-.5)*SHAKE*.7:0,sy=SHAKE>0?(R()-.5)*SHAKE*.7:0;g.setTransform(ZZ,0,0,ZZ,-VX0*sc*ZZ+sx,-VY0*sc*ZZ+sy)}
+  if(CLIPR){g.save();g.beginPath();g.rect(CLIPR[0]*sc,CLIPR[1]*sc,CLIPR[2]*sc,CLIPR[3]*sc);g.clip()}
   g.imageSmoothingEnabled=false;if(terr)g.drawImage(terr,0,0,W*sc,H*sc);if(terrU&&VY0+VH>H)g.drawImage(terrU,0,H*sc,W*sc,IH*sc);
   g.imageSmoothingEnabled=false;for(let n=Math.max(0,S.graves.length-30);n<S.graves.length;n++){const gr=S.graves[n],sl=n%30,x=(GV.x+[-2.7,-1.8,-.9,.9,1.8,2.7][sl%6])*sc,y=(GV.y-1.2+Math.floor(sl/6)*.9)*sc;g.fillStyle='rgba(0,0,0,.3)';g.fillRect(x-sc*.32,y-sc*.06,sc*.64,sc*.12);if(IMG.dungeon)g.drawImage(IMG.dungeon,(4+(n%2))*16,5*16,16,16,x-sc*.4,y-sc*.8,sc*.8,sc*.8);if(sel===gr.id){g.strokeStyle='#e8b64a';g.lineWidth=2;g.strokeRect(x-sc*.55,y-sc*1.05,sc*1.1,sc*1.1)}}
   const all=[...S.mon.filter(m=>m.alive),...S.heroes.filter(h=>h.alive),...S.vill];const vis=TREES.filter(t=>t.x>VX0-2&&t.x<VX0+VW+2&&t.y>VY0&&t.y<VY0+VH+4);const all0=all.concat(vis).sort((a,b)=>a.y-b.y);
@@ -1037,7 +1050,7 @@ function draw(){
   for(const b of BUB){const e=E(b.id);if(e&&e.alive&&b.w<=0)bubble(g,e,b.t,Math.min(1,b.ttl/30))}
   {const t=performance.now()/1000;g.fillStyle='rgba(255,255,255,.55)';for(const L of LAKES)for(let i=0;i<9;i++){const ang=i*2.4+L.x,rr=.2+((i*37)%10)/12,px=L.x+Math.cos(ang)*L.rx*rr*.9,py=L.y+Math.sin(ang)*L.ry*rr*.9,a=Math.max(0,Math.sin(t*1.7+i*1.3+L.x));if(a>.55)g.fillRect(px*sc,py*sc,sc*.35,sc*.08)}}
   const ph=(S.tick%DAY)/DAY,dk=.4*Math.pow(1-Math.sin(Math.PI*ph),1.6);drawAmbient(g,dk);g.fillStyle=`rgba(10,18,60,${dk})`;g.fillRect(0,0,W*sc,H*sc);if(dk>.12){const t=performance.now()/1000;for(let i=0;i<34;i++){const fx=(i*7.31+Math.sin(t*.3+i)*1.2)%W,fy=(i*5.17+Math.cos(t*.25+i*2)*1.2)%H,a=(.5+.5*Math.sin(t*2+i))*Math.min(1,dk*3);g.fillStyle=`rgba(255,235,120,${a})`;g.fillRect(fx*sc,fy*sc,sc*.14,sc*.14)}}
-  if(dk>.1){const gl=(x,y,r)=>{const q=g.createRadialGradient(x*sc,y*sc,0,x*sc,y*sc,r*sc);q.addColorStop(0,`rgba(255,200,100,${dk*(1+.15*Math.sin(performance.now()/90+x*3))})`);q.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=q;g.fillRect((x-r)*sc,(y-r)*sc,2*r*sc,2*r*sc)};gl(VIL.x,VIL.y,5);for(const c of CAMPS)gl(c.x,c.y,3.2)}}
+  if(dk>.1){const gl=(x,y,r)=>{const q=g.createRadialGradient(x*sc,y*sc,0,x*sc,y*sc,r*sc);q.addColorStop(0,`rgba(255,200,100,${dk*(1+.15*Math.sin(performance.now()/90+x*3))})`);q.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=q;g.fillRect((x-r)*sc,(y-r)*sc,2*r*sc,2*r*sc)};gl(VIL.x,VIL.y,5);for(const c of CAMPS)gl(c.x,c.y,3.2)}if(CLIPR){g.restore();g.strokeStyle='#e8b64a';g.lineWidth=3;g.strokeRect(CLIPR[0]*sc,CLIPR[1]*sc,CLIPR[2]*sc,CLIPR[3]*sc)}}
 
 /* ---------- interface ---------- */
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1050,13 +1063,13 @@ function ficha(){
   else if(h){
     const mx=heroMax(e),rv=E(e.revenge),fr=names(e.bonds,true),ri=names(e.bonds,false),gr=S.graves.find(x=>x.id===e.id);
     top=`<h2>${esc(e.name)}${e.alive?'':' †'}</h2><p class="sub">${CLSN[e.cls]} · nível ${e.lvl} · equipamento grau ${tier(e)}</p><p class="sub">Agora: ${!e.alive?'morto':e.state==='rest'?'descansando n'+(ST[e.stn]||ST[0]).n:e.state==='fight'?'em combate':e.state==='flee'?'fugindo para a vila':'a caminho de uma caçada'}</p>${heroStats(e)}<h3>Equipamento</h3><div class="chips">${['w','a','h','b','r'].map(k=>e.gear&&e.gear[k]?`<span class="chip${ISL()==='g'+k?' on':''}" data-it="g${k}" style="color:${RARC[e.gear[k].p-1]}">${esc(itemTxt(e.gear[k]))}</span>`:'').join('')||'<span class="chip">sem equipamento</span>'}</div>${ISL()[0]==='g'&&e.gear&&e.gear[ISL()[1]]?itemDesc(e.gear[ISL()[1]]):'<p class="sub">Toque num item para ver o que ele faz.</p>'}
-    <div class="chips"><span class="chip y">${esc(e.trait)}</span><span class="chip ${e.faith>0?'g':e.faith<0?'r':''}">fé ${e.faith>0?'+':''}${e.faith}</span>${e.titles.map(t=>`<span class="chip y">${esc(t)}</span>`).join('')}${rv&&rv.alive?`<span class="chip r">vingança: ${esc(mname(rv))}</span>`:''}</div>
+    <div class="chips"><span class="chip y${ISL()==='tT'?' on':''}" data-it="tT">${esc(e.trait)}</span><span class="chip ${e.faith>0?'g':e.faith<0?'r':''}${ISL()==='tF'?' on':''}" data-it="tF">fé ${e.faith>0?'+':''}${e.faith}</span>${e.titles.map((t,i)=>`<span class="chip y${ISL()==='tt'+i?' on':''}" data-it="tt${i}">${esc(t)}</span>`).join('')}${rv&&rv.alive?`<span class="chip r${ISL()==='tV'?' on':''}" data-it="tV">vingança: ${esc(mname(rv))}</span>`:''}</div>${ISL()[0]==='t'?tagDesc(ISL(),e):'<p class="sub">Toque num traço, título ou fé para ver o que significa.</p>'}
     ${e.alive?`<div class="bar"><i id="fHp" style="width:${Math.round(e.hp/mx*100)}%;background:#7ddc8f"></i></div>`:`<p class="sub">Morreu no dia ${gr?gr.day:'?'}, derrotado por ${esc(gr?gr.killer:'?')}. “${esc(gr?gr.epi:'')}”</p>`}
     ${fr?`<h3>Amigos</h3><div class="chips">${fr}</div>`:''}${ri?`<h3>Rancores</h3><div class="chips">${ri}</div>`:''}`}
   else{
     const gr=E(e.grudge),mx=monMax(e);
     top=`<h2>${esc(mname(e))}${e.alive?'':' †'}</h2><p class="sub">${e.boss?'<b style="color:var(--gold)">Chefe</b> · ':''}${esc(kn(e.kind))} · nível ${e.lvl} · drop ${Math.round(dropChance(e)*100)}%</p>${(e.loot||[]).length?`<div class="chips">${e.loot.map((i,ix)=>`<span class="chip${ISL()==='l'+ix?' on':''}" data-it="l${ix}" style="color:${RARC[i.p-1]}">carrega ${esc(itemTxt(i))}</span>`).join('')}</div>${ISL()[0]==='l'&&e.loot&&e.loot[+ISL().slice(1)]?itemDesc(e.loot[+ISL().slice(1)]):''}`:''}
-    <div class="chips">${e.kills.length?`<span class="chip r">${e.kills.length} morte${e.kills.length>1?'s':''}: ${esc(e.kills.map(k=>k.name).join(', '))}</span>`:''}${e.scars.map(s=>`<span class="chip y">${esc(s)}</span>`).join('')}${gr&&gr.alive?`<span class="chip r">odeia ${esc(gr.name)}</span>`:''}</div>
+    <div class="chips">${e.kills.length?`<span class="chip r${ISL()==='mK'?' on':''}" data-it="mK">${e.kills.length} morte${e.kills.length>1?'s':''}: ${esc(e.kills.map(k=>k.name).join(', '))}</span>`:''}${e.scars.map((s,i)=>`<span class="chip y${ISL()==='ms'+i?' on':''}" data-it="ms${i}">${esc(s)}</span>`).join('')}${gr&&gr.alive?`<span class="chip r${ISL()==='mG'?' on':''}" data-it="mG">odeia ${esc(gr.name)}</span>`:''}</div>${ISL()[0]==='m'?tagDesc(ISL(),e):''}
     ${e.alive?`<div class="bar"><i id="fHp" style="width:${Math.round(e.hp/mx*100)}%;background:#e0605a"></i></div>`:''}`}
   const dis=S.favor<1||!e.alive?'disabled':'';
   const acts=!e.alive||e.k==='v'?'':h?`<button class="act" data-a="bless" ${dis}>Abençoar</button><button class="act" data-a="gift" ${dis}>Dar equipamento</button><button class="act" data-a="punish" ${dis}>Castigar</button>`:`<button class="act" data-a="buff" ${dis}>Fortalecer</button><button class="act" data-a="weak" ${dis}>Enfraquecer</button><button class="act" data-a="smite" ${dis}>Fulminar</button>`;
