@@ -546,7 +546,7 @@ function route(e,x,y){const a=e.x-RIV(e.y),b=x-RIV(y);if(a*b>=0&&Math.abs(a)>RHW
   if(sa===sb)return[x,y];
   if(Math.abs(e.y-best)<1.3&&Math.abs(e.x-rx)<RHW+3.2)return[rx+sb*3.2,best];
   return[rx+sa*3,best]}
-function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src=src})}
+function loadImg(k,src){return new Promise(r=>{const i=new Image();i.onload=()=>{IMG[k]=i;r()};i.onerror=()=>r();i.src=src.replace(/\.png$/,'.webp')})}
 const LOOKT=[0,1,2,2,3,4,4],ATKN={guerreiro:6,clerigo:6,ladino:6,arqueiro:13,maga:7,barbaro:6,paladino:6,druida:7,monge:6},MATK={esqueleto_arq:13,goblin_arq:13,orc_arq:13,bandido_arq:13,cultista:7,esqueleto_mago:7,orc_xama:7,goblin_xama:7,bruxa:7,necromante:7};
 function heroLook(h){return`h_${h.cls}_${LOOKT[Math.min(7,tier(h))-1]}_${h.id%6}`}
 function T(g,img,c,r,x,y,w,h){g.drawImage(img,c*16,r*16,16,16,x,y,w||16,h||16)}
