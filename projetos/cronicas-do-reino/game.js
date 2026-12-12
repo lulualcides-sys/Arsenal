@@ -30,7 +30,7 @@ const campZ=id=>CAMPS.find(c=>c.id===id);
 const CLS={
  guerreiro:{hp:62,atk:9,def:3,rng:1.3,spd:1,col:'#b04a3a',hair:'#5a3a22'},
  maga:{hp:38,atk:13,def:1,rng:4,spd:1,col:'#6a4cc0',hair:'#e8e8f0'},
- arqueiro:{hp:44,atk:10,def:1.5,rng:6.5,spd:1.05,col:'#3a8a4a',hair:'#8a5a2a'},
+ arqueiro:{hp:44,atk:10,def:1.5,rng:9.5,spd:1.05,col:'#3a8a4a',hair:'#8a5a2a'},
  clerigo:{hp:52,atk:6,def:2,rng:2.6,spd:1,col:'#e8d8a0',hair:'#c9a24a'},
  barbaro:{hp:72,atk:10.5,def:2,rng:1.3,spd:1,col:'#8a5a2a',hair:'#5a3a22'},
  paladino:{hp:68,atk:8.5,def:4,rng:1.3,spd:.95,col:'#cfd2dc',hair:'#c9a24a'},
