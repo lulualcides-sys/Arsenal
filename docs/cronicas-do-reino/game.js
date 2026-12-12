@@ -24,6 +24,7 @@ const CAMPS=[
  {id:'tumulo',n:'o Túmulo Real',x:14,y:12,t:'dungeon',lv:10,kinds:['esqueleto_arq','esqueleto_mago','zumbi_armado','cavaleiro_negro','cultista','necromante','esqueleto_guerreiro'],boss:'esqueleto_chefe',cnt:4},
  {id:'forja',n:'a Forja dos Trolls',x:112,y:10,t:'cave',lv:10,kinds:['troll','ogro','orc','minotauro'],boss:'minotauro_chefe',cnt:4},
  {id:'covil',n:'o Covil do Minotauro',x:96,y:72,t:'dungeon',lv:11,kinds:['minotauro','ogro','assassino','troll_verde','cultista'],boss:'minotauro_chefe',cnt:4},
+ {id:'abismo',n:'o Abismo Esquecido',x:44,y:12,t:'dungeon',lv:13,deep:1,kinds:['cavaleiro_negro','necromante','minotauro','esqueleto_guerreiro','cultista','zumbi_armado'],boss:'minotauro_chefe',cnt:0},
  {id:'templo',n:'o Templo Profano',x:113,y:88,t:'dungeon',lv:12,kinds:['cultista','cavaleiro_negro','esqueleto_mago','assassino','minotauro','bruxa','necromante'],boss:'cultista',cnt:4}];
 const WBC={id:'dragao',n:'o Pico do Dragão',x:62,y:9,lv:12};
 const ZC=CAMPS.filter(c=>c.t);ZC.forEach((c,k)=>{const x0=1.5+(k%5)*25,y0=H+1+Math.floor(k/5)*16;c.rm={x0,y0,w:23,h:14,cx:x0+11.5,cy:y0+5,ex:x0+11.5,ey:y0+12.2,k}});
@@ -205,7 +206,7 @@ function where(e){if(e.z){const c=campZ(e.z);return 'dentro d'+c.n.replace(/^(a|
 function fresh(){
   S={day:1,tick:0,favor:3,nid:1,heroes:[],mon:[],graves:[],log:[],nm:{},meet:{},spawnT:0};
   idx();initVill();for(let i=0;i<3;i++)recruit(true);
-  CAMPS.forEach(c=>{spawnMon(c,true);c.bossT=0;for(let i=1;i<c.cnt;i++)spawnMon(c)});
+  CAMPS.forEach(c=>{if(c.deep)return;spawnMon(c,true);c.bossT=0;for(let i=1;i<c.cnt;i++)spawnMon(c)});
   chron('chegada','O reino desperta. Três aventureiros se reúnem na taverna da vila. Daqui em diante, ninguém esquece nada.');
   sel=0;FX=[];BUB=[]}
 const VR=[['Fazendeiro',[[0,7.5],[-3,5]],1],['Ferreiro',[[-13.6,4.6],[-10,3]],1],['Mercador',[[-6.5,2.6],[5.5,2.6]],1],['Padre',[[-2,-2.4],[-5.5,6]],0],['Guarda',[[-8,-6],[8,-6],[8,6],[-8,6]],0],['Guarda',[[8,6],[-8,6],[-8,-6],[8,-6]],0],['Lavadeira',[[0,2.2],[-3,4.5]],1],['Taverneira',[[-4.7,-2.6],[-3,-1]],1],['Caçador',[[7,5],[-7,5]],0],['Aldeão',[[-2,-1],[2,3],[-3,0]],0],['Pescador',[[9,-1],[9,3]],1],['Lenhador',[[-9,8],[-6,10]],1],['Bardo',[[2,-2],[-2,1],[3,2]],0],['Sábia',[[6,-3],[3,-4]],0],['Pastora',[[-4,8.5],[4,8.5]],0],['Mensageiro',[[0,-5],[0,5],[-6,0],[6,0]],0],['Curandeira',[[-2,1],[3,2]],0],['Estalajadeiro',[[2,-2],[-3,0]],0],['Pedreiro',[[6,0],[6,-3]],1],['Tecelã',[[-6,0],[-3,4.5]],1],['Ourives',[[0,5],[2,3]],1],['Vendedora',[[3,-4],[5.5,2.6]],0]];
@@ -392,10 +393,10 @@ function wbDies(m,h){const ps=S.heroes.filter(o=>o.alive&&(m.dmg[o.id]||dist(o,m
   for(const o of ps){o.xp+=m.lvl*55;o.faith+=2;if(!o.titles.includes('Matador de Dragão'))o.titles.push('Matador de Dragão');const it=mkItem(pick(['w','a','h','b','r']),(WBV[m.vr]||WBV.fire).p,o.cls,(WBV[m.vr]||WBV.fire).hall+' '+m.name);equip(o,it,'Recebeu do tesouro do dragão:');mem(o,`Participei da queda do dragão ${m.name}.`);talk(o,'win',{force:1},1);burst(o.x,o.y-1.5,'#ffd24a',16,.2,.15)}
   for(const v of S.vill){mem(v,`O dragão ${m.name} foi derrotado!`);talk(v,'festa',{},1)}S.wbNext=S.day+40}
 function monDies(m,h){if(m.wb)wbDies(m,h);if(m.chain&&S.chain){const it=mkItem(pick(['w','a','h','b','r']),Math.min(6,3+Math.floor(S.day/15)),h.cls,'Caravana Perdida');chron('vitoria',`${h.name} derrubou ${m.name} e recuperou os bens da caravana, o que rendeu o mercador e uma recompensa.`);if(!equip(h,it,'Recompensa do mercador:'))h.gold=(h.gold||0)+it.p*40;S.chain=null;S.chainsDone=(S.chainsDone||0)+1}
-  questKill(m,h);if(m.boss||m.wb)repAdd(m.wb?4:1.5);else if(m.title)repAdd(.4);
+  if(m.abyss)abyssWin(m,h);questKill(m,h);if(m.boss||m.wb)repAdd(m.wb?4:1.5);else if(m.title)repAdd(.4);
   SND.play(m.boss?'boss':'die');m.alive=false;m.deadAt=S.tick;h.kills++;ef('soul',m.x,m.y-.6,'#fff',{max:60});ef('dust',m.x,m.y,'#9a8a70',{max:20,vx:.6});if(m.boss||m.title){ef('ring',m.x,m.y,'#ffb347',{max:36,r:5});ef('beam',m.x,m.y,'#ffb347',{max:50})}dieFx(m,'m_'+m.kind,(MSCALE[m.kind]||(/chefe/.test(m.kind)?1.3:1))*(m.boss?1.15:1));if(m.boss){burst(m.x,m.y-1,'#ffb347',60,.3,.06);burst(m.x,m.y-1,'#fff1a8',30,.16,.1);SHAKE=16;ef('flash',0,0,'#fff1c0',{max:14});ef('spiral',m.x,m.y,'#ffd24a',{max:80});ef('ring',m.x,m.y,'#fff',{max:50,r:8});ef('pillar',m.x,m.y,'#ffb347',{max:70})}
   const notable=!!(m.title||m.kills.length||m.grudge===h.id||h.revenge===m.id||m.scars.length);
-  h.gold=(h.gold||0)+Math.round(m.lvl*1.8*(m.boss?4:m.title?2:1)*(1+.04*TAL(h,'sor'))/(1+(h.gold||0)/(500+h.lvl*40)));if(m.boss)h.bossK=(h.bossK||0)+1;
+  h.gold=(h.gold||0)+Math.round(m.lvl*1.8*(m.boss?4:m.title?2:1)*(1+.04*TAL(h,'sor'))/(1+(h.gold||0)/(260+h.lvl*18)));if(m.boss)h.bossK=(h.bossK||0)+1;
   {const base=MK[m.kind].xp*m.lvl*(m.title?2:1)*(m.boss?3:1),G=S.guild||(S.guild={xp:0,lv:1}),gm=1+Math.min(.3,.03*(G.lv-1));let gain=base*gm*(1+.08*PKN(h,'sabio'))*(1+.04*TAL(h,'sor'));
    const weak=S.heroes.filter(o=>o.alive&&o!==h&&o.lvl<=h.lvl-3&&dist(o,m)<9);
    if(weak.length){gain*=.7;for(const o of weak){o.xp+=base*gm*.6;o.guided=(o.guided||0)+1;bond(o,h,.04);if(o.guided%12===0){mem(o,`Aprendi muito lutando ao lado de ${h.name}.`);mem(h,`Ensinei ${o.name} a lutar.`)}}}
@@ -467,7 +468,7 @@ function chooseTarget(h){
   for(const m of S.mon){if(!m.alive)continue;const pd=(h.z||0)===(m.z||0)?Math.hypot(h.x-m.x,h.y-m.y):(m.z&&!h.z?Math.hypot(h.x-campZ(m.z).x,h.y-campZ(m.z).y)+6:(!m.z&&h.z?40:300));let s=-pd*.6;const gap=m.lvl-h.lvl;
     if(gap>2+(TR[h.trait].rev>.5?1:0))s-=40*(gap-2);
     if(m.title&&TR[h.trait].titled)s+=14;if(h.fled[m.id]&&gap<=1)s+=18;if(m.fledFrom[h.id])s+=22;
-    if(gap>=-1&&gap<=1)s+=7;if(h.trait==='ganancioso')s+=m.lvl*2;s+=rnd(0,6);if(s>bs){bs=s;best=m.id}}
+    if(m.camp==='abismo'&&h.lvl>=m.lvl-2&&h.hp>=heroMax(h)*.7)s+=45;if(gap>=-1&&gap<=1)s+=7;if(h.trait==='ganancioso')s+=m.lvl*2;s+=rnd(0,6);if(s>bs){bs=s;best=m.id}}
   return best}
 const inVil=e=>dist(e,VIL)<VIL.r;
 const ST=[{n:'a taverna',x:-4.7,y:-2.4,heal:1.8},{n:'a taverna',x:-6.5,y:-2.2,heal:1.8},{n:'a forja',x:-13.6,y:4.6,heal:1},{n:'o mercado',x:-6.5,y:2.8,heal:1},{n:'o mercado',x:5.5,y:2.8,heal:1},{n:'o poço',x:0,y:1.8,heal:1.2}];
@@ -653,7 +654,8 @@ function step(){
   for(const m of S.mon)if(m.alive)monTick(m);
   for(const v of S.vill)villTick(v);
   if(S.tick%2===0)separate();
-  if(S.tick%250===0)for(const c of CAMPS){const al=S.mon.filter(m=>m.alive&&m.camp===c.id);if(!al.some(m=>m.boss)&&(!c.bossT||S.tick-c.bossT>DAY*3)){spawnMon(c,true);c.bossT=S.tick;chron('chegada',`Um chefe surgiu ${c.n.replace(/^(as|os|a|o) /,(m,x)=>({a:'na ',o:'no ',as:'nas ',os:'nos '})[x])}.`)}else if(al.length<c.cnt)spawnMon(c)}}
+  if(S.tick%250===0)abyssTick();
+  if(S.tick%250===0)for(const c of CAMPS){if(c.deep)continue;const al=S.mon.filter(m=>m.alive&&m.camp===c.id);if(!al.some(m=>m.boss)&&(!c.bossT||S.tick-c.bossT>DAY*3)){spawnMon(c,true);c.bossT=S.tick;chron('chegada',`Um chefe surgiu ${c.n.replace(/^(as|os|a|o) /,(m,x)=>({a:'na ',o:'no ',as:'nas ',os:'nos '})[x])}.`)}else if(al.length<c.cnt)spawnMon(c)}}
 
 /* ---------- ações divinas ---------- */
 function god(act,id){
@@ -1147,8 +1149,8 @@ function drawEffects(g){
     else if(f.type==='dust'){g.globalAlpha=a*.5;g.fillStyle=f.c;g.beginPath();g.arc(x+k*sc*(f.vx||0),y-k*sc*.5,sc*(.1+k*.2),0,7);g.fill()}
     else if(f.type==='heal'){g.globalAlpha=a;g.fillStyle=f.c;for(let i=0;i<5;i++){const yy=y-k*sc*2.2-i*sc*.25,xx=x+Math.sin(k*7+i*1.9)*sc*.55;g.fillRect(xx-1,yy-1,Math.max(2,sc*.12),Math.max(2,sc*.12))}}
     g.restore()}
-  if(SEAS()==='Inverno'&&!RAINY()){const n=Math.min(110,VW*VH/14|0),t0=performance.now()/1000;g.save();g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<n;i++){const fx=((i*37.7+t0*(2+i%3)*.6+Math.sin(t0+i)*1.2)%VW+VW)%VW,fy=((i*53.3+t0*(2.5+i%4*.5))%VH+VH)%VH;g.fillRect((VX0+fx)*sc,(VY0+fy)*sc,Math.max(1,sc*.1),Math.max(1,sc*.1))}g.restore()}
-  if(RAINY()){const n=Math.min(160,VW*VH/9|0);g.save();g.strokeStyle='rgba(180,205,255,.55)';g.lineWidth=Math.max(1,sc*.05);g.beginPath();const t0=performance.now()/1000;for(let i=0;i<n;i++){const sx=((i*53.7+t0*9)%VW),sy=((i*91.3+t0*38+i*i)%VH);g.moveTo((VX0+sx)*sc,(VY0+sy)*sc);g.lineTo((VX0+sx-.25)*sc,(VY0+sy+.8)*sc)}g.stroke();g.restore()}
+  if(SEAS()==='Inverno'&&!RAINY()&&!CLIPR){const n=Math.min(110,VW*VH/14|0),t0=performance.now()/1000;g.save();g.fillStyle='rgba(255,255,255,.8)';for(let i=0;i<n;i++){const fx=((i*37.7+t0*(2+i%3)*.6+Math.sin(t0+i)*1.2)%VW+VW)%VW,fy=((i*53.3+t0*(2.5+i%4*.5))%VH+VH)%VH;g.fillRect((VX0+fx)*sc,(VY0+fy)*sc,Math.max(1,sc*.1),Math.max(1,sc*.1))}g.restore()}
+  if(RAINY()&&!CLIPR){const n=Math.min(160,VW*VH/9|0);g.save();g.strokeStyle='rgba(180,205,255,.55)';g.lineWidth=Math.max(1,sc*.05);g.beginPath();const t0=performance.now()/1000;for(let i=0;i<n;i++){const sx=((i*53.7+t0*9)%VW),sy=((i*91.3+t0*38+i*i)%VH);g.moveTo((VX0+sx)*sc,(VY0+sy)*sc);g.lineTo((VX0+sx-.25)*sc,(VY0+sy+.8)*sc)}g.stroke();g.restore()}
   for(const p of PART){g.globalAlpha=Math.max(0,p.ttl/p.max);g.fillStyle=p.c;g.fillRect(p.x*sc,p.y*sc,sc*p.s,sc*p.s)}g.globalAlpha=1;if(!CLIPR&&VY0+VH<=H){g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=SEASC[SEAS()];g.fillRect(0,0,cv.width,cv.height);g.restore()}}
 function draw(){
   const g=cx;g.setTransform(1,0,0,1,0,0);g.fillStyle='#0d0a08';g.fillRect(0,0,cv.width,cv.height);camera();{const sx=SHAKE>0?(R()-.5)*SHAKE*.7:0,sy=SHAKE>0?(R()-.5)*SHAKE*.7:0;g.setTransform(ZZ,0,0,ZZ,-VX0*sc*ZZ+sx,-VY0*sc*ZZ+sy)}
@@ -1235,7 +1237,7 @@ function story(){const hs=S.heroes.filter(h=>h.alive),top=hs.slice().sort((a,b)=
 function hallGet(){try{return JSON.parse(localStorage.getItem('cdr-hall')||'[]')}catch(e){return[]}}
 function hallAdd(h,why){try{const a=hallGet();a.push({n:h.name,c:CLSN[h.cls],l:h.lvl,w:why,t:(h.titles||[]).slice(0,2).join(', '),d:S.day});localStorage.setItem('cdr-hall',JSON.stringify(a.slice(-30)))}catch(e){}}
 function hallHtml(){const a=hallGet();return`<h3>Salão da Fama</h3>`+(a.length?a.slice().reverse().map(x=>`<div class="itemdesc" style="margin:6px 0"><b>${esc(x.n)}</b> <small>${esc(x.c)} nv ${x.l} · ${esc(x.w)}${x.t?' · '+esc(x.t):''} (dia ${x.d})</small></div>`).join(''):'<p class="sub">Heróis que se aposentam como lenda, matam um dragão ou terminam um reino entram aqui e permanecem em reinos futuros.</p>')}
-const VERSION='v49';
+const VERSION='v50';
 function balHtml(){const rows={},add=(c,f)=>{const r=rows[c]||(rows[c]={n:0,m:0,k:0,l:0});f(r)};
   for(const h of S.heroes)if(h.alive)add(h.cls,r=>{r.n++;r.k+=h.kills;r.l+=h.lvl});
   for(const g of S.graves)if(g.cls)add(g.cls,r=>{r.n++;r.m++;r.k+=g.kills||0;r.l+=g.lvl||0});
@@ -1275,7 +1277,7 @@ cv.addEventListener('pointerdown',ev=>{PTR.set(ev.pointerId,[ev.clientX,ev.clien
 
 /* ---------- interiores ---------- */
 let terrU=null;
-const UPAL={geleira:['#6f8fa8','#86a6bd','#9fc0d4','#2a3c52','#bfe6ff'],forja:['#3a2b2a','#4a3532','#2a1c1c','#17100f','#ff6a1a'],gruta:['#4b4638','#5a5444','#3a3528','#1e1b14','#5ad6c0'],caverna:['#5a4a38','#6b5a46','#463828','#1f1812','#ffd27a'],mina:['#5c4c3a','#6e5c48','#473a2b','#1d1610','#e8b64a'],ninho:['#4a5a3a','#5a6c46','#36432a','#161d10','#9be36a'],toca:['#52483c','#625648','#3b3228','#1a140f','#ffd27a'],
+const UPAL={abismo:['#2a1f3a','#352748','#1f1630','#120c1c','#a040ff'],geleira:['#6f8fa8','#86a6bd','#9fc0d4','#2a3c52','#bfe6ff'],forja:['#3a2b2a','#4a3532','#2a1c1c','#17100f','#ff6a1a'],gruta:['#4b4638','#5a5444','#3a3528','#1e1b14','#5ad6c0'],caverna:['#5a4a38','#6b5a46','#463828','#1f1812','#ffd27a'],mina:['#5c4c3a','#6e5c48','#473a2b','#1d1610','#e8b64a'],ninho:['#4a5a3a','#5a6c46','#36432a','#161d10','#9be36a'],toca:['#52483c','#625648','#3b3228','#1a140f','#ffd27a'],
  masmorra:['#585a64','#6a6c78','#40424c','#17181d','#ffb347'],cripta:['#4e5058','#5e6068','#383a42','#141519','#8fd0ff'],tumulo:['#44444c','#55555e','#2e2e36','#101015','#9a8cff'],catacumbas:['#4a424c','#5a525c','#342d36','#130f15','#ff9a4a'],templo:['#5a4670','#6b5684','#3e2f52','#150f1f','#e07aff'],covil:['#5a3c34','#6c4a40','#402a24','#170f0d','#ff7a3a']};
 function buildUnder(){
   terrU=document.createElement('canvas');terrU.width=W*16;terrU.height=IH*16;const g=terrU.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#08070a';g.fillRect(0,0,W*16,IH*16);
@@ -1357,10 +1359,20 @@ function useCons(h,t){const c=h.cons;if(!c)return false;const mx=heroMax(h);
 const QK=['goblin','lobo','orc','esqueleto','zumbi','lagarto','bandido'];
 function questKill(m,h){const q=S.quest;if(!q||m.boss||m.wb||m.kind!==q.k)return;q.n++;if(q.n>=q.need){h.gold=(h.gold||0)+q.rew;repAdd(2);S.questsDone=(S.questsDone||0)+1;chron('vitoria',`Missão da vila cumprida: ${q.need} ${kn(q.k)}s derrotados. ${h.name} deu o golpe final e recebeu ${q.rew} de ouro. A reputação do reino sobe.`);S.quest=null}}
 function villageVisit(h){const pc=()=>Math.round((50+h.lvl*2)*(1-.1*townLv('mercado')));while((h.pot||0)<2&&(h.gold||0)>=pc()){const c=pc();h.gold-=c;h.spent=(h.spent||0)+c;h.pot=(h.pot||0)+1;mem(h,'Comprou uma poção de cura no mercado.')}
-  shopBuy(h);consBuy(h);forgeUp(h);const keep=120+h.lvl*15,ex=(h.gold||0)-keep;if(ex>40){const d=Math.round(ex*.4);h.gold-=d;S.cofre=(S.cofre||0)+d;S.donated=(S.donated||0)+d}}
+  shopBuy(h);consBuy(h);forgeUp(h);const keep=120+h.lvl*15,ex=(h.gold||0)-keep;if(ex>40){const d=Math.round(ex*.6);h.gold-=d;S.cofre=(S.cofre||0)+d;S.donated=(S.donated||0)+d}}
+function abyssTick(){const c=campZ('abismo');if(!c)return;const A=S.abyss=S.abyss||{floor:0,wait:0,clears:0,best:0};const al=S.mon.filter(m=>m.alive&&m.camp==='abismo');if(al.length)return;
+  if(A.floor===0){if(S.day<A.wait||S.day<12)return;A.floor=1}else if(A.floor<=3){A.floor++}
+  if(A.floor>3){A.floor=0;A.wait=S.day+6;return}
+  const f=A.floor,base=c.lv+Math.min(8,Math.floor(S.day/15));c.guard=1;const lv0=c.lv;c.lv=base+f*2;
+  if(f<3){const n=3+f;for(let i=0;i<n;i++)spawnMon(c,false)}else{c.guard=0;const b=spawnMon(c,true);b.name='Malgrath, Senhor do Abismo';b.abyss=1;b.lvl+=4;b.hp=monMax(b)}
+  c.guard=0;c.lv=lv0;A.best=Math.max(A.best,f);
+  chron('evento',f===1?'Os portões do Abismo Esquecido se abrem. Três andares de horrores aguardam quem ousar descer.':f===2?'O segundo andar do Abismo desperta: criaturas mais fortes surgem das trevas.':'No fundo do Abismo, Malgrath, o Senhor do Abismo, ergue-se em seu trono. É o último andar.');
+  S.mon.filter(m=>m.camp==='abismo'&&m.alive).forEach(m=>{if(!m.abyss)m.fl=f});ef('ring',c.x,c.y,'#a040ff',{max:50,r:5})}
+function abyssWin(m,h){const A=S.abyss;A.clears=(A.clears||0)+1;A.floor=0;A.wait=S.day+6;repAdd(5);const ps=S.heroes.filter(o=>o.alive&&dist(o,m)<12);for(const o of ps){const it=mkItem(pick(['w','a','h','b','r']),Math.min(9,6+(R()<.4?1:0)),o.cls,'o Abismo');it.set='Tesouro do Abismo';it.n=itemName(it);if(!equip(o,it,'Saqueou do Abismo:'))o.gold=(o.gold||0)+it.p*60;hallAdd(o,'venceu o Abismo Esquecido')}chron('vitoria',`${h.name} desferiu o golpe final em Malgrath, Senhor do Abismo${ps.length>1?', com '+ps.filter(o=>o!==h).map(o=>o.name).join(' e '):''}. O Abismo Esquecido foi conquistado pela ${A.clears}ª vez; os portões se fecham por 6 dias.`);SHAKE=Math.max(SHAKE,16);ef('flash',0,0,'#c080ff',{max:12})}
 function extrasDaily(){
   if(S.rep===undefined)S.rep=20;
   const hs=S.heroes.filter(h=>h.alive&&!h.retired);
+  for(const h of hs){const ex=(h.gold||0)-(400+h.lvl*30);if(ex>0){const t=Math.round(ex*.12);h.gold-=t;S.cofre=(S.cofre||0)+t;S.taxed=(S.taxed||0)+t}}
   if(S.quest&&S.day>S.quest.exp){chron('evento',`A missão da vila expirou: faltaram ${S.quest.need-S.quest.n} ${kn(S.quest.k)}s. A reputação cai um pouco.`);repAdd(-1);S.quest=null}
   if(!S.quest&&S.day>=3){const ks=[...new Set(S.mon.filter(m=>m.alive&&!m.boss&&!m.wb&&!m.z&&MK[m.kind]).map(m=>m.kind))];const k=ks.length?pick(ks):pick(QK);if(MK[k]){const need=4+(R()*4|0);S.quest={k,need,n:0,exp:S.day+7,rew:Math.round(40+S.day*1.5+need*6)};chron('evento',`Cartaz na vila: derrotar ${need} ${kn(k)}s em 7 dias. Recompensa: ${S.quest.rew} de ouro.`)}}
   const cap=Math.min(7,3+Math.floor(S.day/12));if(S.rep>=40&&hs.length<cap&&R()<.15)recruit();
@@ -1370,7 +1382,7 @@ function extrasDaily(){
 function extrasHtml(){const rep=Math.round(S.rep===undefined?20:S.rep),q=S.quest,H2=S.hist2||[];
   const profx=(S.prof&&S.prof.forja)||0;
   return`<h3>Reino e comércio</h3><div class="itemdesc"><small>Reputação do reino: <b style="color:var(--gold)">${rep}/100</b> — a partir de 40 mais forasteiros chegam à taverna, e o mercador cobra até 25% menos. Sobe com chefes, missões e títulos; cai com mortes.</small><div class="pb" style="height:6px;background:#0006;border-radius:3px;margin:5px 0"><i style="display:block;height:6px;width:${rep}%;background:linear-gradient(90deg,#c8902a,#f2d27a);border-radius:3px"></i></div>
-  <small>Ferreiro: nível <b>${profLv()}</b>/10 (${profx} de experiência; cada nível reduz 2% do custo de reforço). Sucata acumulada: ${S.scrap||0}. Duelos: ${S.duels||0} · missões cumpridas: ${S.questsDone||0} · fugas: ${S.escapes||0} · bombas: ${S.bombs||0}.</small></div>
+  <small>Abismo Esquecido: ${S.abyss&&S.abyss.floor?'andar '+S.abyss.floor+' de 3 em andamento':'portões fechados'} · conquistado ${S.abyss?S.abyss.clears||0:0}×. Três andares com monstros cada vez mais fortes e um chefe final.</small><br><small>Ferreiro: nível <b>${profLv()}</b>/10 (${profx} de experiência; cada nível reduz 2% do custo de reforço). Sucata acumulada: ${S.scrap||0}. Duelos: ${S.duels||0} · missões cumpridas: ${S.questsDone||0} · fugas: ${S.escapes||0} · bombas: ${S.bombs||0}.</small></div>
   <div class="itemdesc"><b>Cartaz da vila</b><small>${q?`derrotar ${q.need} ${esc(kn(q.k))}s (${q.n}/${q.need}) até o dia ${q.exp} · ${q.rew} de ouro`:'nenhuma missão no momento'}</small></div>
   <div class="itemdesc"><b>Consumíveis do mercado</b><small>${Object.keys(CONS).map(k=>CONS[k][1]+' <b>'+CONS[k][0]+'</b>: '+CONS[k][3]).join('<br>')}</small></div>
   ${H2.length>2?`<div class="itemdesc"><small>Reputação (dourado), população (azul) e ouro total dos heróis (verde) · dia ${H2[0].d} a ${H2[H2.length-1].d}</small>${spark(H2.map(x=>x.rep),'#e8b64a',300,40,100)}${spark(H2.map(x=>x.pop),'#7aa8ff',300,40)}${spark(H2.map(x=>x.gold),'#7ddc8f',300,40)}</div>`:''}
