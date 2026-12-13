@@ -1,6 +1,10 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
 
+## rea-video — engenharia reversa de vídeos (13/12/2026)
+
+**[Ficha](ferramentas/REA-VIDEO-ENGENHARIA-REVERSA-VIDEO-2026-12-13.md)**: diz plano a plano se um vídeo foi filmado, gerado por IA ou feito em código, e monta o plano para refazer (relatório HTML + `VIDEO.md` para agentes). Apache-2.0. Submódulo em `fontes/ferramentas/rea-video`. Modo offline gratuito; modelos de visão e de geração são opcionais e pagos. **Apenas adicionado, nada instalado.** Não é o REA principal (`morluto/rea`).
+
 ## NETRUNNER//HUD — painel do PC num tablet velho (09/12/2026)
 
 **[Ficha](ferramentas/NETRUNNER-HUD-PAINEL-TABLET-2026-12-09.md)** — painel cyberpunk (CPU, temperaturas, Docker, GitHub, uso do Claude Code) servido por Python puro e exibido num tablet Android via túnel SSH. MIT. Submódulo em `fontes/ferramentas/netrunner-hud`. **Apenas adicionado, nada instalado.** Só funciona em Linux.
