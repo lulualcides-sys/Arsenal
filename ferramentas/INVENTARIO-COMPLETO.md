@@ -266,7 +266,10 @@ A lista original inclui também ideias de produtos, serviços sem código e prog
 | 222 | [WordPress/openverse](https://github.com/WordPress/openverse) | [Código vinculado](../fontes/ferramentas/openverse) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Busca de mídia com licença aberta |
 | 223 | [cocopon/tweakpane](https://github.com/cocopon/tweakpane) | [Código vinculado](../fontes/ferramentas/tweakpane) · [kit](KIT-ANIMACAO-VIDEO-IA-18-FERRAMENTAS-2026-12-08.md) (não instalado) | Vídeo/Animação | Painel de ajuste de parâmetros ao vivo |
 | 224 | [matheussliver/NETRUNNER-HUD](https://github.com/matheussliver/NETRUNNER-HUD) | [Código vinculado](../fontes/ferramentas/netrunner-hud) · [ficha](NETRUNNER-HUD-PAINEL-TABLET-2026-12-09.md) (não instalado) | Produtividade/Monitoramento | Painel cyberpunk do PC Linux num tablet via túnel SSH (MIT) |
+| 225 | [JuneYaooo/rea-video](https://github.com/JuneYaooo/rea-video) | [Código vinculado](../fontes/ferramentas/rea-video) · [ficha](REA-VIDEO-ENGENHARIA-REVERSA-VIDEO-2026-12-13.md) (não instalado) | Vídeo/Engenharia reversa | Diz plano a plano se o vídeo é filmado, IA ou código, e gera plano de recriação (Apache-2.0) |
 
 **Total documentado até 14/10/2026: 205 repositórios únicos (204 históricos + OmniRoute).**
 
 **Total documentado até 09/12/2026: 224 repositórios únicos** — inclusão do NETRUNNER//HUD (nº 224); inclusões do OpenJarvis (nº 206), do Replica skill (nº 207), do Homedroid (nº 208) e de 15 ferramentas do kit de animação (nº 209–223; FFmpeg e WhisperX, já catalogados, passaram a ter código vinculado), todos vinculados como submódulos Git. Os 32 submódulos históricos permanecem inalterados. Esta inclusão não significa instalação ou integração em produção.
+
+**Total documentado até 13/12/2026: 225 repositórios únicos**: inclusão do rea-video (nº 225), vinculado como submódulo Git. Não significa instalação nem integração em produção.
