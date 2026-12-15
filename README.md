@@ -1,6 +1,10 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
 
+## phone-harness — agente que controla um celular real (15/12/2026)
+
+**[Ficha](ferramentas/PHONE-HARNESS-AGENTE-CONTROLA-CELULAR-2026-12-15.md)** — [origem oficial phone-harness/phone-harness](https://github.com/phone-harness/phone-harness) (MIT, v0.3.4). Submódulo em `fontes/ferramentas/phone-harness` (commit `8f1e0ff`). Agente toca, digita e lê a tela de um celular via adb (Android) ou iPhone Mirroring (macOS). **Apenas adicionado, nada instalado nem testado.** Cautelas: alfa, telemetria ligada por padrão (desligável) e nuvem paga opcional. Referência para o assistente de voz do PC.
+
 ## NETRUNNER//HUD — painel do PC num tablet velho (09/12/2026)
 
 **[Ficha](ferramentas/NETRUNNER-HUD-PAINEL-TABLET-2026-12-09.md)** — painel cyberpunk (CPU, temperaturas, Docker, GitHub, uso do Claude Code) servido por Python puro e exibido num tablet Android via túnel SSH. MIT. Submódulo em `fontes/ferramentas/netrunner-hud`. **Apenas adicionado, nada instalado.** Só funciona em Linux.
