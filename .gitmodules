@@ -168,3 +168,6 @@
 [submodule "fontes/ferramentas/phone-harness"]
 	path = fontes/ferramentas/phone-harness
 	url = https://github.com/phone-harness/phone-harness.git
+[submodule "fontes/ferramentas/cli-anything"]
+	path = fontes/ferramentas/cli-anything
+	url = https://github.com/HKUDS/CLI-Anything.git

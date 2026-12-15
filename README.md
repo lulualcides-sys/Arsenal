@@ -1,6 +1,10 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
 
+## CLI-Anything — transformar software em CLI para agentes (15/12/2026)
+
+**[Ficha](ferramentas/CLI-ANYTHING-SOFTWARE-AGENT-NATIVE-2026-12-15.md)** — [origem oficial HKUDS/CLI-Anything](https://github.com/HKUDS/CLI-Anything) (Apache-2.0). Submódulo em `fontes/ferramentas/cli-anything` (commit `34f5195`). CLI-Hub com 80+ CLIs prontos (GIMP, Blender, OBS, LibreOffice etc.) e gerador de CLIs por agente. **Apenas adicionado, nada instalado nem testado.** Cautela: o próprio SECURITY.md alerta para injeção de prompt; avaliar cada CLI antes de usar. Fonte de ferramentas para o assistente de voz do PC.
+
 ## phone-harness — agente que controla um celular real (15/12/2026)
 
 **[Ficha](ferramentas/PHONE-HARNESS-AGENTE-CONTROLA-CELULAR-2026-12-15.md)** — [origem oficial phone-harness/phone-harness](https://github.com/phone-harness/phone-harness) (MIT, v0.3.4). Submódulo em `fontes/ferramentas/phone-harness` (commit `8f1e0ff`). Agente toca, digita e lê a tela de um celular via adb (Android) ou iPhone Mirroring (macOS). **Apenas adicionado, nada instalado nem testado.** Cautelas: alfa, telemetria ligada por padrão (desligável) e nuvem paga opcional. Referência para o assistente de voz do PC.
