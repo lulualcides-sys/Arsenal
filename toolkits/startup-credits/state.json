@@ -41,12 +41,13 @@
       "We'll ask a few details about your product, funding stage, and company profile to confirm eligibility.",
       "Whether you're building an AI-native product with Amazon Bedrock or using Kiro to accelerate development, promotional credits help you get from idea to launch. Start building on day one."
     ],
-    "checked_utc": "2026-12-15T08:04:33.483306+00:00",
+    "checked_utc": "2026-12-16T04:53:14.668695+00:00",
     "url": "https://aws.amazon.com/startups/credits/"
   },
   "google-start": {
-    "sha256": "1c258713b40ce017775d82a155efee43b938e2a57e082090cf73e9cb79a8846f",
+    "sha256": "307d559368d8a04f9dc5aa48eb35f073d68fb9eaa538bc5ca462a0b62e08513a",
     "samples": [
+      "$300 in free credits and 20+ free products.",
       "*Credits can be applied toward eligible products in the",
       "2. Third-party models are billed directly and are not covered by the program credits.",
       "3. Company domain must not have been subscribed to a paid Google Workspace plan from within 90 days of applying to the Google for Startups Cloud Program, to the day the benefit is requested. Separate application required .",
@@ -71,6 +72,7 @@
       "Get best-practices, technical insights and a community of fellow founders and Google experts building the future of AI at the Gemini Startup Forum.",
       "Get financial, business, and technical support to take your startup to the next level.",
       "Google Cloud assesses startups based on funding stage, funding type, business model, founder experience, and product usage. We also consider additional information like your company vertical, age, growth trajectory, and so on. Our program e",
+      "Google Cloud for Startups",
       "Google for Startups Cloud Program",
       "Google for Startups Cloud Program | Google Cloud",
       "How does Google Cloud decide whether my startup gets accepted and how many credits it receives?",
@@ -101,7 +103,7 @@
       "domain, to ensure the account receiving credits is the same as the company applying. Please check to ensure you are using the right email address and billing account before you submit your application.",
       "where you can review your past and current credits. Program qualifications change annually, and enrollment in a previous year does not guarantee re-enrollment or eligibility for the current year."
     ],
-    "checked_utc": "2026-12-15T08:04:33.483306+00:00",
+    "checked_utc": "2026-12-16T04:53:14.668695+00:00",
     "url": "https://cloud.google.com/startup/pre-funded"
   },
   "cloudflare-startups": {
@@ -162,7 +164,7 @@
       "startups@cloudflare.com",
       "your 1-year program expiration date. The additional credits will still expire at the end of your original 12-month cohort window."
     ],
-    "checked_utc": "2026-12-15T08:04:33.483306+00:00",
+    "checked_utc": "2026-12-16T04:53:14.668695+00:00",
     "url": "https://www.cloudflare.com/startups/"
   },
   "microsoft-startups": {
@@ -188,7 +190,7 @@
       "What is Microsoft for Startups? | Microsoft Learn",
       "startups.microsoft.com"
     ],
-    "checked_utc": "2026-12-15T08:04:33.483306+00:00",
+    "checked_utc": "2026-12-16T04:53:14.668695+00:00",
     "url": "https://learn.microsoft.com/en-us/startups/microsoft-for-startups/overview"
   }
 }
