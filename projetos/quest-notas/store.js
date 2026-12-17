@@ -21,7 +21,7 @@
   }
   function freshState() {
     return { v: 1, line: null, name: 'Pet', hatched: false, level: 1, xp: 0, tasks: [], owned: {}, pity: { rare: 0, epic: 0 },
-      daily: { date: '', xp: 0 }, bg: 'Forest', totalDone: 0, createdAt: now() };
+      daily: { date: '', xp: 0, drops: 0 }, bg: 'Forest', totalDone: 0, createdAt: now() };
   }
   function lines() { return (M && M.creatures && M.creatures.lines) || []; }
 
@@ -67,8 +67,8 @@
     }
     if (!isObj(o.pity) || !isInt(o.pity.rare, 0, 1000) || !isInt(o.pity.epic, 0, 1000)) return bad('Pity inválido.');
     s.pity = { rare: o.pity.rare, epic: o.pity.epic };
-    if (!isObj(o.daily) || typeof o.daily.date !== 'string' || o.daily.date.length > 16 || !isInt(o.daily.xp, 0, L.DAILY_CAP)) return bad('Diário inválido.');
-    s.daily = { date: o.daily.date, xp: o.daily.xp };
+    if (!isObj(o.daily) || typeof o.daily.date !== 'string' || o.daily.date.length > 16 || !isInt(o.daily.xp, 0, L.DAILY_SOFT_MAX) || (o.daily.drops !== undefined && !isInt(o.daily.drops, 0, 1000))) return bad('Diário inválido.');
+    s.daily = { date: o.daily.date, xp: o.daily.xp, drops: o.daily.drops || 0 };
     const bg = L.BACKGROUNDS.find(b => b.id === o.bg);
     if (!bg || bg.lvl > s.level) return bad('Fundo inválido.');
     s.bg = bg.id;
@@ -110,6 +110,12 @@
   function subscribe(fn) { if (typeof fn !== 'function') throw new Error('Ouvinte inválido.'); subs.add(fn); return () => { subs.delete(fn); }; }
 
   function newId() { return now().toString(36) + Math.floor(rng() * 1e9).toString(36) + S.tasks.length.toString(36); }
+  /** Libera espaço removendo concluídas antigas (as corrigidas à mão, que alimentam o aprendizado, saem por último). */
+  function prune() {
+    const done = S.tasks.filter(t => t.doneAt !== null).sort((a, b) => (a.manual - b.manual) || (a.doneAt - b.doneAt));
+    const drop = new Set(done.slice(0, Math.max(100, S.tasks.length - MAX_TASKS + 100)).map(t => t.id));
+    S.tasks = S.tasks.filter(t => !drop.has(t.id));
+  }
   function suggest(text, days) {
     return L.suggestDifficulty(text, days, S.tasks.filter(t => t.manual).slice(-300));
   }
@@ -120,7 +126,8 @@
     if (!isInt(days, 1, 60)) throw new Error('O prazo deve ser um número inteiro de 1 a 60 dias.');
     if (diff === undefined || diff === null) { diff = suggest(t, days); manual = false; }
     else if (DIFFS.indexOf(diff) < 0) throw new Error('Dificuldade inválida.');
-    if (S.tasks.length >= MAX_TASKS) throw new Error('Limite de tarefas atingido.');
+    if (S.tasks.length >= MAX_TASKS) prune();
+    if (S.tasks.length >= MAX_TASKS) throw new Error('Limite de tarefas ativas atingido. Conclua ou exclua alguma.');
     let id = newId(); while (S.tasks.some(x => x.id === id)) id += 'x';
     const task = { id, text: t, days, diff, manual: manual === true, createdAt: now(), doneAt: null, xpGained: null };
     S.tasks.push(task); commit();
@@ -146,7 +153,7 @@
     if (!t) throw new Error('Tarefa não encontrada.');
     if (t.doneAt !== null) throw new Error('Tarefa já concluída.');
     const n = now(), key = L.dayKey(n);
-    if (S.daily.date !== key) S.daily = { date: key, xp: 0 };
+    if (S.daily.date !== key) S.daily = { date: key, xp: 0, drops: 0 };
     const award = L.awardXp(t, n, bonus(), S.daily);
     const before = { level: S.level, xp: S.xp, stage: stageOf(S.level) };
     let levelsGained = 0, drop = null, hatched = false;
@@ -155,9 +162,11 @@
       S.level = r.level; S.xp = r.xp; levelsGained = r.levelsGained;
       S.daily.xp += award.xp;
       if (S.line !== null && !S.hatched) { S.hatched = true; hatched = true; }
-      const roll = L.rollDrop(t.diff, S.pity, rng);
+      const canDrop = !award.overflow && (S.daily.drops || 0) < L.MAX_DROPS_DAY;
+      const roll = canDrop ? L.rollDrop(t.diff, S.pity, rng, 0.5 + 0.5 * award.factor) : { rarity: null, pity: S.pity };
       S.pity = roll.pity;
       if (roll.rarity) {
+        S.daily.drops = (S.daily.drops || 0) + 1;
         const item = L.pickItem(items, roll.rarity, S.owned, rng);
         if (item) { S.owned[item.file] = Math.min(MAX_QTY, (S.owned[item.file] || 0) + 1); drop = { rarity: roll.rarity, item }; }
       }

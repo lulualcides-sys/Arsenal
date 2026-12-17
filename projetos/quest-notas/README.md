@@ -13,3 +13,4 @@ PWA offline sem build: abra `index.html` servido por HTTP (`python3 -m http.serv
 - Contrato entre módulos: `CONTRATO.md`. Testes: `node --test tests/*.test.js`; E2E: `NODE_PATH=$(npm root -g) node tests/e2e.js`.
 - Regras: XP cai com o prazo (100% no dia → 40% no prazo → 20% depois), teto 300 XP/dia, sem XP se concluída em <1 min, dificuldade automática por heurística (corrigível), drops com pity, bônus passivo da coleção (teto +25%).
 - Ao mudar assets: `node tools/gerar-precache.js`; ao publicar: aumentar `VERSION` em `sw.js`.
+- Balanceamento: `node tools/simular.js [corridas] [dias]` joga 5 perfis sintéticos (casual, regular, dedicado, procrastinador, farmer) com as regras reais. Hospedagem em arquivo único: `python3 tools/empacotar-unico.py saida.html`.

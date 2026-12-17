@@ -22,8 +22,9 @@ test('XP: anti-farm, bônus e teto diário', () => {
   assert.strictEqual(L.awardXp(mk(3600000), now, 0, null).xp, 80);
   assert.strictEqual(L.awardXp(mk(3600000), now, 0.25, null).xp, 100);
   const r = L.awardXp(mk(3600000), now, 0, { date: L.dayKey(now), xp: 280 });
-  assert.strictEqual(r.xp, 20); assert.ok(r.capped);
-  assert.strictEqual(L.awardXp(mk(3600000), now, 0, { date: L.dayKey(now), xp: 300 }).xp, 0);
+  assert.strictEqual(r.xp, 20 + Math.round(60 * 0.25)); assert.ok(r.capped);
+  assert.strictEqual(L.awardXp(mk(3600000), now, 0, { date: L.dayKey(now), xp: 300 }).xp, 20);
+  assert.strictEqual(L.awardXp(mk(3600000), now, 0, { date: L.dayKey(now), xp: 400 }).xp, 0);
 });
 test('nível: sobe várias vezes e preserva resto', () => {
   const r = L.addXp(1, 0, 1000); assert.ok(r.levelsGained >= 3); assert.ok(r.xp < L.xpToNext(r.level));

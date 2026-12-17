@@ -122,15 +122,25 @@ test('pity: raro garantido com contador em 9 mesmo com rng ruim', () => {
   const t = ready(c, 'easy'); const r = Store.completeTask(t.id);
   assert.ok(r.drop && r.drop.rarity !== 'common'); assert.equal(Store.get().pity.rare, 0);
 });
-test('teto diário: 300 XP e depois 0 com reason teto e sem drop', () => {
-  const c = mk({ rng: new Array(100).fill(0.99) }); Store.chooseLine(0);
-  let total = 0, last;
-  for (let i = 0; i < 4; i++) { const t = ready(c, 'epic', 60); last = Store.completeTask(t.id); total += last.award.xp; }
-  assert.equal(total, 300); assert.equal(Store.get().daily.xp, 300);
-  const t = ready(c, 'epic', 60); const r = Store.completeTask(t.id);
-  assert.equal(r.award.xp, 0); assert.equal(r.award.reason, 'teto'); assert.equal(r.drop, null);
+test('teto diário: 300 XP cheios, depois 25% até 400, sem drop no excedente', () => {
+  const c = mk({ rng: new Array(300).fill(0.99) }); Store.chooseLine(0);
+  let total = 0, r;
+  for (let i = 0; i < 2; i++) { const t = ready(c, 'epic', 60); r = Store.completeTask(t.id); total += r.award.xp; }
+  assert.ok(total >= 300 && total < 320, 'total ' + total); assert.equal(Store.get().daily.xp, total);
+  const t = ready(c, 'epic', 60); const o = Store.completeTask(t.id);
+  assert.equal(o.award.overflow, true); assert.ok(o.award.xp > 30 && o.award.xp < 50); assert.equal(o.drop, null);
+  for (let i = 0; i < 5; i++) { const x = ready(c, 'epic', 60); Store.completeTask(x.id); }
+  assert.ok(Store.get().daily.xp <= L.DAILY_SOFT_MAX);
+  const z = ready(c, 'epic', 60); const rz = Store.completeTask(z.id);
+  assert.equal(rz.award.xp, 0); assert.equal(rz.award.reason, 'teto');
   c.clock.t += DAY; const t2 = ready(c, 'easy', 60); const r2 = Store.completeTask(t2.id);
   assert.ok(r2.award.xp > 0, 'novo dia reseta o teto');
+});
+test('no máximo MAX_DROPS_DAY drops por dia', () => {
+  const c = mk({ rng: new Array(2000).fill(0.0) }); Store.chooseLine(0);
+  let drops = 0; for (let i = 0; i < 12; i++) { const t = ready(c, 'easy', 60); if (Store.completeTask(t.id).drop) drops++; }
+  assert.ok(drops <= L.MAX_DROPS_DAY, 'drops ' + drops);
+  assert.ok(drops > 0);
 });
 test('decaimento por atraso', () => {
   const c = mk({ rng: [0.99, 0.99] }); Store.chooseLine(0);
@@ -141,9 +151,9 @@ test('bônus da coleção aumenta XP', () => {
   const c = mk(); Store.chooseLine(0);
   const s = JSON.parse(Store.exportJSON()); items.filter(i => i.rarity === 'legendary').forEach(i => { s.owned[i.file] = 1; });
   assert.ok(Store.importJSON(JSON.stringify(s)).ok);
-  assert.ok(Math.abs(Store.bonus() - 0.15) < 1e-9);
+  const exp = L.COLLECTION_CAP * Math.pow(100 / 160, 0.6); assert.ok(Math.abs(Store.bonus() - exp) < 1e-9);
   const t = ready(c, 'hard'); const r = Store.completeTask(t.id);
-  assert.equal(r.award.xp, Math.round(80 * 1 * 1.15));
+  assert.equal(r.award.xp, Math.round(80 * 1 * (1 + exp)));
 });
 test('levelsGained e evolved', () => {
   const c = mk({ rng: new Array(100).fill(0.99) }); Store.chooseLine(0);
@@ -260,4 +270,13 @@ test('aprende com correções manuais do usuário', () => {
 });
 test('tarefa com dificuldade automática não vira exemplo de aprendizado', () => {
   mk({}); Store.addTask('ligar pro dentista', 2); assert.equal(Store.get().tasks[0].manual, false);
+});
+
+test('com o limite de tarefas, concluídas antigas são removidas em vez de travar', () => {
+  const st = new Map(); const c = mk({ storage: { getItem: k => st.get(k) ?? null, setItem: (k, v) => st.set(k, v), removeItem: k => st.delete(k) } });
+  const s = JSON.parse(Store.exportJSON());
+  for (let i = 0; i < 2000; i++) s.tasks.push({ id: 'i' + i, text: 't' + i, days: 1, diff: 'easy', manual: false, createdAt: T0, doneAt: T0 + i + 1, xpGained: 5 });
+  assert.ok(Store.importJSON(JSON.stringify(s)).ok);
+  const t = Store.addTask('nova', 2); assert.ok(t.id); assert.ok(Store.get().tasks.length <= 2000);
+  assert.ok(Store.get().tasks.some(x => x.text === 'nova'));
 });

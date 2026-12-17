@@ -86,18 +86,19 @@
     return 1 - 0.6 * ((elapsed - 1) / Math.max(1, days - 1));
   }
 
-  const DAILY_CAP = 300, MIN_AGE_MS = 60000, COLLECTION_CAP = 0.25;
+  const DAILY_CAP = 300, DAILY_SOFT_MAX = 400, OVERFLOW_RATE = 0.25, MAX_DROPS_DAY = 6, MIN_AGE_MS = 60000, COLLECTION_CAP = 0.25;
 
-  /** Calcula o XP de uma conclusão. state.daily = {date, xp}. */
+  /** XP de uma conclusão. Até DAILY_CAP/dia vale 100%; acima disso vale 25% (nunca zera o esforço), com teto de DAILY_SOFT_MAX. */
   function awardXp(task, now, bonus, daily) {
     if (now - task.createdAt < MIN_AGE_MS) return { xp: 0, reason: 'rapido' }; // criar+concluir no ato não vale
     const factor = decayFactor(task.createdAt, task.days, now);
-    let xp = Math.round(DIFF[task.diff].xp * factor * (1 + bonus));
+    const full = Math.round(DIFF[task.diff].xp * factor * (1 + bonus));
     const used = daily && daily.date === dayKey(now) ? daily.xp : 0;
     const room = Math.max(0, DAILY_CAP - used);
-    const capped = xp > room;
-    xp = Math.min(xp, room);
-    return { xp, factor, capped, reason: xp === 0 && capped ? 'teto' : null };
+    const overflow = full > room;
+    let xp = overflow ? room + Math.round((full - room) * OVERFLOW_RATE) : full;
+    xp = Math.max(0, Math.min(xp, DAILY_SOFT_MAX - used));
+    return { xp, factor, capped: overflow, overflow, reason: xp === 0 ? 'teto' : null };
   }
   function dayKey(now) { const d = new Date(now); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 
@@ -128,9 +129,9 @@
   const PITY_RARE = 10, PITY_EPIC = 30; // sem raro+ em 10 drops → raro garantido; sem épico+ em 30 → épico
 
   /** Decide o drop. pity = {rare, epic} (contadores). rng() ∈ [0,1). Retorna {rarity|null, pity}. */
-  function rollDrop(diff, pity, rng) {
+  function rollDrop(diff, pity, rng, mul) {
     const p = { rare: pity.rare || 0, epic: pity.epic || 0 };
-    if (rng() >= DIFF[diff].drop && p.rare < PITY_RARE - 1) { return { rarity: null, pity: p }; }
+    if (rng() >= DIFF[diff].drop * (mul == null ? 1 : mul) && p.rare < PITY_RARE - 1) { return { rarity: null, pity: p }; }
     const w = WEIGHTS[diff]; let r = rng() * 100, idx = 0;
     for (; idx < 3; idx++) { if (r < w[idx]) break; r -= w[idx]; }
     if (p.epic + 1 >= PITY_EPIC && idx < 2) idx = 2;
@@ -146,15 +147,16 @@
     const src = fresh.length && rng() < 0.7 ? fresh : pool;
     return src[Math.floor(rng() * src.length)];
   }
-  /** Bônus passivo de XP da coleção (itens únicos), com teto. */
+  /** Bônus passivo de XP da coleção: proporcional ao valor (raridade) dos itens únicos, chegando ao teto só com a coleção completa (curva côncava). */
+  const RARITY_VALUE = { common: 1, rare: 3, epic: 8, legendary: 20 };
   function collectionBonus(items, owned) {
-    const val = { common: 0.0005, rare: 0.003, epic: 0.01, legendary: 0.03 };
-    let b = 0; for (const i of items) if (owned[i.file]) b += val[i.rarity];
-    return Math.min(COLLECTION_CAP, b);
+    let have = 0, total = 0;
+    for (const i of items) { const v = RARITY_VALUE[i.rarity] || 0; total += v; if (owned[i.file]) have += v; }
+    return total ? COLLECTION_CAP * Math.pow(have / total, 0.6) : 0; // curva côncava: os primeiros itens já se notam
   }
 
   const api = { DIFF, ORDER, estimateDifficulty, suggestDifficulty, tokens, EVOLVE_AT, decayFactor, awardXp, dayKey, xpToNext, addXp, stageFor, BACKGROUNDS,
-    rollDrop, pickItem, collectionBonus, DAILY_CAP, COLLECTION_CAP, PITY_RARE, PITY_EPIC, DAY, RAR };
+    rollDrop, pickItem, collectionBonus, DAILY_CAP, DAILY_SOFT_MAX, MAX_DROPS_DAY, COLLECTION_CAP, PITY_RARE, PITY_EPIC, DAY, RAR };
   root.QuestLogic = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
