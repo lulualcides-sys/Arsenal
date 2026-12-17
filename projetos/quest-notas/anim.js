@@ -113,11 +113,11 @@
     }
 
     /** Efeito de assets/fx; (x,y) é o ponto onde o pivô do efeito pousa. Resolve ao terminar. */
-    async fx(name, x, y, scale = 2, { hue = 0, alpha = 1 } = {}) {
+    async fx(name, x, y, scale = 2, { hue = 0, alpha = 1, ms = 0 } = {}) {
       const def = this.fxDefs[name], img = await loadImg(this.fxBase + def.sheet);
       return new Promise(res => this.add({
         draw(ctx, age) {
-          const f = fxFrame(def, age);
+          const f = ms && age >= ms ? null : fxFrame(def, age);
           if (!f) { this.dead = true; res(); return; }
           if (hue) ctx.filter = `hue-rotate(${hue}deg)`;
           ctx.globalAlpha = alpha;

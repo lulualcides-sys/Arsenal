@@ -1,0 +1,6 @@
+<!doctype html><meta charset=utf-8><base href="../"><body style="margin:0;background:#2b5a2b;display:flex;flex-wrap:wrap;font:11px monospace;color:#fff">
+<script src="anim.js"></script><script>
+(async()=>{const A=QuestAnim;const list=[['power-up-aura',0],['radiant-burst',180],['radiant-burst',150],['star-burst-pickup',0],['happy-sparkles',90],['polymorph-poof',-60],['arcane-burst',0],['arcane-burst',200],['combo-flash',0],['firework-burst',0],['firework-burst',200],['holy-nova',0],['gem-pickup',90],['heal-plus',90],['card-reveal-flash',0],['loot-beam',0]];
+const cells=list.map(([n,h],i)=>{const d=document.createElement('div');d.innerHTML=`<canvas width=160 height=130 id=c${i}></canvas><br>${i}: ${n} ${h}`;document.body.appendChild(d);return i});
+const stages=[];for(const i of cells){const s=await new A.Stage(document.getElementById('c'+i),{}).init();stages.push(s)}
+window.go=()=>stages.forEach((s,i)=>s.fx(list[i][0],80,90,2,{hue:list[i][1]}));window.ready=1})();</script>

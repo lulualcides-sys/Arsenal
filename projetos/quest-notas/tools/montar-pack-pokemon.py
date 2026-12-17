@@ -109,6 +109,18 @@ for l in lines:
 open(out + '/CREDITS-PMD.md', 'w').write('# Sprites animados: PMD SpriteCollab (CC BY-NC 4.0, uso não comercial, créditos dos artistas)\nhttps://github.com/PMDCollab/SpriteCollab\n\n' + '\n'.join(credits) + '\n')
 print(len(pmd), 'sprites PMD (idle/walk/attack/hurt)')
 
+# ---- tipos (PokeAPI/api-data) para o efeito do ataque ----
+TYPES_FILE = PMD_CACHE + '/types.json'
+types = json.load(open(TYPES_FILE)) if os.path.exists(TYPES_FILE) else {}
+def fetch_types(i):
+    if str(i) in types: return
+    r = subprocess.run(['curl', '-s', '-f', '-m', '60', f'https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/pokemon/{i}/index.json'], capture_output=True)
+    if r.returncode == 0: types[str(i)] = [t['type']['name'] for t in json.loads(r.stdout)['types']]
+with ThreadPoolExecutor(8) as ex: list(ex.map(fetch_types, dexes))
+json.dump(types, open(TYPES_FILE, 'w'))
+ctypes = {f: types[f[:-4]] for l in lines for f in l['stages'] if f[:-4] in types}
+print(len(ctypes), 'espécies com tipo')
+
 # ---- itens: tiers por raridade (listas explícitas + padrões) ----
 names = {f[:-4] for f in os.listdir(IT) if f.endswith('.png')}
 def has(*xs): return [x for x in xs if x in names]
@@ -136,7 +148,7 @@ for rar, lst in (('common', COMMON), ('rare', RARE), ('epic', EPIC), ('legendary
         cat = 'balls' if n.endswith('-ball') else 'berries' if n.endswith('-berry') else 'plates' if n.endswith('-plate') else 'mega' if n in megas else 'stones' if n.endswith('-stone') else 'medicine' if re.search('potion|revive|heal|ether|elixir|antidote|awakening|ash|restore', n) else 'held'
         items.append({'file': n + '.png', 'category': cat, 'rarity': rar, 'px': im.size[0]})
 man = {'storageKey': 'quest-notas-pokemon-v1', 'paths': {'creatures': out + '/creatures/', 'items': out + '/items/'},
-       'creatures': {'lines': lines, 'egg': {'file': egg}, 'anim': anim, 'pmd': pmd}, 'credits': 'Sprites animados: PMD SpriteCollab (CC BY-NC 4.0) — uso não comercial; créditos em github.com/PMDCollab/SpriteCollab', 'items': items, 'backgrounds': json.load(open('assets/manifest.json'))['backgrounds'], 'ui': 'x'}
+       'creatures': {'lines': lines, 'egg': {'file': egg}, 'anim': anim, 'pmd': pmd, 'types': ctypes}, 'credits': 'Sprites animados: PMD SpriteCollab (CC BY-NC 4.0) — uso não comercial; créditos em github.com/PMDCollab/SpriteCollab', 'items': items, 'backgrounds': json.load(open('assets/manifest.json'))['backgrounds'], 'ui': 'x'}
 json.dump(man, open(out + '/manifest.json', 'w'), ensure_ascii=False)
 from collections import Counter
 print(len(lines), 'linhas;', len(items), 'itens', dict(Counter(i['rarity'] for i in items)))

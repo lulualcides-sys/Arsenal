@@ -109,12 +109,23 @@
     }
   }
   const FX_BY_DIFF = { easy: 'star-burst-pickup', medium: 'arcane-burst', hard: 'radiant-burst', epic: 'firework-burst' };
+  // Efeito do golpe por tipo do Pokémon: [efeito, rotação de matiz]. Tamanho cresce com a dificuldade.
+  const TYPE_FX = { fire: ['power-up-aura', 0], water: ['arcane-burst', -100], ice: ['radiant-burst', 150], electric: ['star-burst-pickup', 0],
+    grass: ['arcane-burst', 200], bug: ['arcane-burst', 200], poison: ['polymorph-poof', -60], dragon: ['polymorph-poof', -60], ghost: ['polymorph-poof', -60], dark: ['polymorph-poof', -60],
+    psychic: ['arcane-burst', 0], fairy: ['arcane-burst', 0], fighting: ['firework-burst', 0], normal: ['firework-burst', 0], flying: ['holy-nova', 180],
+    rock: ['holy-nova', 0], ground: ['holy-nova', 0], steel: ['radiant-burst', 0] };
+  const DIFF_SCALE = { easy: 2, medium: 2.5, hard: 3, epic: 3.5 };
+  function hitFx(diff) {
+    const file = (store.get().line != null) && manifest.creatures.lines[store.get().line].stages[Math.max(0, Math.min(stageOf(store.get()), manifest.creatures.lines[store.get().line].stages.length - 1))];
+    const t = manifest.creatures.types && manifest.creatures.types[file], e = t && TYPE_FX[t[0]];
+    return e ? { name: e[0], hue: e[1], scale: DIFF_SCALE[diff] || 2 } : { name: FX_BY_DIFF[diff] || FX_BY_DIFF.easy, hue: 0, scale: 2.5 };
+  }
   /** Investida do pet ao concluir: recua, avança, golpe com efeito pela dificuldade e volta. */
   async function attack(diff) {
     const x0 = HOME, y0 = me.y, was = me.breathing; me.x = HOME; me.breathing = false; setAction(me.img, 'attack');
     const tween = async (from, to, ms) => { const t0 = performance.now(); for (;;) { const p = Math.min(1, (performance.now() - t0) / ms); me.x = Math.round(x0 + from + (to - from) * A.ease.outCubic(p)); if (p >= 1) break; await A.sleep(16); } };
     await tween(0, -14, 140); await tween(-14, 64, 110);
-    stage.shake = 5; me.flash = 0.6; stage.fx(FX_BY_DIFF[diff] || FX_BY_DIFF.easy, x0 + 110, y0 - 50, 2.5);
+    stage.shake = 5; me.flash = 0.6; { const h = hitFx(diff); stage.fx(h.name, x0 + 110, y0 - 50, h.scale, { hue: h.hue, ms: 900 }); }
     await A.sleep(110); me.flash = 0; await tween(64, 0, 260);
     me.x = x0; me.y = y0; me.breathing = was; setAction(me.img, 'idle');
   }
