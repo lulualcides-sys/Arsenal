@@ -1,0 +1,19 @@
+<!doctype html><meta charset=utf-8><base href="../"><meta name=viewport content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#14122a}</style><link rel=stylesheet href="ui-shelf.css">
+<div id=tab-shelf></div>
+<script src="logic.js"></script><script src="anim.js"></script><script src="ui-shelf.js"></script>
+<script>
+const p=new URLSearchParams(location.search),sc=p.get('s')||'empty';
+fetch('assets/manifest.json').then(r=>r.json()).then(m=>{
+  const owned={};
+  m.items.forEach((it,i)=>{ if(sc==='full') owned[it.file]=1+i%3; else if(sc==='partial'&&i%4===0) owned[it.file]=1+i%5; });
+  const subs=[],state={owned};
+  const store={get:()=>state,subscribe:f=>{subs.push(f);return()=>{}},
+    bonus:()=>QuestLogic.collectionBonus(m.items,owned),
+    stats(){const by={};['common','rare','epic','legendary'].forEach(r=>by[r]={have:0,total:0});let o=0;
+      m.items.forEach(i=>{by[i.rarity].total++;if(owned[i.file]){by[i.rarity].have++;o++}});return{owned:o,total:m.items.length,byRarity:by}}};
+  const t=performance.now();
+  QuestUI.Shelf.mount(document.getElementById('tab-shelf'),{store,manifest:m,toast(){}});
+  window.__renderMs=performance.now()-t; window.__ready=true;
+});
+</script>

@@ -1,0 +1,1022 @@
+[
+ {
+  "id": 1,
+  "text": "ligar pro dentista",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 2,
+  "text": "comprar pão",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 3,
+  "text": "pagar conta de luz",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 4,
+  "text": "responder email da Ana",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 5,
+  "text": "lavar a louça",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 6,
+  "text": "tomar remédio",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 7,
+  "text": "beber agua",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 8,
+  "text": "anotar o recado",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 9,
+  "text": "mandar zap pra mãe",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 10,
+  "text": "buscar encomenda no correio",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 11,
+  "text": "marcar consulta no dermato",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 12,
+  "text": "guardar as compras",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 13,
+  "text": "regar as plantas",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 14,
+  "text": "tirar o lixo",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 15,
+  "text": "ver o clima de amanhã",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 16,
+  "text": "checar email",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 17,
+  "text": "enviar boleto pro cliente",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 18,
+  "text": "pagar o boleto do condominio",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 19,
+  "text": "comprar leite e ovos",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 20,
+  "text": "agendar corte de cabelo",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 21,
+  "text": "jogar fora o lixo",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 22,
+  "text": "responder mensagem do grupo",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 23,
+  "text": "carregar o celular",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 24,
+  "text": "ligar pra vó",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 25,
+  "text": "fazer cafe",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 26,
+  "text": "alimentar o gato",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 27,
+  "text": "assinar o documento",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 28,
+  "text": "imprimir 2 copias do contrato",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 29,
+  "text": "pagar o ifood",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 30,
+  "text": "tomar vitamina D",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 31,
+  "text": "guardar roupa limpa",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 32,
+  "text": "colocar roupa pra lavar",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 33,
+  "text": "revisar 10 min o resumo",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 34,
+  "text": "alongar 10 minutos",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 35,
+  "text": "ler artigo curto 15 min",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 36,
+  "text": "comprar presente do João",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 37,
+  "text": "mandar comprovante",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 38,
+  "text": "trocar a lampada",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 39,
+  "text": "abrir a janela",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 40,
+  "text": "confirmar presença no evento",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 41,
+  "text": "fazer almoço",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 42,
+  "text": "lavar o carro",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 43,
+  "text": "limpar a casa",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 44,
+  "text": "ler um capitulo do livro",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 45,
+  "text": "fazer exercicios de matematica",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 46,
+  "text": "escrever um email longo pro fornecedor explicando o problema",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 47,
+  "text": "passar a roupa",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 48,
+  "text": "ir ao mercado e fazer a feira da semana",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 49,
+  "text": "resolver lista de exercicios de fisica",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 50,
+  "text": "fazer compras do mes",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 51,
+  "text": "estudar 1 hora de ingles",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 52,
+  "text": "revisar a apresentação de amanhã",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 53,
+  "text": "atualizar planilha de gastos",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 54,
+  "text": "lavar e organizar a garagem",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 55,
+  "text": "fazer o treino de pernas",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 56,
+  "text": "consulta com cardiologista",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 57,
+  "text": "fazer a janta pra familia",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 58,
+  "text": "escrever post pro blog",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 59,
+  "text": "estudar para o quiz de quimica",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 60,
+  "text": "organizar a gaveta de documentos",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 61,
+  "text": "reuniao de alinhamento com o time",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 62,
+  "text": "responder todos os emails atrasados",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 63,
+  "text": "corrigir bug simples no formulario",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 64,
+  "text": "gravar video de 5 min pro curso",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 65,
+  "text": "fazer o dever de casa de historia",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 66,
+  "text": "limpar a geladeira",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 67,
+  "text": "pesquisar preços de notebook",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 68,
+  "text": "montar a estante do quarto",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 69,
+  "text": "preparar o jantar de aniversario pra 10 pessoas",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 70,
+  "text": "estudar 3 horas pra prova de calculo",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 71,
+  "text": "escrever relatorio mensal de vendas",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 72,
+  "text": "programar a tela de login do app",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 73,
+  "text": "implementar autenticação na api",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 74,
+  "text": "planejar o orçamento do ano",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 75,
+  "text": "fazer faxina completa no apartamento",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 76,
+  "text": "revisar o contrato de aluguel com o advogado",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 77,
+  "text": "estudar pra prova de anatomia",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 78,
+  "text": "desenvolver a feature de notificações",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 79,
+  "text": "escrever o capitulo 2 do tcc",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 80,
+  "text": "organizar o armario de toda a casa",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 81,
+  "text": "pintar a sala",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 82,
+  "text": "corrigir 40 provas dos alunos",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 83,
+  "text": "montar apresentacao de resultados trimestrais",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 84,
+  "text": "fazer trabalho de grupo de sociologia",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 85,
+  "text": "resolver bug critico em producao",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 86,
+  "text": "estudar 4h de direito penal",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 87,
+  "text": "escrever artigo para o congresso",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 88,
+  "text": "treino na academia 2 horas",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 89,
+  "text": "fazer o curso de excel avancado hoje",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 90,
+  "text": "migrar banco de dados do cliente",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 91,
+  "text": "monografia final",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 92,
+  "text": "entregar o tcc",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 93,
+  "text": "declaração de imposto de renda",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 94,
+  "text": "planejar a viagem pra Europa",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 95,
+  "text": "reformar o banheiro",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 96,
+  "text": "mudança de apartamento",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 97,
+  "text": "lançar o produto novo",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 98,
+  "text": "preparar apresentação do projeto final",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 99,
+  "text": "terminar a dissertação de mestrado",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 100,
+  "text": "abrir a empresa e registrar cnpj",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 101,
+  "text": "organizar o casamento",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 102,
+  "text": "escrever o livro",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 103,
+  "text": "migrar o sistema inteiro para a nuvem",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 104,
+  "text": "projeto de conclusão de curso",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 105,
+  "text": "construir o app do zero",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 106,
+  "text": "preparar para o concurso publico",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 107,
+  "text": "tirar passaporte e visto",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 108,
+  "text": "fazer a reforma da cozinha",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 109,
+  "text": "lançar o site da loja",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 110,
+  "text": "estudar pro enem o mes inteiro",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 111,
+  "text": "pagr a fatura do cartao",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 112,
+  "text": "comprar remedio na farmacia",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 113,
+  "text": "mandar o relatorio pro chefe",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 114,
+  "text": "marcar dentista",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 115,
+  "text": "ver o jogo",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 116,
+  "text": "lembrar de tomar agua",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 117,
+  "text": "ligar pro banco pra desbloquear cartão",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 118,
+  "text": "pegar as crianças na escola",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 119,
+  "text": "levar o cachorro pra passear",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 120,
+  "text": "fazer a feira",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 121,
+  "text": "estudar ingles todos os dias",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 122,
+  "text": "meditar 10 minutos todos os dias",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 123,
+  "text": "treino toda semana",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 124,
+  "text": "revisar flashcards todo dia",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 125,
+  "text": "organizar financas pessoais",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 126,
+  "text": "declaração do imposto",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 127,
+  "text": "fazer prova final de algebra",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 128,
+  "text": "prova final",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 129,
+  "text": "estudar",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 130,
+  "text": "trabalho",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 131,
+  "text": "fazer o tcc",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 132,
+  "text": "escrever 2 paginas do relatorio de estagio",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 133,
+  "text": "fazer almoço de domingo pra familia toda",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 134,
+  "text": "preparar slides da aula de amanha",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 135,
+  "text": "estudar capitulo 5 de biologia",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 136,
+  "text": "resolver 20 questoes de portugues",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 137,
+  "text": "consertar a torneira da pia",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 138,
+  "text": "trocar o pneu do carro",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 139,
+  "text": "levar o carro na revisão",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 140,
+  "text": "fazer o pix pro aluguel",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 141,
+  "text": "montar planilha de custos da empresa",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 142,
+  "text": "desenvolver o backend do projeto de estagio",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 143,
+  "text": "preparar a mudança do escritorio",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 144,
+  "text": "negociar contrato com novo fornecedor",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 145,
+  "text": "fazer ligação de vendas pros 30 clientes",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 146,
+  "text": "limpar a casa toda antes da visita",
+  "label": "hard",
+  "split": "val"
+ },
+ {
+  "id": 147,
+  "text": "fazer o relatorio de auditoria",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 148,
+  "text": "gravar e editar o podcast",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 149,
+  "text": "vacina da gripe",
+  "label": "easy",
+  "split": "val"
+ },
+ {
+  "id": 150,
+  "text": "fazer exame de sangue",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 151,
+  "text": "ir na academia",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 152,
+  "text": "reuniao",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 153,
+  "text": "revisar codigo do colega",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 154,
+  "text": "escrever teste unitario pra funcao de pagamento",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 155,
+  "text": "deploy da versão nova",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 156,
+  "text": "aprender a tocar violao",
+  "label": "epic",
+  "split": "val"
+ },
+ {
+  "id": 157,
+  "text": "emagrecer 10kg",
+  "label": "epic",
+  "split": "train"
+ },
+ {
+  "id": 158,
+  "text": "pesquisar universidades para o intercambio",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 159,
+  "text": "arrumar a mala",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 160,
+  "text": "comprar passagem de aviao",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 161,
+  "text": "fazer matricula na faculdade",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 162,
+  "text": "ler o livro inteiro até domingo",
+  "label": "hard",
+  "split": "train"
+ },
+ {
+  "id": 163,
+  "text": "bolo de aniversario",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 164,
+  "text": "pagar IPTU",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 165,
+  "text": "lavar o banheiro",
+  "label": "medium",
+  "split": "train"
+ },
+ {
+  "id": 166,
+  "text": "fazer sobrancelha",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 167,
+  "text": "fazer mercado rapidinho",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 168,
+  "text": "ver série",
+  "label": "easy",
+  "split": "train"
+ },
+ {
+  "id": 169,
+  "text": "mandar curriculo pra 5 vagas",
+  "label": "medium",
+  "split": "val"
+ },
+ {
+  "id": 170,
+  "text": "preparar entrevista de emprego",
+  "label": "hard",
+  "split": "train"
+ }
+]

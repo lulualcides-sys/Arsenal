@@ -6,3 +6,10 @@ Aplicativo de anotações para celular em que concluir tarefas dá XP e faz uma 
 
 - `assets/manifest.json`: o que existe (7 linhas de evolução + ovo, ~100 colecionáveis, 1.476 itens, 3 fundos, interface em pixel).
 - `assets/LICENSES.md`: fontes e licenças (todas CC0).
+
+## App (index.html)
+PWA offline sem build: abra `index.html` servido por HTTP (`python3 -m http.server`) e "Adicionar à tela inicial" no Android.
+- Módulos: `logic.js` (regras), `store.js` (estado/localStorage), `game.js` + `anim.js` (animações), `sfx.js` (áudio sintetizado), `ui-*.js` (abas), `main.js`, `sw.js`.
+- Contrato entre módulos: `CONTRATO.md`. Testes: `node --test tests/*.test.js`; E2E: `NODE_PATH=$(npm root -g) node tests/e2e.js`.
+- Regras: XP cai com o prazo (100% no dia → 40% no prazo → 20% depois), teto 300 XP/dia, sem XP se concluída em <1 min, dificuldade automática por heurística (corrigível), drops com pity, bônus passivo da coleção (teto +25%).
+- Ao mudar assets: `node tools/gerar-precache.js`; ao publicar: aumentar `VERSION` em `sw.js`.

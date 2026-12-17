@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><title>harness pwa</title><body>harness
+<script>
+window.pronto = navigator.serviceWorker.register('../sw.js',{scope:'../'}).then(() => navigator.serviceWorker.ready).then(() => 'ok');
+</script>
