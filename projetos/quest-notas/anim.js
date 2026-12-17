@@ -101,7 +101,7 @@
           ctx.restore();
         },
         _sil(img) {
-          if (this._silSrc === img) return this._silCv;
+          if (this._silSrc === img && !img._anim) return this._silCv;
           const o = document.createElement('canvas'); o.width = img.width; o.height = img.height;
           const g = o.getContext('2d'); g.drawImage(img, 0, 0);
           g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height);

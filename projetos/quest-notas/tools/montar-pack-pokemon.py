@@ -36,6 +36,28 @@ for ids in LINES:
     else: print('pulando linha', ids)
 egg = crop(BW + 'egg.png', f'{out}/creatures/egg.png')
 
+# ---- animações idle (GIFs do BW): só quadros únicos na folha + sequência com durações ----
+from PIL import ImageSequence
+GIFS = src + '/pokemon/versions/generation-v/black-white/animated/'
+anim = {}
+for l in lines:
+    for f in l['stages']:
+        i = f[:-4]
+        if not os.path.exists(GIFS + i + '.gif'): continue
+        im = Image.open(GIFS + i + '.gif'); w, h = im.size
+        uniq = {}; seq = []
+        for fr in ImageSequence.Iterator(im):
+            d = fr.info.get('duration', 100) or 100; rgba = fr.copy().convert('RGBA'); key = rgba.tobytes()
+            if key not in uniq: uniq[key] = (len(uniq), rgba)
+            k = uniq[key][0]
+            if seq and seq[-1][0] == k: seq[-1][1] += d
+            else: seq.append([k, d])
+        sheet = Image.new('RGBA', (w * len(uniq), h))
+        for k, fr in uniq.values(): sheet.paste(fr, (k * w, 0))
+        sheet.save(f'{out}/creatures/{i}.anim.png', optimize=True)
+        anim[f] = {'sheet': i + '.anim.png', 'w': w, 'h': h, 'seq': seq}
+print(len(anim), 'sprites animados')
+
 # ---- itens: tiers por raridade (listas explícitas + padrões) ----
 names = {f[:-4] for f in os.listdir(IT) if f.endswith('.png')}
 def has(*xs): return [x for x in xs if x in names]
@@ -63,7 +85,7 @@ for rar, lst in (('common', COMMON), ('rare', RARE), ('epic', EPIC), ('legendary
         cat = 'balls' if n.endswith('-ball') else 'berries' if n.endswith('-berry') else 'plates' if n.endswith('-plate') else 'mega' if n in megas else 'stones' if n.endswith('-stone') else 'medicine' if re.search('potion|revive|heal|ether|elixir|antidote|awakening|ash|restore', n) else 'held'
         items.append({'file': n + '.png', 'category': cat, 'rarity': rar, 'px': im.size[0]})
 man = {'storageKey': 'quest-notas-pokemon-v1', 'paths': {'creatures': out + '/creatures/', 'items': out + '/items/'},
-       'creatures': {'lines': lines, 'egg': {'file': egg}}, 'items': items, 'backgrounds': json.load(open('assets/manifest.json'))['backgrounds'], 'ui': 'x'}
+       'creatures': {'lines': lines, 'egg': {'file': egg}, 'anim': anim}, 'items': items, 'backgrounds': json.load(open('assets/manifest.json'))['backgrounds'], 'ui': 'x'}
 json.dump(man, open(out + '/manifest.json', 'w'), ensure_ascii=False)
 from collections import Counter
 print(len(lines), 'linhas;', len(items), 'itens', dict(Counter(i['rarity'] for i in items)))

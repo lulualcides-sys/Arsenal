@@ -10,7 +10,25 @@
   const idir = () => (manifest.paths && manifest.paths.items) || base + 'items/';
   const frac = s => Math.max(0, Math.min(1, s.xp / L.xpToNext(s.level)));
   const line = s => manifest.creatures.lines[s.line == null ? 0 : s.line];
-  const sprite = (s, st) => { const l = line(s); return A.loadImg(cdir() + l.stages[Math.max(0, Math.min(st, l.stages.length - 1))]); };
+  // Sprites animados (idle em loop): o manifesto traz creatures.anim[arquivo] = {sheet,w,h,seq:[[quadro,ms],...]}.
+  const animCache = {};
+  async function petImg(file) {
+    const meta = manifest.creatures.anim && manifest.creatures.anim[file];
+    if (!meta || reduced()) return A.loadImg(cdir() + file);
+    if (animCache[file]) return animCache[file];
+    const sheet = await A.loadImg(cdir() + meta.sheet);
+    const c = document.createElement('canvas'); c.width = meta.w; c.height = meta.h;
+    c._anim = { meta, sheet, total: meta.seq.reduce((a, q) => a + q[1], 0), t0: performance.now(), last: -1 };
+    stepAnim(c); return (animCache[file] = c);
+  }
+  function stepAnim(c) {
+    const a = c._anim; let t = (performance.now() - a.t0) % a.total, q = a.meta.seq[a.meta.seq.length - 1];
+    for (const f of a.meta.seq) { if (t < f[1]) { q = f; break; } t -= f[1]; }
+    if (a.last === q[0]) return; a.last = q[0];
+    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+    g.drawImage(a.sheet, q[0] * a.meta.w, 0, a.meta.w, a.meta.h, 0, 0, a.meta.w, a.meta.h);
+  }
+  const sprite = (s, st) => { const l = line(s); return petImg(l.stages[Math.max(0, Math.min(st, l.stages.length - 1))]); };
   const stageOf = s => L.stageFor(s.level, line(s).stages.length, s.hatched);
   async function bgImg(id) {
     const d = L.BACKGROUNDS.find(b => b.id === id) || L.BACKGROUNDS[0];
@@ -40,6 +58,7 @@
     stage = await new A.Stage(cv, { bg: await bgImg(s.bg) }).init();
     egg = await A.loadImg(cdir() + manifest.creatures.egg.file);
     me = stage.creature(egg, 240, 232, 2);
+    stage.add({ draw() { if (me && me.img && me.img._anim) stepAnim(me.img); } });
     bar = stage.xpBar(160, 250, 160, 8);
     ready = true;
     await applyState();
@@ -55,11 +74,31 @@
   const snap = () => new Set(stage.actors);
   const sweep = (before, keep) => { for (const a of stage.actors) if (!before.has(a) && a !== keep) a.dead = true; };
 
+  const FX_BY_DIFF = { easy: 'star-burst-pickup', medium: 'arcane-burst', hard: 'radiant-burst', epic: 'firework-burst' };
+  /** Investida do pet ao concluir: recua, avança, golpe com efeito pela dificuldade e volta. */
+  async function attack(diff) {
+    const x0 = me.x, y0 = me.y, was = me.breathing; me.breathing = false;
+    const tween = async (from, to, ms) => { const t0 = performance.now(); for (;;) { const p = Math.min(1, (performance.now() - t0) / ms); me.x = Math.round(x0 + from + (to - from) * A.ease.outCubic(p)); if (p >= 1) break; await A.sleep(16); } };
+    await tween(0, -14, 140); await tween(-14, 64, 110);
+    stage.shake = 5; me.flash = 0.6; stage.fx(FX_BY_DIFF[diff] || FX_BY_DIFF.easy, x0 + 110, y0 - 50, 2.5);
+    await A.sleep(110); me.flash = 0; await tween(64, 0, 260);
+    me.x = x0; me.y = y0; me.breathing = was;
+  }
+  /** Pet leva o golpe quando a missão está atrasada: treme e pisca. */
+  async function hurt() {
+    const x0 = me.x, was = me.breathing; me.breathing = false; const t0 = performance.now();
+    while (performance.now() - t0 < 420) { const p = (performance.now() - t0) / 420; me.x = Math.round(x0 + Math.sin(p * 40) * 6 * (1 - p)); me.flash = (Math.floor(p * 8) % 2) ? 0.7 : 0; await A.sleep(16); }
+    me.x = x0; me.flash = 0; me.breathing = was;
+  }
+
   async function run(r) {
     const R = reduced(), s = store.get(), aw = r.award || {};
     const after = r.after || { level: s.level, xp: s.xp, stage: stageOf(s) };
     const f = frac(after);
     const wait = ms => A.sleep(R ? Math.min(ms, 150) : ms);
+    if (aw.xp > 0 && !R && !r.hatched && me.img !== egg) {
+      if (aw.factor != null && aw.factor < 0.6) await hurt(); else await attack((r.task && r.task.diff) || 'easy');
+    }
     if (aw.xp > 0) {
       sfx('xp');
       const gained = r.levelsGained > 0;
