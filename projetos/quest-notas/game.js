@@ -182,7 +182,9 @@
     const ln = manifest.creatures.lines[enc.line]; if (!ln) return;
     const R = reduced(), wait = ms => A.sleep(R ? Math.min(ms, 150) : ms);
     const file = ln.stages[0], wimg = await A.loadImg(cdir() + file), z = sizeScale(file, true); if (z) wimg._scale = z;
-    const name = String(ln.name || 'Pokémon').split(' › ')[0], wx = 405, wy = 232;
+    const name = String(ln.name || 'Pokémon').split(' › ')[0], wy = 232;
+    const wz = (wimg._scale || 2) * 0.8; wimg._scale = wz; // perspectiva: selvagem 20% menor que o pet, como nos jogos
+    const wx = Math.min(405, Math.round(466 - wimg.width * wz / 2));
     let ball = null; if (enc.ball) { try { ball = await A.loadImg(idir() + enc.ball); } catch (e) { ball = null; } }
     const wild = stage.creature(wimg, wx + 70, wy, 2); wild.flash = 1;
     const b = { x: me.x + 50, y: me.y - 60, rot: 0, vis: false, draw(ctx) {
@@ -193,7 +195,7 @@
     stage.add(b);
     try {
       sfx('drop_rare');
-      stage.floatText('Um ' + name + ' selvagem!', 330, 70, { color: '#ffe14d', ms: R ? 900 : 1500 });
+      stage.floatText('Um ' + name + ' selvagem!', 300, 60, { color: '#ffe14d', size: 18, ms: R ? 900 : 1500 });
       const t0 = performance.now(); while (performance.now() - t0 < (R ? 1 : 450)) { const p = Math.min(1, (performance.now() - t0) / 450); wild.x = Math.round(wx + 70 * (1 - A.ease.outCubic(p))); wild.flash = 1 - p; await A.sleep(16); }
       wild.x = wx; wild.flash = 0; await wait(600);
       // arremesso

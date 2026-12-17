@@ -169,7 +169,7 @@ sizes = {}
 for l in lines:
     for f in l['stages']:
         h_m = heights.get(f[:-4], 10) / 10.0
-        target = max(52, min(135, 95 * h_m ** 0.33))
+        target = max(52, min(115, 95 * h_m ** 0.33))
         ch_px = content_h.get(f) or Image.open(f'{out}/creatures/{f}').size[1]
         sizes[f] = {'target': round(target), 'ch': ch_px, 'sh': Image.open(f'{out}/creatures/{f}').size[1]}
 print('tamanhos:', len(sizes), 'min', min(v['target'] for v in sizes.values()), 'max', max(v['target'] for v in sizes.values()))
