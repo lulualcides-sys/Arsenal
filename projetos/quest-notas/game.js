@@ -14,18 +14,18 @@
   // senão GIF idle do Black/White; senão imagem estática.
   const animCache = {};
   // Escala por altura real da espécie (manifest.creatures.sizes = {alvo em px, altura do conteúdo}); null no tema padrão.
-  const sizeScale = file => { const z = manifest.creatures.sizes && manifest.creatures.sizes[file]; return z ? z.target / z.ch : null; };
+  const sizeScale = (file, estatico) => { const z = manifest.creatures.sizes && manifest.creatures.sizes[file]; return z ? z.target / ((estatico && z.sh) || z.ch) : null; }; // estatico: sprite BW (outra escala em px que o PMD)
   async function petImg(file) {
     const pmd = manifest.creatures.pmd && manifest.creatures.pmd[file];
     const meta = manifest.creatures.anim && manifest.creatures.anim[file];
-    if ((!pmd && !meta) || reduced()) { const im = await A.loadImg(cdir() + file); const z = sizeScale(file); if (z) im._scale = z; return im; }
+    if ((!pmd && !meta) || reduced()) { const im = await A.loadImg(cdir() + file); const z = sizeScale(file, true); if (z) im._scale = z; return im; }
     if (animCache[file]) return animCache[file];
     const c = document.createElement('canvas'); c._live = true;
     if (pmd) {
       c.width = pmd.cw; c.height = pmd.ch; c._noBreath = true; c._scale = sizeScale(file) || pmd.scale; c._dy = Math.round(0.2 * pmd.ch * c._scale + Math.max(0, (pmd.gap || 0) * c._scale - 14)); // voadores: no máx. 14 px acima do chão
       c._pmd = { meta: pmd, sheet: await A.loadImg(cdir() + 'pmd/' + pmd.sheet), action: 'idle', t0: performance.now(), last: '' };
     } else {
-      c.width = meta.w; c.height = meta.h; { const z = sizeScale(file); if (z) c._scale = z; }
+      c.width = meta.w; c.height = meta.h; { const z = sizeScale(file, true); if (z) c._scale = z; }
       c._anim = { meta, sheet: await A.loadImg(cdir() + meta.sheet), total: meta.seq.reduce((a, q) => a + q[1], 0), t0: performance.now(), last: -1 };
     }
     stepAnim(c); return (animCache[file] = c);
@@ -181,7 +181,7 @@
   async function encounter(enc) {
     const ln = manifest.creatures.lines[enc.line]; if (!ln) return;
     const R = reduced(), wait = ms => A.sleep(R ? Math.min(ms, 150) : ms);
-    const file = ln.stages[0], wimg = await A.loadImg(cdir() + file), z = sizeScale(file); if (z) wimg._scale = z;
+    const file = ln.stages[0], wimg = await A.loadImg(cdir() + file), z = sizeScale(file, true); if (z) wimg._scale = z;
     const name = String(ln.name || 'Pokémon').split(' › ')[0], wx = 405, wy = 232;
     let ball = null; if (enc.ball) { try { ball = await A.loadImg(idir() + enc.ball); } catch (e) { ball = null; } }
     const wild = stage.creature(wimg, wx + 70, wy, 2); wild.flash = 1;
