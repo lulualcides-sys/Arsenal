@@ -6,6 +6,24 @@
   const src = f => ((root.QuestPaths && root.QuestPaths.creatures) || 'assets/creatures/') + f;
   const species = ln => String(ln.name || 'Pet').split(' › ')[0];
 
+  const sheets = {};
+  function loadSheet(u) { return sheets[u] || (sheets[u] = new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = u; })); }
+  /** Miniatura com o sprite PMD (mesmo do pet animado): 1º quadro do idle recortado e ampliado em escala inteira. */
+  function pmdThumb(manifest, file, box) {
+    const pmd = manifest.creatures.pmd && manifest.creatures.pmd[file]; if (!pmd) return null;
+    const c = document.createElement('canvas'); c.className = 'qd-thumb'; c.width = 1; c.height = 1;
+    loadSheet(src('pmd/' + pmd.sheet)).then(im => {
+      const a = pmd.actions.idle, col = a.seq[0][0], t = document.createElement('canvas'); t.width = pmd.cw; t.height = pmd.ch;
+      const g = t.getContext('2d'); g.drawImage(im, col * pmd.cw, a.row * pmd.ch, pmd.cw, pmd.ch, 0, 0, pmd.cw, pmd.ch);
+      const d = g.getImageData(0, 0, pmd.cw, pmd.ch).data; let x0 = pmd.cw, y0 = pmd.ch, x1 = -1, y1 = -1;
+      for (let y = 0; y < pmd.ch; y++) for (let x = 0; x < pmd.cw; x++) if (d[(y * pmd.cw + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) return; const w = x1 - x0 + 1, h = y1 - y0 + 1; c.width = w; c.height = h; c.getContext('2d').drawImage(t, x0, y0, w, h, 0, 0, w, h);
+      const k = Math.max(1, Math.min(Math.floor(box / w), Math.floor(box / h))); c.style.width = w * k + 'px'; c.style.height = h * k + 'px';
+    }).catch(() => {});
+    return c;
+  }
+  UI.pmdThumb = pmdThumb;
+
   function mount(rootEl, ctx) {
     const { store, manifest, game } = ctx, QL = root.QuestLogic;
     const toast = ctx.toast || function () {};
@@ -42,8 +60,10 @@
         if (st.only && !have) return;
         const b = el('button', 'qd-cell' + (have ? '' : ' qd-miss') + (active ? ' qd-on' : ''), null, { type: 'button', role: 'listitem' });
         const lvl = ent ? ent.level : 1, stg = Math.min(ln.stages.length - 1, QL.stageFor(lvl, ln.stages.length, true));
-        const img = el('img', null, null, { alt: '', loading: 'lazy', decoding: 'async' }); img.src = src(ln.stages[have ? stg : 0]);
-        b.append(img, el('span', 'qd-name', label));
+        const fl = ln.stages[have ? stg : 0], th = pmdThumb(manifest, fl, 64);
+        let img = th; if (!img) { img = el('img', null, null, { alt: '', loading: 'lazy', decoding: 'async' }); img.src = src(fl); }
+        const slot = el('div', 'qd-slot'); slot.appendChild(img);
+        b.append(slot, el('span', 'qd-name', label));
         if (ent) b.append(el('span', 'qd-lv', active ? 'ATIVO · Nv ' + ent.level : 'Nv ' + ent.level));
         b.setAttribute('aria-label', have ? label + (active ? ', ativo' : ', usar') + ', nível ' + (ent ? ent.level : 1) : 'Não capturado');
         if (have && !active && pi >= 0) b.addEventListener('click', () => {

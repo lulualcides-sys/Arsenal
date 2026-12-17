@@ -192,7 +192,7 @@
     manifest.creatures.lines.forEach((ln, i) => {
       const b = el('button', 'qp-pick', null, { type: 'button', 'aria-label': 'Escolher ' + (ln.name || ('companheiro ' + (i + 1))) });
       b.dataset.n = (ln.name || '').toLowerCase();
-      b.append(sprite(ln.stages[ln.stages.length - 1], ''), el('span', 'qp-pick-n', ln.name || ('Nº ' + (i + 1))));
+      b.append((UI.pmdThumb && UI.pmdThumb(manifest, ln.stages[ln.stages.length - 1], 64)) || sprite(ln.stages[ln.stages.length - 1], ''), el('span', 'qp-pick-n', ln.name || ('Nº ' + (i + 1))));
       b.addEventListener('click', () => {
         if (picked) return;
         try { store.chooseLine(i); } catch (e) { return; }

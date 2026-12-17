@@ -14,3 +14,5 @@
 .qd-on{border-color:#7dff6b;box-shadow:0 0 8px -1px #7dff6b}
 .qd-miss img{filter:brightness(0) opacity(.5)}.qd-miss{border-color:#3a3566;opacity:.8}
 .qd-empty{grid-column:1/-1;text-align:center;opacity:.8;padding:20px}
+.qd-slot{width:64px;height:64px;display:flex;align-items:center;justify-content:center}.qd-slot canvas{image-rendering:pixelated}
+.qd-miss canvas{filter:brightness(0) opacity(.5)}

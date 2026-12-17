@@ -181,10 +181,11 @@
   async function encounter(enc) {
     const ln = manifest.creatures.lines[enc.line]; if (!ln) return;
     const R = reduced(), wait = ms => A.sleep(R ? Math.min(ms, 150) : ms);
-    const file = ln.stages[0], wimg = await A.loadImg(cdir() + file), z = sizeScale(file, true); if (z) wimg._scale = z;
+    const file = ln.stages[0], wimg = await petImg(file);
     const name = String(ln.name || 'Pokémon').split(' › ')[0], wy = 232;
-    const wz = (wimg._scale || 2) * 0.8; wimg._scale = wz; // perspectiva: selvagem 20% menor que o pet, como nos jogos
-    const wx = Math.min(405, Math.round(466 - wimg.width * wz / 2));
+    const sc0 = wimg._scale, dy0 = wimg._dy, live = !!(wimg._pmd || wimg._anim);
+    const wz = (sc0 || sizeScale(file, true) || 2) * 0.8; wimg._scale = wz; if (dy0) wimg._dy = Math.round(dy0 * 0.8); // perspectiva: selvagem 20% menor, como nos jogos
+    const wx = live ? 400 : Math.min(405, Math.round(466 - wimg.width * wz / 2));
     let ball = null; if (enc.ball) { try { ball = await A.loadImg(idir() + enc.ball); } catch (e) { ball = null; } }
     const wild = stage.creature(wimg, wx + 70, wy, 2); wild.flash = 1;
     const b = { x: me.x + 50, y: me.y - 60, rot: 0, vis: false, draw(ctx) {
@@ -214,7 +215,7 @@
         stage.floatText('Escapou!', wx, wy - 80, { color: '#ff8a8a', size: 18, ms: R ? 900 : 1200 });
         if (!R) { const t4 = performance.now(); while (wild.x < 560) { const dt = performance.now() - t4; wild.flash = Math.max(0, 1 - dt / 250); wild.x += 3 + dt / 60; await A.sleep(16); } } else await wait(600);
       }
-    } finally { b.dead = true; wild.dead = true; }
+    } finally { b.dead = true; wild.dead = true; wimg._scale = sc0; wimg._dy = dy0; }
   }
 
   async function run(r) {
