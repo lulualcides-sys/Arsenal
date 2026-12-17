@@ -77,6 +77,7 @@
     QuestUI.Tasks.mount($('tab-tasks'), ctx);
     QuestUI.Shelf.mount($('tab-shelf'), ctx);
     QuestUI.Pet.mount($('tab-pet'), ctx);
+    if (manifest.credits) { var cr = document.createElement('p'); cr.className = 'credits'; cr.textContent = manifest.credits; cr.style.cssText = 'margin:14px 8px;font-size:11px;color:#8a85b8'; $('tab-pet').appendChild(cr); }
     store.subscribe(function () { updateHud(store, manifest); });
     updateHud(store, manifest);
     if (store.get().line == null) QuestUI.Pet.showStarterPicker(function () { QuestGame.refresh(); });

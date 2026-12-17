@@ -85,10 +85,11 @@
         img, x, y, scale, flash: 0, hidden: false, rot: 0, scaleMul: 1, breathing: true,
         draw(ctx, age) {
           if (this.hidden || !this.img) return;
-          const b = this.breathing ? breath(age) : { sx: 1, sy: 1, bob: 0 };
-          const w = this.img.width * this.scale * this.scaleMul, h = this.img.height * this.scale * this.scaleMul;
+          const b = this.breathing && !this.img._noBreath ? breath(age) : { sx: 1, sy: 1, bob: 0 };
+          const sc = this.img._scale || this.scale; // imagens vivas (PMD) trazem a própria escala
+          const w = this.img.width * sc * this.scaleMul, h = this.img.height * sc * this.scaleMul;
           ctx.save();
-          ctx.translate(Math.round(this.x), Math.round(this.y + b.bob * this.scale)); // pés = (x,y)
+          ctx.translate(Math.round(this.x), Math.round(this.y + b.bob * sc + (this.img._dy || 0))); // pés = (x,y)
           if (this.rot) ctx.rotate(this.rot);
           ctx.scale(b.sx, b.sy);
           ctx.drawImage(this.img, Math.round(-w / 2), Math.round(-h), w, h);
@@ -101,7 +102,7 @@
           ctx.restore();
         },
         _sil(img) {
-          if (this._silSrc === img && !img._anim) return this._silCv;
+          if (this._silSrc === img && !img._anim && !img._live) return this._silCv;
           const o = document.createElement('canvas'); o.width = img.width; o.height = img.height;
           const g = o.getContext('2d'); g.drawImage(img, 0, 0);
           g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, o.width, o.height);

@@ -5,27 +5,45 @@
   let queue = Promise.resolve(), pending = 0, dirty = false, ready = false;
   const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const sfx = n => { try { if (root.QuestSfx && root.QuestSfx.play) root.QuestSfx.play(n); } catch (e) { /* mudo */ } };
-  const base = 'assets/';
+  const base = 'assets/', HOME = 240;
   const cdir = () => (manifest.paths && manifest.paths.creatures) || base + 'creatures/';
   const idir = () => (manifest.paths && manifest.paths.items) || base + 'items/';
   const frac = s => Math.max(0, Math.min(1, s.xp / L.xpToNext(s.level)));
   const line = s => manifest.creatures.lines[s.line == null ? 0 : s.line];
-  // Sprites animados (idle em loop): o manifesto traz creatures.anim[arquivo] = {sheet,w,h,seq:[[quadro,ms],...]}.
+  // Sprites animados. Preferência: PMD SpriteCollab (idle/walk/attack/hurt, tempos do AnimData.xml, como no Torre 2);
+  // senão GIF idle do Black/White; senão imagem estática.
   const animCache = {};
   async function petImg(file) {
+    const pmd = manifest.creatures.pmd && manifest.creatures.pmd[file];
     const meta = manifest.creatures.anim && manifest.creatures.anim[file];
-    if (!meta || reduced()) return A.loadImg(cdir() + file);
+    if ((!pmd && !meta) || reduced()) return A.loadImg(cdir() + file);
     if (animCache[file]) return animCache[file];
-    const sheet = await A.loadImg(cdir() + meta.sheet);
-    const c = document.createElement('canvas'); c.width = meta.w; c.height = meta.h;
-    c._anim = { meta, sheet, total: meta.seq.reduce((a, q) => a + q[1], 0), t0: performance.now(), last: -1 };
+    const c = document.createElement('canvas'); c._live = true;
+    if (pmd) {
+      c.width = pmd.cw; c.height = pmd.ch; c._noBreath = true; c._scale = pmd.scale; c._dy = Math.round(0.2 * pmd.ch * pmd.scale);
+      c._pmd = { meta: pmd, sheet: await A.loadImg(cdir() + 'pmd/' + pmd.sheet), action: 'idle', t0: performance.now(), last: '' };
+    } else {
+      c.width = meta.w; c.height = meta.h;
+      c._anim = { meta, sheet: await A.loadImg(cdir() + meta.sheet), total: meta.seq.reduce((a, q) => a + q[1], 0), t0: performance.now(), last: -1 };
+    }
     stepAnim(c); return (animCache[file] = c);
   }
+  function setAction(c, name) { if (c && c._pmd && c._pmd.meta.actions[name]) { c._pmd.action = name; c._pmd.t0 = performance.now(); c._pmd.last = ''; stepAnim(c); } }
+  function actionDone(c, name) { const q = c._pmd.meta.actions[name].seq; return performance.now() - c._pmd.t0 >= q.reduce((a, x) => a + x[1], 0); }
   function stepAnim(c) {
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+    if (c._pmd) {
+      const P = c._pmd, act = P.meta.actions[P.action], total = act.seq.reduce((a, q) => a + q[1], 0);
+      let t = performance.now() - P.t0; t = (P.action === 'attack' || P.action === 'hurt') ? Math.min(t, total - 1) : t % total;
+      let q = act.seq[act.seq.length - 1]; for (const f of act.seq) { if (t < f[1]) { q = f; break; } t -= f[1]; }
+      const key = P.action + ':' + q[0]; if (P.last === key) return; P.last = key;
+      g.clearRect(0, 0, c.width, c.height);
+      g.drawImage(P.sheet, q[0] * P.meta.cw, act.row * P.meta.ch, P.meta.cw, P.meta.ch, 0, 0, c.width, c.height); return;
+    }
     const a = c._anim; let t = (performance.now() - a.t0) % a.total, q = a.meta.seq[a.meta.seq.length - 1];
     for (const f of a.meta.seq) { if (t < f[1]) { q = f; break; } t -= f[1]; }
     if (a.last === q[0]) return; a.last = q[0];
-    const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, c.width, c.height);
     g.drawImage(a.sheet, q[0] * a.meta.w, 0, a.meta.w, a.meta.h, 0, 0, a.meta.w, a.meta.h);
   }
   const sprite = (s, st) => { const l = line(s); return petImg(l.stages[Math.max(0, Math.min(st, l.stages.length - 1))]); };
@@ -58,7 +76,8 @@
     stage = await new A.Stage(cv, { bg: await bgImg(s.bg) }).init();
     egg = await A.loadImg(cdir() + manifest.creatures.egg.file);
     me = stage.creature(egg, 240, 232, 2);
-    stage.add({ draw() { if (me && me.img && me.img._anim) stepAnim(me.img); } });
+    stage.add({ draw() { if (me && me.img && (me.img._anim || me.img._pmd)) stepAnim(me.img); } });
+    wander();
     bar = stage.xpBar(160, 250, 160, 8);
     ready = true;
     await applyState();
@@ -74,21 +93,36 @@
   const snap = () => new Set(stage.actors);
   const sweep = (before, keep) => { for (const a of stage.actors) if (!before.has(a) && a !== keep) a.dead = true; };
 
+  /** Passeio ocioso (como o Walk do Torre 2): de tempos em tempos o pet anda um pouco e volta. */
+  async function wander() {
+    if (reduced()) return;
+    for (;;) {
+      await A.sleep(7000 + Math.random() * 6000);
+      if (pending || !me || !me.img || !me.img._pmd || me.hidden) continue;
+      const x0 = HOME, dir = Math.random() < 0.5 ? 1 : -1, d = 46 * dir;
+      const go = async (to, act) => {
+        setAction(me.img, act); const from = me.x, t0 = performance.now(), ms = 900;
+        for (;;) { if (pending || !me.img._pmd) return false; const p = Math.min(1, (performance.now() - t0) / ms); me.x = Math.round(from + (to - from) * p); if (p >= 1) return true; await A.sleep(16); }
+      };
+      const ok = (await go(x0 + d, dir > 0 ? 'walkR' : 'walkL')) && (await go(x0, dir > 0 ? 'walkL' : 'walkR'));
+      if (me.img && me.img._pmd) { if (!pending) me.x = HOME; setAction(me.img, 'idle'); }
+    }
+  }
   const FX_BY_DIFF = { easy: 'star-burst-pickup', medium: 'arcane-burst', hard: 'radiant-burst', epic: 'firework-burst' };
   /** Investida do pet ao concluir: recua, avança, golpe com efeito pela dificuldade e volta. */
   async function attack(diff) {
-    const x0 = me.x, y0 = me.y, was = me.breathing; me.breathing = false;
+    const x0 = HOME, y0 = me.y, was = me.breathing; me.x = HOME; me.breathing = false; setAction(me.img, 'attack');
     const tween = async (from, to, ms) => { const t0 = performance.now(); for (;;) { const p = Math.min(1, (performance.now() - t0) / ms); me.x = Math.round(x0 + from + (to - from) * A.ease.outCubic(p)); if (p >= 1) break; await A.sleep(16); } };
     await tween(0, -14, 140); await tween(-14, 64, 110);
     stage.shake = 5; me.flash = 0.6; stage.fx(FX_BY_DIFF[diff] || FX_BY_DIFF.easy, x0 + 110, y0 - 50, 2.5);
     await A.sleep(110); me.flash = 0; await tween(64, 0, 260);
-    me.x = x0; me.y = y0; me.breathing = was;
+    me.x = x0; me.y = y0; me.breathing = was; setAction(me.img, 'idle');
   }
   /** Pet leva o golpe quando a missão está atrasada: treme e pisca. */
   async function hurt() {
-    const x0 = me.x, was = me.breathing; me.breathing = false; const t0 = performance.now();
+    const x0 = HOME, was = me.breathing; me.x = HOME; me.breathing = false; const t0 = performance.now(); setAction(me.img, 'hurt');
     while (performance.now() - t0 < 420) { const p = (performance.now() - t0) / 420; me.x = Math.round(x0 + Math.sin(p * 40) * 6 * (1 - p)); me.flash = (Math.floor(p * 8) % 2) ? 0.7 : 0; await A.sleep(16); }
-    me.x = x0; me.flash = 0; me.breathing = was;
+    me.x = x0; me.flash = 0; me.breathing = was; setAction(me.img, 'idle');
   }
 
   async function run(r) {

@@ -6,6 +6,7 @@ Uso: python3 tools/montar-pack-pokemon.py /caminho/para/pokeapi/sprites"""
 import json, os, re, shutil, sys
 from PIL import Image
 src = sys.argv[1].rstrip('/') + '/sprites'
+PMD_CACHE = sys.argv[2] if len(sys.argv) > 2 else '/tmp/pmd-cache'
 BW = src + '/pokemon/versions/generation-v/black-white/'
 IT = src + '/items/'
 out = 'assets-pokemon'
@@ -58,6 +59,56 @@ for l in lines:
         anim[f] = {'sheet': i + '.anim.png', 'w': w, 'h': h, 'seq': seq}
 print(len(anim), 'sprites animados')
 
+# ---- PMD SpriteCollab (CC BY-NC 4.0; a mesma fonte do Torre 2): Idle/Walk/Attack/Hurt com tempos do AnimData.xml ----
+import subprocess, xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+PMD = 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/'
+FILES = ['AnimData.xml', 'Idle-Anim.png', 'Walk-Anim.png', 'Attack-Anim.png', 'Hurt-Anim.png', 'credits.txt']
+def fetch(a):
+    d, f = a; dst = f'{PMD_CACHE}/{d}/{f}'
+    if os.path.exists(dst): return
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    subprocess.run(['curl', '-s', '-f', '-m', '30', '-o', dst, f'{PMD}{d}/{f}'], check=False)
+    if os.path.exists(dst) and os.path.getsize(dst) == 0: os.remove(dst)
+dexes = sorted({int(f[:-4]) for l in lines for f in l['stages']})
+with ThreadPoolExecutor(8) as ex: list(ex.map(fetch, [(f'{i:04d}', f) for i in dexes for f in FILES]))
+def anim_meta(dex):
+    xml = f'{PMD_CACHE}/{dex:04d}/AnimData.xml'
+    if not os.path.exists(xml): return {}
+    root = ET.parse(xml).getroot(); raw = {}
+    for a in root.iter('Anim'):
+        n = a.findtext('Name'); c = a.findtext('CopyOf')
+        raw[n] = {'copy': c, 'w': int(a.findtext('FrameWidth') or 0), 'h': int(a.findtext('FrameHeight') or 0), 'd': [int(x.text) for x in a.iter('Duration')]}
+    def res(n):
+        a = raw.get(n); 
+        while a and a['copy']: a = raw.get(a['copy'])
+        return a
+    return {n: res(n) for n in ('Idle', 'Walk', 'Attack', 'Hurt')}
+ACT = {'idle': ('Idle', 0), 'walkR': ('Walk', 2), 'walkL': ('Walk', 6), 'attack': ('Attack', 2), 'hurt': ('Hurt', 6)}
+pmd = {}; credits = []
+os.makedirs(out + '/creatures/pmd', exist_ok=True)
+for l in lines:
+    for f in l['stages']:
+        dex = int(f[:-4]); meta = anim_meta(dex)
+        if not meta.get('Idle') or not all(os.path.exists(f'{PMD_CACHE}/{dex:04d}/{n}-Anim.png') for n in ('Idle', 'Walk', 'Attack', 'Hurt')) or not meta.get('Walk') or not meta.get('Attack') or not meta.get('Hurt'): continue
+        sheets = {n: Image.open(f'{PMD_CACHE}/{dex:04d}/{n}-Anim.png').convert('RGBA') for n in ('Idle', 'Walk', 'Attack', 'Hurt')}
+        cw = max(meta[n]['w'] for n in sheets); ch = max(meta[n]['h'] for n in sheets)
+        cols = max(min(len(meta[n]['d']), sheets[n].width // meta[n]['w']) for n in sheets)
+        out_img = Image.new('RGBA', (cw * cols, ch * len(ACT))); acts = {}
+        for r, (key, (n, row)) in enumerate(ACT.items()):
+            fw, fh = meta[n]['w'], meta[n]['h']; k = min(len(meta[n]['d']), sheets[n].width // fw)
+            for c in range(k):
+                fr = sheets[n].crop((c * fw, row * fh, (c + 1) * fw, (row + 1) * fh))
+                out_img.paste(fr, (c * cw + cw // 2 - fw // 2, r * ch + int(.8 * ch) - int(.8 * fh)))
+            acts[key] = {'row': r, 'seq': [[c, round(meta[n]['d'][c] * 1000 / 60)] for c in range(k)]}
+        out_img.save(f'{out}/creatures/pmd/{dex}.png', optimize=True)
+        sc = max(2, round(150 / meta['Idle']['h']))
+        pmd[f] = {'sheet': f'{dex}.png', 'cw': cw, 'ch': ch, 'scale': sc, 'actions': acts}
+        cf = f'{PMD_CACHE}/{dex:04d}/credits.txt'
+        if os.path.exists(cf): credits.append(f'- #{dex:04d}: https://github.com/PMDCollab/SpriteCollab/blob/master/sprite/{dex:04d}/credits.txt')
+open(out + '/CREDITS-PMD.md', 'w').write('# Sprites animados: PMD SpriteCollab (CC BY-NC 4.0, uso não comercial, créditos dos artistas)\nhttps://github.com/PMDCollab/SpriteCollab\n\n' + '\n'.join(credits) + '\n')
+print(len(pmd), 'sprites PMD (idle/walk/attack/hurt)')
+
 # ---- itens: tiers por raridade (listas explícitas + padrões) ----
 names = {f[:-4] for f in os.listdir(IT) if f.endswith('.png')}
 def has(*xs): return [x for x in xs if x in names]
@@ -85,7 +136,7 @@ for rar, lst in (('common', COMMON), ('rare', RARE), ('epic', EPIC), ('legendary
         cat = 'balls' if n.endswith('-ball') else 'berries' if n.endswith('-berry') else 'plates' if n.endswith('-plate') else 'mega' if n in megas else 'stones' if n.endswith('-stone') else 'medicine' if re.search('potion|revive|heal|ether|elixir|antidote|awakening|ash|restore', n) else 'held'
         items.append({'file': n + '.png', 'category': cat, 'rarity': rar, 'px': im.size[0]})
 man = {'storageKey': 'quest-notas-pokemon-v1', 'paths': {'creatures': out + '/creatures/', 'items': out + '/items/'},
-       'creatures': {'lines': lines, 'egg': {'file': egg}, 'anim': anim}, 'items': items, 'backgrounds': json.load(open('assets/manifest.json'))['backgrounds'], 'ui': 'x'}
+       'creatures': {'lines': lines, 'egg': {'file': egg}, 'anim': anim, 'pmd': pmd}, 'credits': 'Sprites animados: PMD SpriteCollab (CC BY-NC 4.0) — uso não comercial; créditos em github.com/PMDCollab/SpriteCollab', 'items': items, 'backgrounds': json.load(open('assets/manifest.json'))['backgrounds'], 'ui': 'x'}
 json.dump(man, open(out + '/manifest.json', 'w'), ensure_ascii=False)
 from collections import Counter
 print(len(lines), 'linhas;', len(items), 'itens', dict(Counter(i['rarity'] for i in items)))

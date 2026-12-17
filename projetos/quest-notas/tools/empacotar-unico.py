@@ -19,6 +19,7 @@ if PK:
         for f in l['stages']: need.add('assets-pokemon/creatures/' + f)
     need.add('assets-pokemon/creatures/' + pm['creatures']['egg']['file'])
     for a in (pm['creatures'].get('anim') or {}).values(): need.add('assets-pokemon/creatures/' + a['sheet'])
+    for a in (pm['creatures'].get('pmd') or {}).values(): need.add('assets-pokemon/creatures/pmd/' + a['sheet'])
     for i in pm['items']: need.add('assets-pokemon/items/' + i['file'])
 else:
     for i in m['items']: need.add('assets/items/' + i['file'])
