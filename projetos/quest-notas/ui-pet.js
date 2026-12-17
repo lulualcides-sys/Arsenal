@@ -12,7 +12,7 @@
     if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]);
     return e;
   }
-  function creatureSrc(file) { return 'assets/creatures/' + file; }
+  function creatureSrc(file) { return ((window.QuestPaths && window.QuestPaths.creatures) || 'assets/creatures/') + file; }
   function sprite(file, alt, cls) {
     const i = el('img', cls || 'qp-sprite', null, { alt: alt || '', width: 64, height: 64, draggable: 'false' });
     i.src = creatureSrc(file);
@@ -190,7 +190,7 @@
     let picked = false;
     manifest.creatures.lines.forEach((ln, i) => {
       const b = el('button', 'qp-pick', null, { type: 'button', 'aria-label': 'Escolher companheiro ' + (i + 1) });
-      b.append(sprite(ln.stages[ln.stages.length - 1], ''), el('span', 'qp-pick-n', 'Nº ' + (i + 1)));
+      b.append(sprite(ln.stages[ln.stages.length - 1], ''), el('span', 'qp-pick-n', ln.name || ('Nº ' + (i + 1))));
       b.addEventListener('click', () => {
         if (picked) return;
         try { store.chooseLine(i); } catch (e) { return; }

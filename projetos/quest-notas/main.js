@@ -60,9 +60,16 @@
     window.addEventListener('hashchange', showTab);
     showTab();
 
-    var res = await fetch('assets/manifest.json');
+    // Pacote opcional de uso pessoal (não versionado): se existir, substitui o tema padrão CC0.
+    var tema = window.__TEMA || (/[?&]tema=pokemon\b/.test(location.search) ? 'pokemon' : '');
+    if (!tema) { try { tema = localStorage.getItem('quest-notas-tema') || ''; } catch (e) {} }
+    if (/[?&]tema=pokemon\b/.test(location.search)) { try { localStorage.setItem('quest-notas-tema', 'pokemon'); } catch (e) {} }
+    if (/[?&]tema=padrao\b/.test(location.search)) { tema = ''; try { localStorage.removeItem('quest-notas-tema'); } catch (e) {} }
+    var res = tema === 'pokemon' ? await fetch('assets-pokemon/manifest.json').catch(function () { return null; }) : null;
+    if (!res || !res.ok) res = await fetch('assets/manifest.json');
     if (!res.ok) throw new Error('manifest ' + res.status);
     var manifest = await res.json();
+    window.QuestPaths = manifest.paths || {};
     var store = QuestStore;
     store.init(manifest);
     await QuestGame.init({ canvas: $('stage'), manifest: manifest, store: store });

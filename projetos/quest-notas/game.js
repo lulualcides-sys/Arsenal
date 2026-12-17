@@ -6,9 +6,11 @@
   const reduced = () => !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const sfx = n => { try { if (root.QuestSfx && root.QuestSfx.play) root.QuestSfx.play(n); } catch (e) { /* mudo */ } };
   const base = 'assets/';
+  const cdir = () => (manifest.paths && manifest.paths.creatures) || base + 'creatures/';
+  const idir = () => (manifest.paths && manifest.paths.items) || base + 'items/';
   const frac = s => Math.max(0, Math.min(1, s.xp / L.xpToNext(s.level)));
   const line = s => manifest.creatures.lines[s.line == null ? 0 : s.line];
-  const sprite = (s, st) => { const l = line(s); return A.loadImg(base + 'creatures/' + l.stages[Math.max(0, Math.min(st, l.stages.length - 1))]); };
+  const sprite = (s, st) => { const l = line(s); return A.loadImg(cdir() + l.stages[Math.max(0, Math.min(st, l.stages.length - 1))]); };
   const stageOf = s => L.stageFor(s.level, line(s).stages.length, s.hatched);
   async function bgImg(id) {
     const d = L.BACKGROUNDS.find(b => b.id === id) || L.BACKGROUNDS[0];
@@ -18,7 +20,7 @@
   function itemImg(drop) {
     const it = drop.item, f = typeof it === 'string' ? it : (it && it.file);
     if (!f) return Promise.reject(new Error('item sem arquivo'));
-    return A.loadImg(base + 'items/' + f);
+    return A.loadImg(idir() + f);
   }
 
   async function applyState() {
@@ -36,7 +38,7 @@
     cv.style.imageRendering = 'pixelated';
     const s = store.get();
     stage = await new A.Stage(cv, { bg: await bgImg(s.bg) }).init();
-    egg = await A.loadImg(base + 'creatures/' + manifest.creatures.egg.file);
+    egg = await A.loadImg(cdir() + manifest.creatures.egg.file);
     me = stage.creature(egg, 240, 232, 2);
     bar = stage.xpBar(160, 250, 160, 8);
     ready = true;

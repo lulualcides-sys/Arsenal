@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const L = root.QuestLogic || (typeof require !== 'undefined' ? require('./logic.js') : null);
-  const KEY = 'quest-notas-v1', KEY_BAD = 'quest-notas-v1-corrompido';
+  let KEY = 'quest-notas-v1', KEY_BAD = 'quest-notas-v1-corrompido';
   const MAX_IMPORT = 2000000, MAX_TASKS = 2000, MAX_QTY = 1000000, MAX_LEVEL = 999, MAX_COUNT = 100000000;
   const MAX_TS = 8.64e15, DIFFS = ['easy', 'medium', 'hard', 'epic'], RARS = ['common', 'rare', 'epic', 'legendary'];
   const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -85,6 +85,7 @@
   function init(manifest, opts) {
     opts = opts || {};
     M = manifest || { creatures: { lines: [] }, items: [] };
+    if (M && typeof M.storageKey === 'string' && /^[a-z0-9-]{3,40}$/.test(M.storageKey)) { KEY = M.storageKey; KEY_BAD = KEY + '-corrompido'; }
     items = Array.isArray(M.items) ? M.items.filter(i => i && typeof i.file === 'string' && RARS.indexOf(i.rarity) >= 0) : [];
     itemFiles = new Set(items.map(i => i.file));
     rng = opts.rng || Math.random; now = opts.now || Date.now;
@@ -210,7 +211,7 @@
   }
   function reset() { S = freshState(); commit(); }
 
-  const api = { init, get, subscribe, suggest, addTask, setTaskDiff, deleteTask, completeTask, chooseLine, rename, setBg, bonus, stats, exportJSON, importJSON, reset, KEY, KEY_BAD };
+  const api = { init, get, subscribe, suggest, addTask, setTaskDiff, deleteTask, completeTask, chooseLine, rename, setBg, bonus, stats, exportJSON, importJSON, reset, get KEY() { return KEY; }, get KEY_BAD() { return KEY_BAD; } };
   root.QuestStore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

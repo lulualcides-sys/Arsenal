@@ -87,7 +87,7 @@
       b.style.setProperty('--qs-c', rar(it.rarity).color);
       b.dataset.rarity = it.rarity;
       b.setAttribute('aria-label', qty ? friendlyName(it) + ', ' + rar(it.rarity).label + ', x' + qty : 'Item não descoberto, ' + rar(it.rarity).label);
-      const img = el('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = 'assets/items/' + it.file;
+      const img = el('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = ((window.QuestPaths && window.QuestPaths.items) || 'assets/items/') + it.file;
       b.appendChild(img);
       if (qty > 1) b.appendChild(el('span', 'qs-qty', 'x' + qty));
       b.addEventListener('click', () => openDetail(it, qty));
@@ -97,7 +97,7 @@
     function openDetail(it, qty) {
       dlg.textContent = '';
       dlg.style.setProperty('--qs-c', rar(it.rarity).color);
-      const img = el('img', 'qs-big' + (qty ? '' : ' qs-missing')); img.alt = ''; img.src = 'assets/items/' + it.file;
+      const img = el('img', 'qs-big' + (qty ? '' : ' qs-missing')); img.alt = ''; img.src = ((window.QuestPaths && window.QuestPaths.items) || 'assets/items/') + it.file;
       const h = el('h3', null, qty ? friendlyName(it) : '???');
       const dl = el('dl', 'qs-dl');
       [['Raridade', rar(it.rarity).label], ['Categoria', catLabel(it.category)],
