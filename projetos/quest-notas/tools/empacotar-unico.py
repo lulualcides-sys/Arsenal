@@ -42,7 +42,7 @@ def js(x):
         s = s.replace("""'url("assets/backgrounds/' + b.file + '")'""", """'url("' + (window.__A['assets/backgrounds/' + b.file]) + '")'"""); assert '__A' in s
     if x.group(1) == 'main.js': s = s.replace("navigator.serviceWorker.register('sw.js')", "Promise.reject()")
     return '<script>' + s.replace('</script', '<\\/script') + '</script>'
-html = html.replace('<script src="logic.js"></script>', ("<script>window.__TEMA='pokemon'</script>" if PK else '') + shim + '<script src="logic.js"></script>')
+html = html.replace('<script src="logic.js"></script>', ("<script>window.__TEMA='pokemon'</script>" if PK else '') + ("<script>window.__TESTE=true</script>" if '--teste' in sys.argv else '') + shim + '<script src="logic.js"></script>')
 html = re.sub(r'<script src="([^"]+)"></script>', js, html)
 open(out, 'w').write(html)
 print(round(len(html) / 1e6, 2), 'MB')

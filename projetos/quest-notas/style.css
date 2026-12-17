@@ -28,3 +28,4 @@ button{font:inherit;color:inherit;min-height:44px;cursor:pointer}
 .boot-error{background:#4a1d2e;border:2px solid #ff6b6b;border-radius:8px;padding:14px;margin:10px auto;max-width:480px}
 .boot-error button{background:var(--panel);border:0;border-radius:6px;padding:8px 14px;margin-top:8px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media (max-height:420px){#stage{max-height:22vh}.stage-wrap{padding-top:2px}}

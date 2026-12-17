@@ -15,7 +15,7 @@
   function creatureSrc(file) { return ((window.QuestPaths && window.QuestPaths.creatures) || 'assets/creatures/') + file; }
   function sprite(file, alt, cls) {
     const i = el('img', cls || 'qp-sprite', null, { alt: alt || '', width: 64, height: 64, draggable: 'false' });
-    i.src = creatureSrc(file);
+    i.loading = 'lazy'; i.decoding = 'async'; i.src = creatureSrc(file);
     return i;
   }
 
@@ -173,7 +173,8 @@
       paintMute();
     }
     render();
-    return store.subscribe(render);
+    if (UI._petUnsub) UI._petUnsub();
+    return (UI._petUnsub = store.subscribe(render));
   }
 
   function showStarterPicker(onPick) {
@@ -189,7 +190,8 @@
     const grid = el('div', 'qp-grid', null, { role: 'group', 'aria-label': 'Companheiros' });
     let picked = false;
     manifest.creatures.lines.forEach((ln, i) => {
-      const b = el('button', 'qp-pick', null, { type: 'button', 'aria-label': 'Escolher companheiro ' + (i + 1) });
+      const b = el('button', 'qp-pick', null, { type: 'button', 'aria-label': 'Escolher ' + (ln.name || ('companheiro ' + (i + 1))) });
+      b.dataset.n = (ln.name || '').toLowerCase();
       b.append(sprite(ln.stages[ln.stages.length - 1], ''), el('span', 'qp-pick-n', ln.name || ('Nº ' + (i + 1))));
       b.addEventListener('click', () => {
         if (picked) return;
@@ -199,7 +201,9 @@
       });
       grid.append(b);
     });
-    dlg.append(h, p, grid);
+    const q = el('input', 'qp-input', null, { type: 'search', placeholder: 'Buscar Pokémon…', 'aria-label': 'Buscar Pokémon', autocomplete: 'off' });
+    q.addEventListener('input', () => { const t = q.value.trim().toLowerCase(); grid.querySelectorAll('.qp-pick').forEach(b => { b.hidden = !!t && b.dataset.n.indexOf(t) < 0; }); });
+    dlg.append(h, p, q, grid);
     // obrigatório: Esc não fecha sem escolher
     dlg.addEventListener('cancel', ev => ev.preventDefault());
     // prende o foco dentro do diálogo

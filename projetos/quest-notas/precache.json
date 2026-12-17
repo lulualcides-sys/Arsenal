@@ -10,6 +10,7 @@
  "ui-tasks.js",
  "ui-shelf.js",
  "ui-pet.js",
+ "ui-teste.js",
  "main.js",
  "manifest.webmanifest",
  "assets/manifest.json",

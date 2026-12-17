@@ -37,6 +37,9 @@
 .qp-dialog{background:#14122a;color:#eceaff;border:3px solid #3a3566;border-radius:14px;padding:14px;width:min(94vw,420px);max-height:90vh;overflow:auto}
 .qp-dialog::backdrop{background:rgba(5,4,15,.8)}
 .qp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.qp-pick[hidden]{display:none}
+.qp-pick-n{word-break:break-word;text-align:center;font-size:12px}
+@media (max-width:359px){.qp-grid{grid-template-columns:repeat(2,1fr)}}
 .qp-pick{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:96px;padding:6px;border-radius:10px;border:2px solid #5a5495;background:#2a2650;color:#fff;font:inherit;font-size:12px;cursor:pointer}
 .qp-pick .qp-sprite{width:64px;height:64px}
 @media (prefers-reduced-motion:reduce){.qp-bar-fill{transition:none}}

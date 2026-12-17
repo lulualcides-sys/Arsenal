@@ -177,12 +177,15 @@
 
     async function complete(id) {
       if (isBusy()) return;
+      const tk = (store.get().tasks || []).find(x => x.id === id);
+      if (tk && !tk.doneAt && Date.now() - tk.createdAt < 60000) { toast('Calma! Espere ' + Math.ceil((60000 - (Date.now() - tk.createdAt)) / 1000) + 's para concluir e ganhar XP.', 'aviso'); return; }
       let res;
       try { res = store.completeTask(id); } catch (e) { toast(e.message || 'Erro ao concluir.', 'erro'); return; }
       const r = res.award && res.award.reason;
       if (r === 'rapido') toast('Calma! Espere 1 minuto para ganhar XP.', 'aviso');
       else if (r === 'teto') toast('Limite diário de XP atingido. Volte amanhã!', 'aviso');
       else if (res.award && res.award.overflow) toast('Passou de 300 XP hoje: o excedente rende 25% e sem item.', 'aviso');
+      if (res.hatched) toast('O ovo chocou! 🐣');
       state.busy = true; renderLists();
       try { if (game && game.play) await game.play(res); } catch (e) { /* animação não deve travar a UI */ }
       state.busy = false; renderLists();

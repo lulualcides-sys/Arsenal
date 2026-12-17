@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 const raiz = path.join(__dirname, '..');
 const shell = ['./', 'index.html', 'style.css', 'logic.js', 'anim.js', 'sfx.js', 'store.js', 'game.js',
-  'ui-tasks.js', 'ui-shelf.js', 'ui-pet.js', 'main.js', 'manifest.webmanifest', 'assets/manifest.json',
+  'ui-tasks.js', 'ui-shelf.js', 'ui-pet.js', 'ui-teste.js', 'main.js', 'manifest.webmanifest', 'assets/manifest.json',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 const dirs = ['assets/fx', 'assets/backgrounds', 'assets/creatures']; // creatures inclui o ovo
 const lista = [...shell];

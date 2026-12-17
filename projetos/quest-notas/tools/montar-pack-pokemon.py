@@ -22,6 +22,32 @@ LINES = [  # ids da Pokédex nacional (≤649, existem no BW); 3 estágios ou 2
  (129,130),(25,26),(41,42),(54,55),(58,59),(77,78),(79,80),(104,105),(228,229),(349,350),(300,301),(133,134),(602,603,604),
 ]
 NAMES = {int(a.split()[0]): a.split()[1] for a in '''1 Bulbasaur,2 Ivysaur,3 Venusaur,4 Charmander,5 Charmeleon,6 Charizard,7 Squirtle,8 Wartortle,9 Blastoise,152 Chikorita,153 Bayleef,154 Meganium,155 Cyndaquil,156 Quilava,157 Typhlosion,158 Totodile,159 Croconaw,160 Feraligatr,252 Treecko,253 Grovyle,254 Sceptile,255 Torchic,256 Combusken,257 Blaziken,258 Mudkip,259 Marshtomp,260 Swampert,387 Turtwig,388 Grotle,389 Torterra,390 Chimchar,391 Monferno,392 Infernape,393 Piplup,394 Prinplup,395 Empoleon,495 Snivy,496 Servine,497 Serperior,498 Tepig,499 Pignite,500 Emboar,501 Oshawott,502 Dewott,503 Samurott,10 Caterpie,11 Metapod,12 Butterfree,43 Oddish,44 Gloom,45 Vileplume,60 Poliwag,61 Poliwhirl,62 Poliwrath,63 Abra,64 Kadabra,65 Alakazam,66 Machop,67 Machoke,68 Machamp,74 Geodude,75 Graveler,76 Golem,92 Gastly,93 Haunter,94 Gengar,147 Dratini,148 Dragonair,149 Dragonite,246 Larvitar,247 Pupitar,248 Tyranitar,280 Ralts,281 Kirlia,282 Gardevoir,371 Bagon,372 Shelgon,373 Salamence,374 Beldum,375 Metang,376 Metagross,443 Gible,444 Gabite,445 Garchomp,633 Deino,634 Zweilous,635 Hydreigon,304 Aron,305 Lairon,306 Aggron,328 Trapinch,329 Vibrava,330 Flygon,175 Togepi,176 Togetic,468 Togekiss,179 Mareep,180 Flaaffy,181 Ampharos,270 Lotad,271 Lombre,272 Ludicolo,273 Seedot,274 Nuzleaf,275 Shiftry,220 Swinub,221 Piloswine,473 Mamoswine,129 Magikarp,130 Gyarados,25 Pikachu,26 Raichu,41 Zubat,42 Golbat,54 Psyduck,55 Golduck,58 Growlithe,59 Arcanine,77 Ponyta,78 Rapidash,79 Slowpoke,80 Slowbro,104 Cubone,105 Marowak,228 Houndour,229 Houndoom,349 Feebas,350 Milotic,300 Skitty,301 Delcatty,133 Eevee,134 Vaporeon,602 Tynamo,603 Eelektrik,604 Eelektross'''.replace('\n','').split(',')}
+
+LINES += [
+ (13,14,15),(16,17,18),(19,20),(23,24),(27,28),(29,30,31),(32,33,34),(35,36),(37,38),(39,40),(46,47),(48,49),(50,51),(52,53),(56,57),(69,70,71),(72,73),
+ (81,82),(84,85),(86,87),(88,89),(90,91),(95,208),(96,97),(98,99),(100,101),(102,103),(109,110),(111,112),(116,117,230),(118,119),(120,121),(138,139),(140,141),
+ (161,162),(163,164),(165,166),(167,168),(170,171),(183,184),(187,188,189),(191,192),(194,195),(204,205),(209,210),(216,217),(218,219),(223,224),(231,232),
+ (261,262),(263,264),(276,277),(278,279),(283,284),(285,286),(287,288,289),(290,291),(293,294,295),(296,297),(307,308),(309,310),(316,317),(318,319),(320,321),
+ (322,323),(325,326),(331,332),(333,334),(339,340),(341,342),(343,344),(345,346),(347,348),(353,354),(355,356),(361,362),(363,364,365),
+ (403,404,405),(408,409),(410,411),(412,413),(418,419),(420,421),(422,423),(425,426),(427,428),(431,432),(434,435),(436,437),(446,143),(447,448),(449,450),(451,452),(453,454),(456,457),(459,460),
+ (504,505),(506,507,508),(509,510),(517,518),(519,520,521),(522,523),(524,525,526),(527,528),(529,530),(532,533,534),(535,536,537),(540,541,542),(543,544,545),(546,547),(548,549),
+ (551,552,553),(554,555),(557,558),(559,560),(562,563),(564,565),(566,567),(568,569),(570,571),(572,573),(574,575,576),(577,578,579),(580,581),(582,583,584),(588,589),(590,591),(592,593),
+ (595,596),(597,598),(599,600,601),(605,606),(607,608,609),(610,611,612),(613,614),(619,620),(622,623),(624,625),(627,628),(629,630),
+]
+_seen = set(); LINES = [l for l in LINES if not (l[0] in _seen or _seen.add(l[0]))]
+import subprocess as _sp
+_NF = PMD_CACHE + '/names.json'
+_extra = json.load(open(_NF)) if os.path.exists(_NF) else {}
+def _name(i):
+    if str(i) in _extra: return
+    r = _sp.run(['curl', '-s', '-f', '-m', '60', f'https://raw.githubusercontent.com/PokeAPI/api-data/master/data/api/v2/pokemon-species/{i}/index.json'], capture_output=True)
+    if r.returncode == 0:
+        for n in json.loads(r.stdout)['names']:
+            if n['language']['name'] == 'en': _extra[str(i)] = n['name']
+from concurrent.futures import ThreadPoolExecutor as _TP
+with _TP(8) as _ex: list(_ex.map(_name, [i for l in LINES for i in l if i not in NAMES]))
+json.dump(_extra, open(_NF, 'w'))
+for _k, _v in _extra.items(): NAMES.setdefault(int(_k), _v)
 def crop(path, dst):
     im = Image.open(path).convert('RGBA'); bb = im.getbbox()
     if not bb: return None

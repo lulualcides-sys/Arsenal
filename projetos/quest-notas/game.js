@@ -64,7 +64,7 @@
     stage.bg = await bgImg(s.bg);
     me.rot = 0; me.flash = 0; me.scaleMul = 1; me.hidden = false;
     if (!s.hatched || s.line == null) { me.img = egg; me.breathing = false; }
-    else { me.img = await sprite(s, stageOf(s)); me.breathing = true; }
+    else { me.img = await sprite(s, stageOf(s)); me.breathing = true; setAction(me.img, 'idle'); }
     bar.jump(frac(s));
   }
 
@@ -101,8 +101,8 @@
       if (pending || !me || !me.img || !me.img._pmd || me.hidden) continue;
       const x0 = HOME, dir = Math.random() < 0.5 ? 1 : -1, d = 46 * dir;
       const go = async (to, act) => {
-        setAction(me.img, act); const from = me.x, t0 = performance.now(), ms = 900;
-        for (;;) { if (pending || !me.img._pmd) return false; const p = Math.min(1, (performance.now() - t0) / ms); me.x = Math.round(from + (to - from) * p); if (p >= 1) return true; await A.sleep(16); }
+        const img0 = me.img; setAction(me.img, act); const from = me.x, t0 = performance.now(), ms = 900;
+        for (;;) { if (pending || !me.img || me.img !== img0 || !me.img._pmd) return false; const p = Math.min(1, (performance.now() - t0) / ms); me.x = Math.round(from + (to - from) * p); if (p >= 1) return true; await A.sleep(16); }
       };
       const ok = (await go(x0 + d, dir > 0 ? 'walkR' : 'walkL')) && (await go(x0, dir > 0 ? 'walkL' : 'walkR'));
       if (me.img && me.img._pmd) { if (!pending) me.x = HOME; setAction(me.img, 'idle'); }
@@ -110,22 +110,22 @@
   }
   const FX_BY_DIFF = { easy: 'star-burst-pickup', medium: 'arcane-burst', hard: 'radiant-burst', epic: 'firework-burst' };
   // Efeito do golpe por tipo do Pokémon: [efeito, rotação de matiz]. Tamanho cresce com a dificuldade.
-  const TYPE_FX = { fire: ['power-up-aura', 0], water: ['arcane-burst', -100], ice: ['radiant-burst', 150], electric: ['star-burst-pickup', 0],
-    grass: ['arcane-burst', 200], bug: ['arcane-burst', 200], poison: ['polymorph-poof', -60], dragon: ['polymorph-poof', -60], ghost: ['polymorph-poof', -60], dark: ['polymorph-poof', -60],
-    psychic: ['arcane-burst', 0], fairy: ['arcane-burst', 0], fighting: ['firework-burst', 0], normal: ['firework-burst', 0], flying: ['holy-nova', 180],
-    rock: ['holy-nova', 0], ground: ['holy-nova', 0], steel: ['radiant-burst', 0] };
+  const TYPE_FX = { fire: ['power-up-aura', 0, ''], water: ['radiant-burst', 0, '#3a8bff'], ice: ['radiant-burst', 0, '#8ff0ff'], electric: ['star-burst-pickup', 0, '#ffe14d'],
+    grass: ['arcane-burst', 0, '#4cd964'], bug: ['arcane-burst', 0, '#a8d02a'], poison: ['polymorph-poof', -60, ''], dragon: ['polymorph-poof', -60, ''], ghost: ['polymorph-poof', -60, ''], dark: ['polymorph-poof', -60, ''],
+    psychic: ['arcane-burst', 0, '#ff5ec8'], fairy: ['arcane-burst', 0, '#ffb6e6'], fighting: ['firework-burst', 0, '#ff6a3d'], normal: ['firework-burst', 0, ''], flying: ['arcane-burst', 0, '#a6d4ff'],
+    rock: ['firework-burst', 0, '#b08a55'], ground: ['firework-burst', 0, '#c9a24a'], steel: ['radiant-burst', 0, '#b8c2cc'] };
   const DIFF_SCALE = { easy: 2, medium: 2.5, hard: 3, epic: 3.5 };
   function hitFx(diff) {
     const file = (store.get().line != null) && manifest.creatures.lines[store.get().line].stages[Math.max(0, Math.min(stageOf(store.get()), manifest.creatures.lines[store.get().line].stages.length - 1))];
     const t = manifest.creatures.types && manifest.creatures.types[file], e = t && TYPE_FX[t[0]];
-    return e ? { name: e[0], hue: e[1], scale: DIFF_SCALE[diff] || 2 } : { name: FX_BY_DIFF[diff] || FX_BY_DIFF.easy, hue: 0, scale: 2.5 };
+    return e ? { name: e[0], hue: e[1], tint: e[2], scale: DIFF_SCALE[diff] || 2 } : { name: FX_BY_DIFF[diff] || FX_BY_DIFF.easy, hue: 0, scale: 2.5 };
   }
   /** Investida do pet ao concluir: recua, avança, golpe com efeito pela dificuldade e volta. */
   async function attack(diff) {
     const x0 = HOME, y0 = me.y, was = me.breathing; me.x = HOME; me.breathing = false; setAction(me.img, 'attack');
     const tween = async (from, to, ms) => { const t0 = performance.now(); for (;;) { const p = Math.min(1, (performance.now() - t0) / ms); me.x = Math.round(x0 + from + (to - from) * A.ease.outCubic(p)); if (p >= 1) break; await A.sleep(16); } };
     await tween(0, -14, 140); await tween(-14, 64, 110);
-    stage.shake = 5; me.flash = 0.6; { const h = hitFx(diff); stage.fx(h.name, x0 + 110, y0 - 50, h.scale, { hue: h.hue, ms: 900 }); }
+    stage.shake = 5; me.flash = 0.6; { const h = hitFx(diff); stage.fx(h.name, x0 + 110, y0 - 50, h.scale, { hue: h.hue, tint: h.tint, ms: 900 }); }
     await A.sleep(110); me.flash = 0; await tween(64, 0, 260);
     me.x = x0; me.y = y0; me.breathing = was; setAction(me.img, 'idle');
   }

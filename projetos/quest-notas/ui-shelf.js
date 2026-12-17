@@ -25,7 +25,8 @@
     const pos = n.match(/r(\d+)c(\d+)/);
     const base = n.replace(/\br\d+c\d+\b/, '').replace(/\s+/g, ' ').trim();
     const label = catLabel(item.category).replace('Itens', 'Item').replace(/s$/, '');
-    const nm = base ? base.charAt(0).toUpperCase() + base.slice(1) : label;
+    const FIX = { pp: 'PP', hp: 'HP', exp: 'EXP', poke: 'Poké', 'sp atk': 'Sp. Atk', 'sp def': 'Sp. Def', kings: "King's", x: 'X', y: 'Y', s: 'P', m: 'M', l: 'G', xl: 'GG' };
+    const nm = base ? base.split(' ').map(w => FIX[w] || (w.charAt(0).toUpperCase() + w.slice(1))).join(' ').replace('Sp. Atk', 'Sp. Atk') : label;
     return pos ? nm + ' #' + pos[1] + '-' + pos[2] : nm;
   }
 
@@ -117,8 +118,9 @@
       const owned = store.get().owned || {};
       renderSummary(owned);
       Object.keys(rarBtns).forEach(r => { const on = st.rar === r; rarBtns[r].classList.toggle('qs-on', on); rarBtns[r].setAttribute('aria-pressed', on); });
-      const list = items.filter(i => (st.cat === 'all' || i.category === st.cat) && (st.rar === 'all' || i.rarity === st.rar) &&
+      const list0 = items.filter(i => (st.cat === 'all' || i.category === st.cat) && (st.rar === 'all' || i.rarity === st.rar) &&
         (st.missing || owned[i.file] > 0));
+      const list = list0.slice().sort((a, b) => ((owned[b.file] > 0) - (owned[a.file] > 0)));
       const slice = list.slice(0, st.shown);
       const frag = document.createDocumentFragment();
       slice.forEach(i => frag.appendChild(cell(i, owned[i.file] | 0)));
@@ -130,7 +132,8 @@
       more.textContent = 'Carregar mais (' + rest + ' restantes)';
     }
     render();
-    return store.subscribe(() => render());
+    if (root.QuestUI._shelfUnsub) root.QuestUI._shelfUnsub();
+    return (root.QuestUI._shelfUnsub = store.subscribe(() => render()));
   }
 
   root.QuestUI = root.QuestUI || {};

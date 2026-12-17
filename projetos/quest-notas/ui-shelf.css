@@ -33,3 +33,4 @@
 .qs-dl dt{opacity:.7}.qs-dl dd{margin:0;word-break:break-all}
 .qs-close{min-height:44px;padding:0 24px;background:#3a3566;color:#fff;border:0;border-radius:8px}
 .qs-root button:focus-visible,.qs-root select:focus-visible,.qs-root input:focus-visible,.qs-detail button:focus-visible{outline:3px solid #7dff6b;outline-offset:2px}
+.qs-toggle input{min-width:22px}.qs-toggle{padding:0 6px}

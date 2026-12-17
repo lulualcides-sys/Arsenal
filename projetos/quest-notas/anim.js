@@ -113,8 +113,14 @@
     }
 
     /** Efeito de assets/fx; (x,y) é o ponto onde o pivô do efeito pousa. Resolve ao terminar. */
-    async fx(name, x, y, scale = 2, { hue = 0, alpha = 1, ms = 0 } = {}) {
-      const def = this.fxDefs[name], img = await loadImg(this.fxBase + def.sheet);
+    async fx(name, x, y, scale = 2, { hue = 0, alpha = 1, ms = 0, tint = '' } = {}) {
+      const def = this.fxDefs[name]; if (!def) return;
+      let img = await loadImg(this.fxBase + def.sheet);
+      if (tint) {
+        const k = name + '|' + tint, C = this._tints || (this._tints = {});
+        if (!C[k]) { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0); g.globalCompositeOperation = 'multiply'; g.fillStyle = tint; g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = 'destination-in'; g.drawImage(img, 0, 0); C[k] = c; }
+        img = C[k];
+      }
       return new Promise(res => this.add({
         draw(ctx, age) {
           const f = ms && age >= ms ? null : fxFrame(def, age);
@@ -180,14 +186,14 @@
         creature.scaleMul = 0.6 + 0.4 * ease.outBounce(p); creature.flash = 1 - p; await sleep(16);
       }
       creature.scaleMul = 1; creature.flash = 0;
-      this.fx('happy-sparkles', creature.x, creature.y - 10, 2);
+      this.fx('happy-sparkles', creature.x, creature.y - 10, 2, { ms: 900 });
     }
 
     /** Evolução: treme, pulsa em branco, brilho cresce, troca de sprite com explosão. */
     async evolve(creature, nextImg) {
       creature.breathing = false;
       const t0 = performance.now(), D = 2000;
-      this.fx('power-up-aura', creature.x, creature.y - 8, 3, { alpha: 0.35 });
+      this.fx('power-up-aura', creature.x, creature.y - 8, 3, { alpha: 0.35, ms: D + 100 });
       while (performance.now() - t0 < D) {
         const p = (performance.now() - t0) / D, t = performance.now();
         creature.x += Math.sin(t / 25) * (1 + 3 * p) * 0.6 - (creature._dx || 0); creature._dx = Math.sin(t / 25) * (1 + 3 * p) * 0.6;
@@ -209,7 +215,7 @@
         creature.scaleMul = 0.8 + 0.2 * ease.outBounce(p); await sleep(16);
       }
       creature.flash = 0; creature.scaleMul = 1; creature.breathing = true;
-      this.fx('happy-sparkles', creature.x, creature.y - 10, 2);
+      this.fx('happy-sparkles', creature.x, creature.y - 10, 2, { ms: 900 });
     }
 
     /** Ganho de XP: texto sobe e a barra enche. */
