@@ -136,3 +136,18 @@ def test_laco_mostra_o_que_ouviu(capsys):
     )
     out = capsys.readouterr().out
     assert "Ouvi: Jeff, próxima aba" in out
+
+
+def test_laco_cronometra_transcricao_e_agente(capsys):
+    audios = iter(["a1", None])
+    ticks = iter([0.0, 2.5, 3.0, 13.0])
+    run(
+        record=lambda: next(audios),
+        transcribe=lambda audio: "próxima aba",
+        ask=lambda text: "feito",
+        speak=None,
+        clock=lambda: next(ticks),
+    )
+    out = capsys.readouterr().out
+    assert "transcrição: 2.5 s" in out
+    assert "agente: 10.0 s" in out

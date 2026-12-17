@@ -32,7 +32,8 @@ def make_record(hotkey: str = config.HOTKEY) -> Callable[[], Any]:
     return record
 
 
-def make_transcribe(model_size: str = "small") -> Callable[[Any], str]:
+def make_transcribe(model_size: str | None = None) -> Callable[[Any], str]:
+    model_size = model_size or os.environ.get("JEFF_WHISPER", "small")
     state: dict[str, Any] = {}
 
     def transcribe(audio) -> str:
