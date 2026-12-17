@@ -17,3 +17,6 @@ Conferido nas páginas de cada autor em 17/12/2026. CC0 dispensa atribuição; o
 - `manifest.json` lista linhas de evolução, colecionáveis, ovo, itens (com categoria, tamanho e raridade), fundos e interface.
 - **Raridade dos itens é uma heurística**, não curadoria: dentro de cada categoria, quanto mais cores distintas e pixels opacos, mais raro (50% comum, 30% raro, 15% épico, 5% lendário). Pode ser ajustada à mão no `manifest.json`.
 - As 7 linhas de evolução do Openmon Set 1 foram identificadas olhando a folha; as famílias não vêm rotuladas pelo autor.
+
+## fx/ — PVFX Foundry v1.4.0 (nerijs)
+Fonte: https://nerijs.itch.io/pvfx-foundry — CC0 (escopo: sprite-sheet.png / manifest.json). Efeitos gerados proceduralmente por software; o autor declara "AI Assisted: Code, Text" (não imagens geradas por IA).
