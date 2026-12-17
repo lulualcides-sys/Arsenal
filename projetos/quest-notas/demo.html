@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quest Notas — demo de animações</title>
+<style>
+  body{margin:0;background:#14122a;color:#e8e6ff;font:14px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px}
+  canvas{width:min(100%,960px);aspect-ratio:16/9;image-rendering:pixelated;border:3px solid #3a3566;border-radius:6px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  button{background:#3a3566;color:#fff;border:0;border-radius:6px;padding:10px 14px;font-size:15px}
+  button:active{background:#5a53a0}
+</style></head><body>
+<canvas id="cv" width="480" height="270"></canvas>
+<div class="row">
+  <button data-a="hatch">Chocar ovo</button><button data-a="evolve">Evoluir</button>
+  <button data-a="xp">+25 XP</button><button data-a="level">Subir de nível</button>
+  <button data-a="common">Item comum</button><button data-a="rare">Raro</button>
+  <button data-a="epic">Épico</button><button data-a="legendary">Lendário</button>
+</div>
+<script src="anim.js"></script>
+<script>
+(async () => {
+  const A = QuestAnim, M = await (await fetch('assets/manifest.json')).json();
+  const bg = await A.loadImg('assets/backgrounds/Forest_Background.png');
+  const stage = await new A.Stage(document.getElementById('cv'), { bg }).init();
+  const line = M.creatures.lines[4].stages.map(f => 'assets/creatures/' + f);
+  const egg = await A.loadImg('assets/creatures/' + M.creatures.egg.file);
+  const forms = await Promise.all(line.map(A.loadImg));
+  const items = rar => M.items.filter(i => i.rarity === rar && i.px === 32 || i.rarity === rar);
+  const pick = async rar => { const l = M.items.filter(i => i.rarity === rar); return A.loadImg('assets/items/' + l[Math.floor(l.length * 0.37)].file); };
+  const me = stage.creature(egg, 240, 232, 2); me.breathing = false;
+  const bar = stage.xpBar(160, 246, 160, 8); bar.jump(0.2);
+  let form = -1, xp = 0.2, lvl = 1, busy = false;
+  const demo = window.demo = {
+    async hatch() { me.hidden = false; await stage.hatch(me, egg, forms[0]); form = 0; },
+    async evolve() { form = Math.min(form + 1, forms.length - 1); await stage.evolve(me, forms[form]); },
+    async xp() { xp = Math.min(1, xp + 0.25); await stage.xp(25, me.x, me.y - 100, bar, xp); },
+    async level() { lvl++; bar.set(0.05); xp = 0.05; await stage.levelUp(me, lvl); },
+    async drop(r) { await stage.dropItem(await pick(r), 380, 238, r, 3); },
+    reset() { me.img = egg; me.breathing = false; form = -1; bar.jump(0.2); xp = 0.2; },
+  };
+  const map = { hatch: () => demo.hatch(), evolve: () => demo.evolve(), xp: () => demo.xp(), level: () => demo.level(),
+    common: () => demo.drop('common'), rare: () => demo.drop('rare'), epic: () => demo.drop('epic'), legendary: () => demo.drop('legendary') };
+  document.querySelectorAll('button').forEach(b => b.onclick = async () => { if (busy) return; busy = true; await map[b.dataset.a](); busy = false; });
+  window.demoReady = true;
+})();
+</script></body></html>

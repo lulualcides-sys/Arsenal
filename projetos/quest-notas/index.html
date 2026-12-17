@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14122a">
+<title>Quest Notas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ui-tasks.css">
+<link rel="stylesheet" href="ui-shelf.css">
+<link rel="stylesheet" href="ui-pet.css">
+<link rel="stylesheet" href="ui-dex.css">
+</head><body>
+<header id="hud" aria-label="Status do pet">
+  <span id="hud-level" class="hud-level">Nv 1</span>
+  <span id="hud-bar" class="hud-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="hud-fill"></i></span>
+  <span id="hud-xp" class="hud-xp">0/0 XP</span>
+  <span id="hud-bonus" class="hud-bonus" title="Bônus de coleção"></span>
+</header>
+<div class="stage-wrap"><canvas id="stage" width="480" height="270" aria-label="Seu pet"></canvas></div>
+<main id="app">
+  <section id="tab-tasks" class="tab" aria-label="Tarefas"></section>
+  <section id="tab-shelf" class="tab" aria-label="Estante" hidden></section>
+  <section id="tab-dex" class="tab" aria-label="Pokédex" hidden></section>
+  <section id="tab-pet" class="tab" aria-label="Pet" hidden></section>
+  <div id="boot-error" class="boot-error" role="alert" hidden></div>
+</main>
+<nav id="nav" aria-label="Seções">
+  <button type="button" data-tab="tasks"><span aria-hidden="true">📝</span>Tarefas</button>
+  <button type="button" data-tab="shelf"><span aria-hidden="true">📚</span>Estante</button>
+  <button type="button" data-tab="dex"><span aria-hidden="true">📖</span>Pokédex</button>
+  <button type="button" data-tab="pet"><span aria-hidden="true">🐾</span>Pet</button>
+</nav>
+<div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+<script src="remoto.js"></script>
+<script src="logic.js"></script>
+<script src="anim.js"></script>
+<script src="sfx.js"></script>
+<script src="store.js"></script>
+<script src="game.js"></script>
+<script src="ui-tasks.js"></script>
+<script src="ui-shelf.js"></script>
+<script src="ui-pet.js"></script>
+<script src="ui-dex.js"></script>
+<script src="ui-teste.js"></script>
+<script src="main.js"></script>
+</body></html>

@@ -1,0 +1,23 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><base href="../"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0;background:#14122a;font-family:sans-serif}</style>
+<link rel="stylesheet" href="ui-pet.css">
+<div id="tab-pet"></div>
+<script src="logic.js"></script><script src="ui-pet.js"></script>
+<script>
+(async()=>{
+const manifest=await (await fetch('assets/manifest.json')).json();
+let st={line:0,name:'Pet',hatched:true,level:6,xp:50,bg:'Forest'};const subs=[];
+const emit=()=>subs.forEach(f=>f());
+window.calls=[];
+const store={get:()=>st,subscribe:f=>{subs.push(f);return()=>{}},
+ rename:n=>{if(!n||n.length>20)throw Error('x');st={...st,name:n};emit()},
+ setBg:b=>{st={...st,bg:b};emit()},chooseLine:i=>{st={...st,line:i};calls.push('line'+i)},
+ exportJSON:()=>JSON.stringify(st),
+ importJSON:s=>{try{JSON.parse(s);}catch(e){return{ok:false,error:'JSON inválido'}}return{ok:true}},
+ reset:()=>{calls.push('reset');st={line:null,name:'Pet',hatched:false,level:1,xp:0,bg:'Forest'};emit()}};
+let muted=false;const sfx={isMuted:()=>muted,setMuted:b=>{muted=b}};
+window.ctx={store,manifest,toast:m=>calls.push('toast:'+m),sfx};
+QuestUI.Pet.mount(document.getElementById('tab-pet'),ctx);
+window.ready=true;
+})();
+</script></html>

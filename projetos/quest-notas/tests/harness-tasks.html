@@ -1,0 +1,22 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../ui-tasks.css"><style>body{margin:0;background:#14122a}</style></head>
+<body><section id="tab-tasks"></section><div id="log"></div>
+<script src="../logic.js"></script><script src="../ui-tasks.js"></script>
+<script>
+const DAY=86400000, now=Date.now();
+let busy=false, subs=[];
+const S={tasks:[
+ {id:'a',text:'<img src=x onerror="window.__xss=1">',days:3,diff:'easy',createdAt:now-5*DAY,doneAt:null},
+ {id:'b',text:'Estudar para a prova de cálculo e revisar os exercícios do capítulo',days:7,diff:'hard',createdAt:now-2*DAY,doneAt:null},
+ {id:'c',text:'Comprar pão',days:1,diff:'easy',createdAt:now-60000*5,doneAt:null},
+ {id:'d',text:'Pagar conta',days:2,diff:'easy',createdAt:now-3*DAY,doneAt:now-1000,xpGained:18}]};
+let n=10;
+window.store={get:()=>S,subscribe:f=>{subs.push(f);return()=>{}},bonus:()=>0.05,
+ addTask(t,d,df){t=t.trim();if(!t)throw Error('vazio');S.tasks.push({id:'n'+n++,text:t,days:d,diff:df,createdAt:Date.now(),doneAt:null});subs.forEach(f=>f())},
+ setTaskDiff(id,df){S.tasks.find(x=>x.id===id).diff=df;subs.forEach(f=>f())},
+ deleteTask(id){S.tasks=S.tasks.filter(x=>x.id!==id);subs.forEach(f=>f())},
+ completeTask(id){const t=S.tasks.find(x=>x.id===id);t.doneAt=Date.now();t.xpGained=0;subs.forEach(f=>f());return{task:t,award:{xp:0,reason:'rapido'}}}};
+window.game={isBusy:()=>busy,play:()=>{busy=true;return new Promise(r=>setTimeout(()=>{busy=false;r()},800))}};
+window.toasts=[];
+QuestUI.Tasks.mount(document.getElementById('tab-tasks'),{store,game,manifest:{},toast:(m,t)=>toasts.push([m,t]),sfx:{play(){}}});
+</script></body></html>

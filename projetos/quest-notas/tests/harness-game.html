@@ -1,0 +1,17 @@
+<!doctype html><html><head><base href="../"><meta charset="utf-8"><title>harness game</title>
+<style>body{margin:0;background:#14122a}canvas{width:960px;image-rendering:pixelated}</style></head><body>
+<canvas id="cv" width="480" height="270"></canvas>
+<script src="logic.js"></script><script src="anim.js"></script><script src="game.js"></script>
+<script>
+(async () => {
+  const M = await (await fetch('assets/manifest.json')).json();
+  let st = { v:1, line:4, name:'Pet', hatched:false, level:1, xp:10, bg:'Forest' };
+  const store = { get: () => st };
+  window.fake = { set: o => { st = Object.assign({}, st, o); }, st: () => st };
+  window.M = M; window.sfxCalls = [];
+  window.QuestSfx = { play: n => window.sfxCalls.push(n) };
+  // caminhos relativos: game.js usa 'assets/' -> ajuste via <base>
+  await QuestGame.init({ canvas: document.getElementById('cv'), manifest: M, store });
+  window.ready = true;
+})();
+</script></body></html>
