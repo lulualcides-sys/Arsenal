@@ -70,3 +70,21 @@ def test_nada_vai_para_disco(tmp_path, monkeypatch):
     see_screen(grab=spy.grab, title=lambda: "Video", ask_vision=spy.vision)
     assert list(tmp_path.iterdir()) == []
     assert os.listdir(tmp_path) == []
+
+
+@pytest.mark.parametrize("title", ["Pixar - Trailer oficial - YouTube", "Pixel 9 review - Chrome", "Bancos de imagens grátis"])
+def test_bloqueio_nao_pega_palavras_parecidas(title):
+    spy = Spy()
+    text = see_screen(grab=spy.grab, title=lambda: title, ask_vision=spy.vision)
+    # "Bancos de imagens" é plural de banco: continua bloqueado (conservador); Pixar e Pixel não.
+    if "Bancos" in title:
+        assert spy.grabs == 0
+    else:
+        assert spy.grabs == 1, text
+
+
+@pytest.mark.parametrize("title", ["Pix - Nubank - Google Chrome", "Senhas salvas - Chrome"])
+def test_bloqueio_pega_palavra_inteira_e_plural(title):
+    spy = Spy()
+    see_screen(grab=spy.grab, title=lambda: title, ask_vision=spy.vision)
+    assert spy.grabs == 0

@@ -31,8 +31,8 @@ def build_server() -> FastMCP:
     keys = teclas.PyAutoGuiBackend()
 
     @server.tool()
-    def pc_weather(day: Literal["hoje", "amanha"] = "hoje") -> str:
-        """Clima de Mongaguá: temperatura atual, máxima, mínima e chance de chuva (hoje ou amanhã)."""
+    def pc_weather(day: str = "hoje") -> str:
+        """Clima de Mongaguá: temperatura atual, máxima, mínima e chance de chuva. Use day="hoje" ou day="amanha"."""
         return clima.describe_weather(day)
 
     @server.tool()

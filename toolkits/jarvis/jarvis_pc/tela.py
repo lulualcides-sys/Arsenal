@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import re
 from typing import Callable
 
 import httpx
@@ -53,7 +54,8 @@ def _ollama_vision(model: str, prompt: str, png: bytes) -> str:
 
 def _is_blocked(title: str) -> bool:
     folded = normalize(title)
-    return any(term in folded for term in config.SCREEN_BLOCKLIST)
+    # Palavra inteira (com plural simples): "pix" bloqueia "Pix", mas não "Pixar" nem "Pixel".
+    return any(re.search(rf"\b{re.escape(term)}s?\b", folded) for term in config.SCREEN_BLOCKLIST)
 
 
 def see_screen(

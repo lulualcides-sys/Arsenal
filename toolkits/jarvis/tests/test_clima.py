@@ -42,3 +42,12 @@ def test_codigo_do_tempo_desconhecido():
     }
     text = describe_weather("hoje", get=lambda u, p: payload)
     assert "tempo não identificado" in text
+
+
+import pytest
+
+
+@pytest.mark.parametrize("day", ["amanhã", "Amanhã", "amanha", "tomorrow"])
+def test_amanha_com_acento_ou_em_ingles(day):
+    text = describe_weather(day, get=fake_get)
+    assert text.startswith("Amanhã")

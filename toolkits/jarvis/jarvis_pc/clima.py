@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Callable, Literal
+from typing import Callable
 
 import httpx
 
 from jarvis_pc import config
+from jarvis_pc.texto import normalize
 
 _URL = "https://api.open-meteo.com/v1/forecast"
 
@@ -56,18 +57,19 @@ def _sky(code: int) -> str:
 
 
 def describe_weather(
-    day: Literal["hoje", "amanha"] = "hoje",
+    day: str = "hoje",
     get: Callable[[str, dict], dict] = _http_get,
 ) -> str:
     city = config.CITY["name"]
     try:
         data = fetch_forecast(get)
-        index = 1 if day == "amanha" else 0
+        tomorrow = normalize(day) in ("amanha", "tomorrow")
+        index = 1 if tomorrow else 0
         daily = data["daily"]
         high = round(daily["temperature_2m_max"][index])
         low = round(daily["temperature_2m_min"][index])
         rain = round(daily["precipitation_probability_max"][index])
-        if day == "amanha":
+        if tomorrow:
             sky = _sky(daily["weather_code"][1])
             return (
                 f"Amanhã em {city}: {sky}, máxima de {high}°C, mínima de {low}°C, "
