@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## Jarvis no PC — OpenJarvis + controle do Windows, visão de tela e voz (17/12/2026)
+
+**[Kit `toolkits/jarvis`: instalador, servidor MCP e roteiro de teste](toolkits/jarvis/LEIA-ME.md)** — mantém o OpenJarvis 1.0.4 intacto (Ollama local) e acrescenta clima de Mongaguá, trocar aba/janela, abrir apps, volume/mídia, **ver a tela sob pedido** (`gemma3:4b`) e voz por tecla ("Jeff, ..."). **Testes automatizados passam em Linux; nada foi instalado nem testado no PC do usuário** — o roteiro de 5 minutos no `LEIA-ME.md` é quem comprova. Design e plano em `docs/superpowers/`.
+
 
 ## NETRUNNER//HUD — painel do PC num tablet velho (09/12/2026)
 
