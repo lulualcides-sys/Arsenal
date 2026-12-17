@@ -72,6 +72,67 @@ def test_ask_real_monta_comando_do_jarvis():
 
         return Done()
 
-    ask = real.make_ask(agent="native_react", jarvis_cmd="jarvis", runner=fake_run)
+    ask = real.make_ask(agent="native_react", jarvis_cmd="jarvis", runner=fake_run, log=lambda line: None)
     assert ask("próxima aba") == "ok"
-    assert seen["cmd"] == ["jarvis", "ask", "--agent", "native_react", "próxima aba"]
+    assert seen["cmd"] == ["jarvis", "ask", "--json", "--agent", "native_react", "próxima aba"]
+
+
+BANNER = "  ___ ascii banner ___\n  Personal AI, On Personal Devices\n"
+
+
+def _fake_runner(stdout):
+    def runner(cmd, **kwargs):
+        runner.cmd = cmd
+
+        class Done:
+            returncode = 0
+
+        Done.stdout = stdout
+        return Done()
+
+    return runner
+
+
+def test_ask_usa_json_e_extrai_texto_e_ferramentas_ignorando_banner():
+    import jeff_voz.real as real
+
+    payload = (
+        '{"content": "Passei para a próxima aba.", "turns": 2, '
+        '"tool_results": [{"tool_name": "pc_next_tab", "content": "ok", "success": true}]}'
+    )
+    runner = _fake_runner(BANNER + payload + "\n")
+    logged = []
+    ask = real.make_ask(agent="native_react", jarvis_cmd="jarvis", runner=runner, log=logged.append)
+    assert ask("próxima aba") == "Passei para a próxima aba."
+    assert "--json" in runner.cmd
+    assert any("pc_next_tab" in line for line in logged)
+
+
+def test_ask_sem_ferramenta_avisa_que_nenhuma_foi_usada():
+    import jeff_voz.real as real
+
+    runner = _fake_runner('{"content": "Pronto!", "turns": 1, "tool_results": []}')
+    logged = []
+    ask = real.make_ask(agent="native_react", jarvis_cmd="jarvis", runner=runner, log=logged.append)
+    assert ask("oi") == "Pronto!"
+    assert any("nenhuma ferramenta" in line for line in logged)
+
+
+def test_ask_com_saida_que_nao_e_json_devolve_o_texto_cru():
+    import jeff_voz.real as real
+
+    runner = _fake_runner(BANNER + "erro estranho")
+    ask = real.make_ask(agent="native_react", jarvis_cmd="jarvis", runner=runner, log=lambda line: None)
+    assert "erro estranho" in ask("oi")
+
+
+def test_laco_mostra_o_que_ouviu(capsys):
+    audios = iter(["a1", None])
+    run(
+        record=lambda: next(audios),
+        transcribe=lambda audio: "Jeff, próxima aba",
+        ask=lambda text: "feito",
+        speak=None,
+    )
+    out = capsys.readouterr().out
+    assert "Ouvi: Jeff, próxima aba" in out

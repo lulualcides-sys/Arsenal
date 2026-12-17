@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import subprocess
@@ -55,17 +56,33 @@ def _find_jarvis() -> str:
     return str(candidate)
 
 
+def _parse_answer(stdout: str) -> tuple[str, list[str]]:
+    """Extrai (texto, ferramentas usadas) da saida de `jarvis ask --json`, ignorando o banner."""
+    start, end = stdout.find("{"), stdout.rfind("}")
+    if start != -1 and end > start:
+        try:
+            data = json.loads(stdout[start : end + 1])
+            tools = [r.get("tool_name", "?") for r in data.get("tool_results", [])]
+            return str(data.get("content", "")).strip(), tools
+        except (json.JSONDecodeError, AttributeError):
+            pass
+    return stdout.strip(), []
+
+
 def make_ask(
     agent: str | None = None,
     jarvis_cmd: str | None = None,
     runner: Callable[..., Any] = subprocess.run,
+    log: Callable[[str], None] = print,
 ) -> Callable[[str], str]:
     agent = agent or os.environ.get("JEFF_AGENT", "native_react")
     command = jarvis_cmd or _find_jarvis()
 
     def ask(text: str) -> str:
-        done = runner([command, "ask", "--agent", agent, text],
+        done = runner([command, "ask", "--json", "--agent", agent, text],
                       capture_output=True, text=True, timeout=300)
-        return (done.stdout or "").strip() or "Não consegui uma resposta do Jarvis."
+        answer, tools = _parse_answer(done.stdout or "")
+        log(f"  (ferramentas usadas: {', '.join(tools)})" if tools else "  (nenhuma ferramenta usada)")
+        return answer or "Não consegui uma resposta do Jarvis."
 
     return ask

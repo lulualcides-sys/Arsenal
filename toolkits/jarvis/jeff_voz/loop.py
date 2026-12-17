@@ -18,6 +18,9 @@ def run(
         audio = record()
         if audio is None:
             return
-        reply = handle_utterance(transcribe(audio), ask=ask, speak=speak)
+        heard = transcribe(audio)
+        if heard.strip():
+            print(f"Ouvi: {heard}", flush=True)
+        reply = handle_utterance(heard, ask=ask, speak=speak)
         if reply is not None:
             print(reply, flush=True)
