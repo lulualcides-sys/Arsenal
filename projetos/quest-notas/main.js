@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var TABS = ['tasks', 'shelf', 'pet'];
+  var TABS = ['tasks', 'shelf', 'dex', 'pet'];
   var $ = function (id) { return document.getElementById(id); };
   var toastTimer;
 
@@ -76,6 +76,7 @@
     var ctx = { store: store, game: QuestGame, manifest: manifest, toast: toast, sfx: window.QuestSfx };
     QuestUI.Tasks.mount($('tab-tasks'), ctx);
     QuestUI.Shelf.mount($('tab-shelf'), ctx);
+    QuestUI.Dex.mount($('tab-dex'), ctx);
     QuestUI.Pet.mount($('tab-pet'), ctx);
     if (manifest.credits) { var cr = document.createElement('p'); cr.className = 'credits'; cr.textContent = manifest.credits; cr.style.cssText = 'margin:14px 8px;font-size:11px;color:#8a85b8'; $('tab-pet').appendChild(cr); }
     if (QuestUI.Teste) QuestUI.Teste.mount($('tab-pet'), ctx);

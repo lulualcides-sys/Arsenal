@@ -19,6 +19,7 @@
     function btn(d, label, fn) { const b = el('button', null, label, { type: 'button' }); b.style.cssText = btnCss; b.addEventListener('click', async () => { try { await fn(); } catch (e) { toast(String(e && e.message || e)); } }); d.appendChild(b); return b; }
     function remount() {
       const sh = document.getElementById('tab-shelf'); if (sh && root.QuestUI.Shelf) root.QuestUI.Shelf.mount(sh, ctx);
+      const dx = document.getElementById('tab-dex'); if (dx && root.QuestUI.Dex) root.QuestUI.Dex.mount(dx, ctx);
       root.QuestUI.Pet.mount(host, ctx);
       if (manifest.credits) { const c = el('p', 'credits', manifest.credits); c.style.cssText = 'margin:14px 8px;font-size:11px;color:#8a85b8'; host.appendChild(c); }
       mount(host, ctx);
@@ -32,6 +33,8 @@
 
     const a = row('Conteúdo');
     btn(a, 'Liberar todos os itens', () => edit(s => { s.owned = {}; manifest.items.forEach(i => { s.owned[i.file] = 1; }); }));
+    btn(a, 'Capturar todos os Pokémon', () => edit(s => { if (s.line == null) { s.line = 0; s.hatched = true; } s.party = []; lines.forEach((l, i) => { if (i !== s.line) s.party.push({ line: i, name: String(l.name).split(' › ')[0].slice(0, 20), level: 1, xp: 0 }); }); s.dex = lines.map((l, i) => i); }));
+    btn(a, 'Esvaziar time', () => edit(s => { s.party = []; s.dex = s.line == null ? [] : [s.line]; }));
     btn(a, 'Zerar estante', () => edit(s => { s.owned = {}; }));
 
     const b = row('Nível (evolui em 8 e 15; fundos em 5 e 10)');
@@ -58,6 +61,9 @@
       await game.play({ award: { xp: 0 }, evolved: true, after: { level: thr, xp: 0, stage: nx } });
       edit(x => { x.level = thr; x.xp = 0; });
     });
+    const wildIdx = () => { const dex = new Set(store.get().dex || []); const free = lines.map((l, i) => i).filter(i => !dex.has(i)); const pool = free.length ? free : lines.map((l, i) => i); return pool[Math.floor(Math.random() * pool.length)]; };
+    btn(d, 'Encontro: captura', () => game.play({ award: { xp: 0 }, encounter: { line: wildIdx(), caught: true, ball: 'poke-ball.png' } }));
+    btn(d, 'Encontro: escapa', () => game.play({ award: { xp: 0 }, encounter: { line: wildIdx(), caught: false, ball: 'poke-ball.png' } }));
     btn(d, 'Chocar ovo', () => game.play({ award: { xp: 0 }, hatched: true }));
     btn(d, 'Subir de nível', async () => {
       const lv = store.get().level + 1;

@@ -128,6 +128,22 @@
   const RAR = ['common', 'rare', 'epic', 'legendary'];
   const PITY_RARE = 10, PITY_EPIC = 30; // sem raro+ em 10 drops → raro garantido; sem épico+ em 30 → épico
 
+  // ---------- captura ----------
+  const ENC_BASE = { easy: 0.16, medium: 0.22, hard: 0.30, epic: 0.38 }, MAX_ENCOUNTERS_DAY = 3;
+  const BALLS = [['master-ball.png', 1], ['ultra-ball.png', 0.7], ['great-ball.png', 0.55], ['poke-ball.png', 0.4]];
+  const NO_BALL_CHANCE = 0.25, CATCH_PITY = 3; // sem bola: 25%; após 2 fugas seguidas a 3ª captura é garantida
+  function rollEncounter(diff, rng, mul) { return rng() < (ENC_BASE[diff] || ENC_BASE.easy) * (mul == null ? 1 : mul); }
+  function bestBall(owned) { for (const b of BALLS) if (owned && owned[b[0]] > 0) return { file: b[0], chance: b[1] }; return null; }
+  function catchChance(ball, misses) { if ((misses | 0) >= CATCH_PITY - 1) return 1; return ball ? ball.chance : NO_BALL_CHANCE; }
+  /** Sorteia uma linha ainda não capturada (linhas de 2 estágios saem 2× mais que as de 3). null se capturou tudo. */
+  function pickWildLine(lines, caught, rng) {
+    const pool = []; let tot = 0;
+    lines.forEach((l, i) => { if (caught.has(i)) return; const w = l.stages.length >= 3 ? 1 : 2; pool.push([i, w]); tot += w; });
+    if (!pool.length) return null;
+    let r = rng() * tot; for (const p of pool) { r -= p[1]; if (r < 0) return p[0]; }
+    return pool[pool.length - 1][0];
+  }
+
   /** Decide o drop. pity = {rare, epic} (contadores). rng() ∈ [0,1). Retorna {rarity|null, pity}. */
   function rollDrop(diff, pity, rng, mul) {
     const p = { rare: pity.rare || 0, epic: pity.epic || 0 };
@@ -156,7 +172,7 @@
   }
 
   const api = { DIFF, ORDER, estimateDifficulty, suggestDifficulty, tokens, EVOLVE_AT, decayFactor, awardXp, dayKey, xpToNext, addXp, stageFor, BACKGROUNDS,
-    rollDrop, pickItem, collectionBonus, DAILY_CAP, DAILY_SOFT_MAX, MAX_DROPS_DAY, COLLECTION_CAP, PITY_RARE, PITY_EPIC, DAY, RAR };
+    rollDrop, pickItem, collectionBonus, rollEncounter, bestBall, catchChance, pickWildLine, MAX_ENCOUNTERS_DAY, ENC_BASE, BALLS, NO_BALL_CHANCE, CATCH_PITY, DAILY_CAP, DAILY_SOFT_MAX, MAX_DROPS_DAY, COLLECTION_CAP, PITY_RARE, PITY_EPIC, DAY, RAR };
   root.QuestLogic = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

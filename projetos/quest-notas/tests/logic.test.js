@@ -61,3 +61,16 @@ test('prazo longo sobe a dificuldade; sugestão aprende e ignora ruído', () => 
   assert.strictEqual(L.suggestDifficulty('ligar pro dentista', 1, [{ text: 'comprar pão', diff: 'epic' }]), L.estimateDifficulty('ligar pro dentista', 1));
   assert.strictEqual(L.suggestDifficulty('x', 1, null), L.estimateDifficulty('x', 1));
 });
+
+test('captura: bolas, chance e sorteio da linha selvagem', () => {
+  assert.equal(L.bestBall({ 'poke-ball.png': 2, 'great-ball.png': 1 }).file, 'great-ball.png');
+  assert.equal(L.bestBall({ 'master-ball.png': 1, 'ultra-ball.png': 3 }).chance, 1);
+  assert.equal(L.bestBall({}), null); assert.equal(L.bestBall({ 'poke-ball.png': 0 }), null);
+  assert.equal(L.catchChance({ chance: 0.7 }, 0), 0.7); assert.equal(L.catchChance(null, 0), L.NO_BALL_CHANCE); assert.equal(L.catchChance(null, 2), 1);
+  const lines = [{ stages: [1, 2] }, { stages: [1, 2, 3] }, { stages: [1, 2] }];
+  assert.equal(L.pickWildLine(lines, new Set([0, 1, 2]), () => 0.5), null);
+  assert.equal(L.pickWildLine(lines, new Set([0, 2]), () => 0.9), 1);
+  const cnt = [0, 0, 0]; let k = 0; for (let i = 0; i < 5000; i++) cnt[L.pickWildLine(lines, new Set(), () => ((k = (k * 9301 + 49297) % 233280) / 233280))]++;
+  assert.ok(cnt[0] > cnt[1] * 1.5 && cnt[2] > cnt[1] * 1.5, 'linhas de 2 estágios saem ~2x mais: ' + cnt);
+  assert.equal(L.rollEncounter('epic', () => 0.37, 1), true); assert.equal(L.rollEncounter('easy', () => 0.17, 1), false);
+});

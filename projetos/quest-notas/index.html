@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="ui-tasks.css">
 <link rel="stylesheet" href="ui-shelf.css">
 <link rel="stylesheet" href="ui-pet.css">
+<link rel="stylesheet" href="ui-dex.css">
 </head><body>
 <header id="hud" aria-label="Status do pet">
   <span id="hud-level" class="hud-level">Nv 1</span>
@@ -19,12 +20,14 @@
 <main id="app">
   <section id="tab-tasks" class="tab" aria-label="Tarefas"></section>
   <section id="tab-shelf" class="tab" aria-label="Estante" hidden></section>
+  <section id="tab-dex" class="tab" aria-label="Pokédex" hidden></section>
   <section id="tab-pet" class="tab" aria-label="Pet" hidden></section>
   <div id="boot-error" class="boot-error" role="alert" hidden></div>
 </main>
 <nav id="nav" aria-label="Seções">
   <button type="button" data-tab="tasks"><span aria-hidden="true">📝</span>Tarefas</button>
   <button type="button" data-tab="shelf"><span aria-hidden="true">📚</span>Estante</button>
+  <button type="button" data-tab="dex"><span aria-hidden="true">📖</span>Pokédex</button>
   <button type="button" data-tab="pet"><span aria-hidden="true">🐾</span>Pet</button>
 </nav>
 <div id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -36,6 +39,7 @@
 <script src="ui-tasks.js"></script>
 <script src="ui-shelf.js"></script>
 <script src="ui-pet.js"></script>
+<script src="ui-dex.js"></script>
 <script src="ui-teste.js"></script>
 <script src="main.js"></script>
 </body></html>

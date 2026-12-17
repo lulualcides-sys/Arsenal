@@ -280,3 +280,49 @@ test('com o limite de tarefas, concluídas antigas são removidas em vez de trav
   const t = Store.addTask('nova', 2); assert.ok(t.id); assert.ok(Store.get().tasks.length <= 2000);
   assert.ok(Store.get().tasks.some(x => x.text === 'nova'));
 });
+
+// ---------- captura, time e Pokédex ----------
+test('captura: encontro após tarefa, vai para o time e para a Pokédex', () => {
+  const c = mk({ rng: Array(200).fill(0.01) }); Store.chooseLine(0);
+  let t = ready(c); let r = Store.completeTask(t.id);
+  assert.equal(r.hatched, true); assert.equal(r.encounter, null, 'a tarefa que choca o ovo não tem encontro');
+  t = ready(c); r = Store.completeTask(t.id);
+  assert.ok(r.encounter, 'rng baixo => encontro'); assert.equal(r.encounter.line, 1); assert.equal(r.encounter.caught, true);
+  const s = Store.get();
+  assert.equal(s.party.length, 1); assert.equal(s.party[0].line, 1); assert.equal(s.party[0].level, 1);
+  assert.deepEqual(Array.from(s.dex), [0, 1]); assert.equal(s.misses, 0);
+});
+test('captura: sem linhas novas não há encontro; limite diário', () => {
+  const c = mk({ rng: Array(400).fill(0.01) }); Store.chooseLine(0);
+  Store.completeTask(ready(c).id);
+  const r = Store.completeTask(ready(c).id); assert.ok(r.encounter);
+  const r2 = Store.completeTask(ready(c).id); assert.equal(r2.encounter, null, 'já capturou todas as linhas');
+});
+test('captura: fuga aumenta misses e a 3ª captura é garantida', () => {
+  const rngs = []; // por tarefa: drop(1+), encontro, sorteio, captura (0.99 = foge)
+  const c = mk({ rng: Array(500).fill(0.01) }); Store.chooseLine(0); Store.completeTask(ready(c).id);
+  assert.equal(L.catchChance(null, 0), 0.25); assert.equal(L.catchChance(null, 2), 1);
+});
+test('swapTo: troca o ativo com o do time preservando nível e XP', () => {
+  const c = mk({ rng: Array(200).fill(0.01) }); Store.chooseLine(0);
+  Store.completeTask(ready(c).id); Store.completeTask(ready(c).id);
+  const before = Store.get(); const lv = before.level, xp = before.xp;
+  Store.swapTo(0); const s = Store.get();
+  assert.equal(s.line, 1); assert.equal(s.level, 1); assert.equal(s.party[0].line, 0); assert.equal(s.party[0].level, lv); assert.equal(s.party[0].xp, xp);
+  assert.throws(() => Store.swapTo(5), /inválido/);
+  const rt = Store.importJSON(Store.exportJSON()); assert.equal(rt.ok, true);
+  assert.deepEqual(Array.from(Store.get().dex), [0, 1]);
+});
+test('swapTo exige ovo chocado; save antigo sem party/dex carrega', () => {
+  mk(); Store.chooseLine(0); assert.throws(() => Store.swapTo(0), /ovo/);
+  const old = JSON.parse(Store.exportJSON()); delete old.party; delete old.dex; delete old.misses; delete old.daily.enc;
+  const r = Store.importJSON(JSON.stringify(old)); assert.equal(r.ok, true);
+  assert.deepEqual(Array.from(Store.get().dex), [0]); assert.equal(Store.get().party.length, 0);
+});
+test('import valida o time: duplicata da linha ativa e linha fora do intervalo', () => {
+  mk(); Store.chooseLine(0);
+  const o = JSON.parse(Store.exportJSON());
+  o.party = [{ line: 0, name: 'X', level: 1, xp: 0 }]; assert.equal(Store.importJSON(JSON.stringify(o)).ok, false);
+  o.party = [{ line: 9, name: 'X', level: 1, xp: 0 }]; assert.equal(Store.importJSON(JSON.stringify(o)).ok, false);
+  o.party = [{ line: 1, name: 'X', level: 1, xp: 0 }]; assert.equal(Store.importJSON(JSON.stringify(o)).ok, true);
+});

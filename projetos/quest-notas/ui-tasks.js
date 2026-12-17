@@ -186,6 +186,7 @@
       else if (r === 'teto') toast('Limite diário de XP atingido. Volte amanhã!', 'aviso');
       else if (res.award && res.award.overflow) toast('Passou de 300 XP hoje: o excedente rende 25% e sem item.', 'aviso');
       if (res.hatched) toast('O ovo chocou! 🐣');
+      if (res.encounter) { const mf = (ctx && ctx.manifest) || {}, ln = mf.creatures && mf.creatures.lines[res.encounter.line], nm = ln ? String(ln.name).split(' › ')[0] : 'Pokémon'; toast(res.encounter.caught ? nm + ' capturado! Veja na Pokédex.' : nm + ' escapou…', res.encounter.caught ? 'ok' : 'aviso'); }
       state.busy = true; renderLists();
       try { if (game && game.play) await game.play(res); } catch (e) { /* animação não deve travar a UI */ }
       state.busy = false; renderLists();

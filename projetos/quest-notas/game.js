@@ -177,6 +177,44 @@
     me.x = x0; me.flash = 0; me.breathing = was; setAction(me.img, 'idle');
   }
 
+  /** Encontro selvagem: o bicho aparece, o treinador joga a bola, ela balança 3x e captura (ou ele escapa). */
+  async function encounter(enc) {
+    const ln = manifest.creatures.lines[enc.line]; if (!ln) return;
+    const R = reduced(), wait = ms => A.sleep(R ? Math.min(ms, 150) : ms);
+    const file = ln.stages[0], wimg = await A.loadImg(cdir() + file), z = sizeScale(file); if (z) wimg._scale = z;
+    const name = String(ln.name || 'Pokémon').split(' › ')[0], wx = 405, wy = 232;
+    let ball = null; if (enc.ball) { try { ball = await A.loadImg(idir() + enc.ball); } catch (e) { ball = null; } }
+    const wild = stage.creature(wimg, wx + 70, wy, 2); wild.flash = 1;
+    const b = { x: me.x + 50, y: me.y - 60, rot: 0, vis: false, draw(ctx) {
+      if (!this.vis) return; ctx.save(); ctx.translate(Math.round(this.x), Math.round(this.y)); ctx.rotate(this.rot);
+      if (ball) ctx.drawImage(ball, -ball.width, -ball.height, ball.width * 2, ball.height * 2);
+      else { ctx.fillStyle = '#e8e6ff'; ctx.beginPath(); ctx.arc(0, -8, 9, 0, 7); ctx.fill(); ctx.fillStyle = '#ff5a4d'; ctx.beginPath(); ctx.arc(0, -8, 9, Math.PI, 0); ctx.fill(); ctx.strokeStyle = '#14122a'; ctx.lineWidth = 2; ctx.stroke(); }
+      ctx.restore(); } };
+    stage.add(b);
+    try {
+      sfx('drop_rare');
+      stage.floatText('Um ' + name + ' selvagem!', 330, 70, { color: '#ffe14d', ms: R ? 900 : 1500 });
+      const t0 = performance.now(); while (performance.now() - t0 < (R ? 1 : 450)) { const p = Math.min(1, (performance.now() - t0) / 450); wild.x = Math.round(wx + 70 * (1 - A.ease.outCubic(p))); wild.flash = 1 - p; await A.sleep(16); }
+      wild.x = wx; wild.flash = 0; await wait(600);
+      // arremesso
+      b.vis = true; sfx('tap'); const bx0 = b.x, by0 = b.y, by1 = wy - 34;
+      if (!R) { const t1 = performance.now(); while (performance.now() - t1 < 520) { const p = Math.min(1, (performance.now() - t1) / 520); b.x = bx0 + (wx - bx0) * p; b.y = by0 + (by1 - by0) * p - 60 * Math.sin(p * Math.PI); b.rot = p * 9; await A.sleep(16); } }
+      b.x = wx; b.rot = 0; wild.hidden = true; stage.shake = 4; stage.fx('radiant-burst', wx, wy - 30, 2, { tint: '#ff6a3d', ms: 600 });
+      if (!R) { const t2 = performance.now(); while (performance.now() - t2 < 300) { const p = Math.min(1, (performance.now() - t2) / 300); b.y = by1 + (wy - 8 - by1) * A.ease.outBounce(p); await A.sleep(16); } }
+      b.y = wy - 8;
+      for (let k = 0; k < 3; k++) { await wait(380); sfx('tap'); if (!R) { const t3 = performance.now(); while (performance.now() - t3 < 340) { const p = (performance.now() - t3) / 340; b.rot = Math.sin(p * Math.PI * 2) * 0.45; await A.sleep(16); } } b.rot = 0; }
+      await wait(450);
+      if (enc.caught) {
+        sfx('drop_epic'); for (let k = 0; k < 3; k++) stage.fx('star-burst-pickup', wx + (k - 1) * 28, wy - 36 - k * 8, 2, { ms: 700 });
+        stage.floatText('Capturado!', wx, wy - 80, { color: '#7dff6b', size: 18, ms: R ? 900 : 1500 }); await wait(1300);
+      } else {
+        sfx('error'); b.vis = false; stage.fx('polymorph-poof', wx, wy - 20, 2, { ms: 600 }); wild.hidden = false; wild.flash = 1;
+        stage.floatText('Escapou!', wx, wy - 80, { color: '#ff8a8a', size: 18, ms: R ? 900 : 1200 });
+        if (!R) { const t4 = performance.now(); while (wild.x < 560) { const dt = performance.now() - t4; wild.flash = Math.max(0, 1 - dt / 250); wild.x += 3 + dt / 60; await A.sleep(16); } } else await wait(600);
+      }
+    } finally { b.dead = true; wild.dead = true; }
+  }
+
   async function run(r) {
     const R = reduced(), s = store.get(), aw = r.award || {};
     const after = r.after || { level: s.level, xp: s.xp, stage: stageOf(s) };
@@ -213,6 +251,7 @@
       else await stage.levelUp(me, after.level);
       await wait(400);
     }
+    if (r.encounter) { try { await encounter(r.encounter); } catch (e) { if (root.console) console.warn('encounter', e); } }
     if (r.drop) {
       const rar = A.RARITY[r.drop.rarity] ? r.drop.rarity : 'common';
       let img = null; try { img = await itemImg(r.drop); } catch (e) { /* sem imagem */ }
