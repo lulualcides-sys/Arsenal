@@ -89,6 +89,7 @@
       b.setAttribute('aria-label', qty ? friendlyName(it) + ', ' + rar(it.rarity).label + ', x' + qty : 'Item não descoberto, ' + rar(it.rarity).label);
       const img = el('img'); img.loading = 'lazy'; img.decoding = 'async'; img.alt = ''; img.src = ((window.QuestPaths && window.QuestPaths.items) || 'assets/items/') + it.file;
       b.appendChild(img);
+      b.appendChild(el('span', 'qs-name', qty ? friendlyName(it) : '???'));
       if (qty > 1) b.appendChild(el('span', 'qs-qty', 'x' + qty));
       b.addEventListener('click', () => openDetail(it, qty));
       return b;
