@@ -70,6 +70,44 @@
     bar.jump(frac(s));
   }
 
+
+  /** Toque no pet: pulinho com corações/brilho; a cada 4º toque ele dá o golpe do seu tipo. */
+  let taps = 0;
+  async function poke() {
+    if (pending || !me || !me.img || me.hidden) return;
+    pending++;
+    try {
+      taps++; sfx('tap');
+      const y0 = me.y, was = me.breathing;
+      if (me.img === egg) { // ovo: balança
+        const t0 = performance.now(); while (performance.now() - t0 < 500) { me.rot = Math.sin((performance.now() - t0) / 45) * 0.2 * (1 - (performance.now() - t0) / 500); await A.sleep(16); } me.rot = 0;
+      } else if (taps % 4 === 0 && !reduced()) {
+        pending--; try { await attack('medium'); } finally { pending++; }
+      } else {
+        me.breathing = false;
+        stage.fx('heal-plus', me.x, y0 - Math.round(me.img.height * (me.img._scale || 2) * 0.62), 3, { tint: '#ff5ec8', ms: 900 });
+        stage.fx('happy-sparkles', me.x, y0 - 10, 2, { tint: '#ffd1f0', ms: 700 });
+        if (!reduced()) {
+          for (let k = 0; k < 2; k++) {
+            const t0 = performance.now(), D = 260;
+            for (;;) { const p = Math.min(1, (performance.now() - t0) / D); me.y = Math.round(y0 - 24 * Math.sin(p * Math.PI)); if (p >= 1) break; await A.sleep(16); }
+          }
+        }
+        me.y = y0; me.breathing = was;
+      }
+    } finally {
+      pending--;
+      if (!pending && dirty) { dirty = false; try { await applyState(); } catch (e) { /* ignora */ } }
+    }
+  }
+  function hitPet(ev) {
+    if (!me || !me.img || me.hidden) return false;
+    const r = cv.getBoundingClientRect(), sx = cv.width / r.width, sy = cv.height / r.height;
+    const x = (ev.clientX - r.left) * sx, y = (ev.clientY - r.top) * sy;
+    const sc = me.img._scale || me.scale || 2, w = me.img.width * sc, h = me.img.height * sc, dy = me.img._dy || 0;
+    return Math.abs(x - me.x) < Math.max(40, w / 2) && y > me.y + dy - Math.max(70, h) && y < me.y + 24;
+  }
+
   async function init(o) {
     A = root.QuestAnim; L = root.QuestLogic;
     cv = o.canvas; manifest = o.manifest; store = o.store;
@@ -80,6 +118,7 @@
     me = stage.creature(egg, 240, 232, 2);
     stage.add({ draw() { if (me && me.img && (me.img._anim || me.img._pmd)) stepAnim(me.img); } });
     wander();
+    cv.style.cursor = 'pointer'; cv.addEventListener('pointerdown', ev => { if (hitPet(ev)) poke(); });
     bar = stage.xpBar(160, 250, 160, 8);
     ready = true;
     await applyState();

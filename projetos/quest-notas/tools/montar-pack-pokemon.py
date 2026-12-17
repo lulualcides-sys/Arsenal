@@ -116,8 +116,16 @@ os.makedirs(out + '/creatures/pmd', exist_ok=True)
 for l in lines:
     for f in l['stages']:
         dex = int(f[:-4]); meta = anim_meta(dex)
-        if not meta.get('Idle') or not all(os.path.exists(f'{PMD_CACHE}/{dex:04d}/{n}-Anim.png') for n in ('Idle', 'Walk', 'Attack', 'Hurt')) or not meta.get('Walk') or not meta.get('Attack') or not meta.get('Hurt'): continue
-        sheets = {n: Image.open(f'{PMD_CACHE}/{dex:04d}/{n}-Anim.png').convert('RGBA') for n in ('Idle', 'Walk', 'Attack', 'Hurt')}
+        srcf = {n: n for n in ('Idle', 'Walk', 'Attack', 'Hurt')}
+        ex = lambda n: meta.get(n) and os.path.exists(f'{PMD_CACHE}/{dex:04d}/{n}-Anim.png')
+        # faltando no SpriteCollab: Idle<-Walk (1º quadro), Attack<-Walk, Hurt<-Idle (1º quadro)
+        for need, alt in (('Idle', 'Walk'), ('Attack', 'Walk'), ('Hurt', 'Idle')):
+            if not ex(need) and ex(srcf[alt] if alt in srcf else alt):
+                a2 = dict(meta[srcf[alt]]); 
+                if need in ('Idle', 'Hurt'): a2['d'] = a2['d'][:1]
+                meta[need] = a2; srcf[need] = srcf[alt]
+        if not all(ex(srcf[n]) for n in ('Idle', 'Walk', 'Attack', 'Hurt')): continue
+        sheets = {n: Image.open(f'{PMD_CACHE}/{dex:04d}/{srcf[n]}-Anim.png').convert('RGBA') for n in ('Idle', 'Walk', 'Attack', 'Hurt')}
         cw = max(meta[n]['w'] for n in sheets); ch = max(meta[n]['h'] for n in sheets)
         cols = max(min(len(meta[n]['d']), sheets[n].width // meta[n]['w']) for n in sheets)
         out_img = Image.new('RGBA', (cw * cols, ch * len(ACT))); acts = {}

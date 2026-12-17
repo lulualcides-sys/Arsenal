@@ -1,5 +1,5 @@
 /* Quest Notas - service worker. Aumente VERSION a cada release. */
-const VERSION = 'v10';
+const VERSION = 'v11';
 const PREFIXO = 'quest-notas-';
 const CACHE = PREFIXO + VERSION;
 const REDE_PRIMEIRO = /\.(html|js|css|json|webmanifest)$/i;
