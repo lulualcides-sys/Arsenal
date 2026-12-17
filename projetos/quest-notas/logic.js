@@ -12,15 +12,15 @@
   };
   const ORDER = ['easy', 'medium', 'hard', 'epic'];
   // Pesos por palavra-chave (texto já em minúsculas; acentos opcionais).
-  const W_EPIC = /\b(projeto|monografia|tcc|mudan[cç]a|lan[cç]ar|migrar|declara[cç][aã]o|imposto|viagem|reform|disserta|casamento|livro|cnpj|passaporte|visto|do zero|concurso|emagrecer|aprender a|empresa|enem|app\b)/;
-  const W_HARD = /\b(relat[oó]rio|programar|desenvolver|implementar|planejar|prova|montar|pintar|faxina|bug|contrato|corrigir \d|entrevista|artigo|podcast|planilha de custos|cr[ií]tico|negociar|auditoria|curso|trabalho de grupo|or[cç]amento)/;
+  const W_EPIC = /\b(projeto|monografia|tcc|mudan[cç]a|lan[cç]ar|migrar|declara[cç][aã]o|imposto|viagem|reform|disserta|casamento|(escrever|publicar) (um |o )?livro|criar (um |o |a )?(app|site|sistema|loja|empresa)|cnpj|passaporte|visto|do zero|concurso|emagrecer|aprender a|empresa|enem)/;
+  const W_HARD = /\b(c[oó]digo|apresenta[cç][aã]o|relat[oó]rio|programar|desenvolver|implementar|planejar|prova|montar|pintar|faxina|bug|contrato|corrigir \d|entrevista|artigo|podcast|planilha de custos|cr[ií]tico|negociar|auditoria|curso|trabalho de grupo|or[cç]amento)/;
   const W_MED = /\b(estudar|escrever|organizar|revisar|treino|academia|reuni[aã]o|aula|consulta|pesquisar|limpar|lavar o carro|fazer (o )?(almo[cç]o|janta|jantar|feira|compras|mercado)|exerc[ií]cios|dever|cap[ií]tulo|resolver|passar a roupa|consertar|exame|financas|finan[cç]as)/;
-  const W_EASY = /\b(ligar|comprar|pagar|pagr|enviar|responder|guardar|anotar|beber|tomar|ver|checar|mandar|buscar|marcar|agendar|lixo|pix|caf[eé]|assinar|trocar a l[aâ]mpada|pegar|confirmar|alongar|regar|abrir|carregar|alimentar|levar o cachorro|colocar|vacina|boleto)\b/;
-  const W_BIG = /\b(toda|todo|todos|inteir[oa]|completa?|semana|m[eê]s|ano|40|30|20)\b/;
+  const W_EASY = /\b(ligar|comprar|pagar|pagr|enviar|responder|guardar|anotar|beber|tomar|ver|checar|mandar|buscar|marcar|agendar|lixo|pix|caf[eé]|assinar|trocar a l[aâ]mpada|pegar|confirmar|alongar|regar|abrir|carregar|alimentar|levar o cachorro|colocar|vacina|boleto|lou[cç]a|mercado|padaria|banho|escovar|varrer|dobrar|cama|sair com)(?![a-zà-ú])/;
+  const W_BIG = /\b(toda|todo|todos|inteir[oa]|completa?|semana|m[eê]s|ano)\b/;
   const W_QUICK = /\b(rapidinho|r[aá]pido|rapid[ao]|curto|simples|s[oó] )/;
 
   /** Estima a dificuldade pelo texto. Limita o texto a 300 chars (anti-abuso). */
-  function estimateDifficulty(text) {
+  function estimateDifficulty(text, days) {
     const t = String(text || '').toLowerCase().slice(0, 300).trim();
     if (!t) return 'easy';
     let score = 1; // 0=fácil .. 3=épica
@@ -33,12 +33,46 @@
     else if (W_EASY.test(t) && words <= 7) score -= 1;
     const h = t.match(/(\d+)\s*(h|horas?)\b/);
     if (h) score += +h[1] >= 3 ? 1 : (+h[1] >= 2 ? 0.5 : 0);
+    const q = t.match(/(\d+)\s*(p[aá]ginas?|quest[oõ]es|exerc[ií]cios|provas|itens|v[ií]deos|aulas|cap[ií]tulos)/);
+    if (q) score += +q[1] >= 30 ? 1 : (+q[1] >= 10 ? 0.25 : 0);
     const m = t.match(/(\d+)\s*(min|minutos)\b/);
     if (m && !h) score -= +m[1] <= 15 ? 1.5 : 0.5;
     if (W_BIG.test(t) && !/\b(todos os dias|todo dia|toda semana)\b/.test(t)) score += 0.5;
     if (W_QUICK.test(t)) score -= 1;
     if (/\b(todos os dias|todo dia|toda semana|semanal|di[aá]rio)\b/.test(t)) score -= 0.5;
+    if (days >= 14) score += 1; else if (days >= 7) score += 0.5; // prazo longo = tarefa maior
     return ORDER[Math.max(0, Math.min(3, Math.round(score)))];
+  }
+
+  // ---------- aprendizado com as correções do próprio usuário ----------
+  const STOP = new Set('para pra com por uma uns umas dos das nos nas que mais meu minha meus minhas isso essa esse este esta aos como ser ter fazer'.split(' '));
+  function tokens(text) {
+    const t = String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 300);
+    const out = new Set();
+    for (const w of t.split(/[^a-z0-9]+/)) if (w.length >= 3 && !STOP.has(w)) out.add(w.slice(0, 5));
+    return out;
+  }
+  function jaccard(a, b) {
+    if (!a.size || !b.size) return { sim: 0, shared: 0 };
+    let n = 0; for (const x of a) if (b.has(x)) n++;
+    return { sim: n / (a.size + b.size - n), shared: n };
+  }
+  /** Dificuldade sugerida: aprende com tarefas que o usuário corrigiu à mão (learned = [{text, diff}]). */
+  function suggestDifficulty(text, days, learned) {
+    const base = estimateDifficulty(text, days);
+    const tk = tokens(text); if (!tk.size || !Array.isArray(learned) || !learned.length) return base;
+    const near = [];
+    for (const l of learned) {
+      if (!l || !DIFF[l.diff]) continue;
+      const j = jaccard(tk, tokens(l.text));
+      if (j.sim >= 0.34 && j.shared >= 1) near.push({ d: l.diff, sim: j.sim, shared: j.shared });
+    }
+    if (!near.length) return base;
+    near.sort((a, b) => b.sim - a.sim);
+    if (near[0].sim >= 0.6 || (near[0].sim >= 0.5 && near[0].shared >= 2)) return near[0].d;
+    const votes = {}; for (const n of near.slice(0, 5)) votes[n.d] = (votes[n.d] || 0) + n.sim;
+    const best = Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
+    return near.length >= 2 && votes[best] >= 0.9 ? best : base;
   }
 
   // ---------- XP com decaimento ----------
@@ -76,10 +110,12 @@
     while (x >= xpToNext(l)) { x -= xpToNext(l); l++; up++; }
     return { level: l, xp: x, levelsGained: up };
   }
+  /** Níveis em que a criatura evolui (≈4 semanas e ≈4 meses de uso regular). */
+  const EVOLVE_AT = [8, 15];
   /** Estágio da criatura: -1 ovo; 0 filhote; 1; 2 (se a linha tiver 3 estágios). */
   function stageFor(level, stagesInLine, hatched) {
     if (!hatched) return -1;
-    const s = level >= 10 ? 2 : level >= 5 ? 1 : 0;
+    const s = level >= EVOLVE_AT[1] ? 2 : level >= EVOLVE_AT[0] ? 1 : 0;
     return Math.min(s, stagesInLine - 1);
   }
   const BACKGROUNDS = [{ id: 'Forest', lvl: 1, file: 'Forest_Background.png', name: 'Floresta' },
@@ -117,7 +153,7 @@
     return Math.min(COLLECTION_CAP, b);
   }
 
-  const api = { DIFF, ORDER, estimateDifficulty, decayFactor, awardXp, dayKey, xpToNext, addXp, stageFor, BACKGROUNDS,
+  const api = { DIFF, ORDER, estimateDifficulty, suggestDifficulty, tokens, EVOLVE_AT, decayFactor, awardXp, dayKey, xpToNext, addXp, stageFor, BACKGROUNDS,
     rollDrop, pickItem, collectionBonus, DAILY_CAP, COLLECTION_CAP, PITY_RARE, PITY_EPIC, DAY, RAR };
   root.QuestLogic = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

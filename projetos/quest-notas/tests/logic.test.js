@@ -31,8 +31,8 @@ test('nível: sobe várias vezes e preserva resto', () => {
 });
 test('estágios da criatura', () => {
   assert.strictEqual(L.stageFor(1, 3, false), -1);
-  assert.strictEqual(L.stageFor(1, 3, true), 0); assert.strictEqual(L.stageFor(5, 3, true), 1);
-  assert.strictEqual(L.stageFor(12, 3, true), 2); assert.strictEqual(L.stageFor(12, 2, true), 1);
+  assert.strictEqual(L.stageFor(1, 3, true), 0); assert.strictEqual(L.stageFor(L.EVOLVE_AT[0], 3, true), 1); assert.strictEqual(L.stageFor(7, 3, true), 0);
+  assert.strictEqual(L.stageFor(15, 3, true), 2); assert.strictEqual(L.stageFor(14, 3, true), 1); assert.strictEqual(L.stageFor(30, 2, true), 1);
 });
 test('drops: distribuição plausível e pity garante raro/épico', () => {
   let s = 12345; const rng = () => (s = (s * 1664525 + 1013904223) % 4294967296) / 4294967296;
@@ -51,4 +51,12 @@ test('pickItem prioriza novos; bônus de coleção tem teto', () => {
   assert.strictEqual(L.pickItem(items, 'legendary', {}, () => 0), null);
   const many = Array.from({ length: 5000 }, (_, i) => ({ file: 'f' + i, rarity: 'legendary' })), own = {}; many.forEach(i => own[i.file] = 1);
   assert.strictEqual(L.collectionBonus(many, own), L.COLLECTION_CAP);
+});
+
+test('prazo longo sobe a dificuldade; sugestão aprende e ignora ruído', () => {
+  const order = d => L.ORDER.indexOf(d);
+  assert.ok(order(L.estimateDifficulty('organizar documentos', 20)) >= order(L.estimateDifficulty('organizar documentos', 1)));
+  assert.strictEqual(L.suggestDifficulty('regar as plantas', 1, [{ text: 'regar as plantas do quintal', diff: 'hard' }]), 'hard');
+  assert.strictEqual(L.suggestDifficulty('ligar pro dentista', 1, [{ text: 'comprar pão', diff: 'epic' }]), L.estimateDifficulty('ligar pro dentista', 1));
+  assert.strictEqual(L.suggestDifficulty('x', 1, null), L.estimateDifficulty('x', 1));
 });

@@ -18,7 +18,7 @@
 .qt-btn:disabled{opacity:.45;cursor:not-allowed}
 .qt-step{font-size:22px;background:#2c2852;box-shadow:none}
 .qt-add{margin-left:auto;background:#7dff6b;color:#14122a;padding:0 12px;font-size:15px}
-.qt-hint{display:none}
+.qt-hint{margin:0 4px;font-size:11px;color:#8a85b8}
 .qt-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;background:#2c2852;cursor:pointer;font-size:13px;font-weight:700}
 .qt-small{min-height:28px;padding:0 8px;font-size:11px;box-shadow:-2px 0 0 0 currentColor,2px 0 0 0 currentColor,0 -2px 0 0 currentColor,0 2px 0 0 currentColor;margin:2px}
 .qt-root .qt-d1{color:#9fe8a0}.qt-root .qt-d2{color:#6bc8ff}.qt-root .qt-d3{color:#c58bff}.qt-root .qt-d4{color:#ffb84d}

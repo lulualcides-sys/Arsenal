@@ -69,7 +69,7 @@ test('addTask: validação', () => {
 });
 test('addTask: apara texto e estima dificuldade', () => {
   mk(); const t = Store.addTask('  estudar para a prova final  ', 7);
-  assert.equal(t.text, 'estudar para a prova final'); assert.equal(t.diff, L.estimateDifficulty('estudar para a prova final'));
+  assert.equal(t.text, 'estudar para a prova final'); assert.equal(t.diff, L.estimateDifficulty('estudar para a prova final', 7));
   assert.equal(Store.addTask('a', 2, 'epic').diff, 'epic');
 });
 test('ids únicos mesmo com relógio parado', () => {
@@ -147,10 +147,10 @@ test('bônus da coleção aumenta XP', () => {
 });
 test('levelsGained e evolved', () => {
   const c = mk({ rng: new Array(100).fill(0.99) }); Store.chooseLine(0);
-  const s = JSON.parse(Store.exportJSON()); s.hatched = true; s.level = 4; s.xp = L.xpToNext(4) - 1;
+  const s = JSON.parse(Store.exportJSON()); s.hatched = true; s.level = L.EVOLVE_AT[0] - 1; s.xp = L.xpToNext(L.EVOLVE_AT[0] - 1) - 1;
   assert.ok(Store.importJSON(JSON.stringify(s)).ok);
   const t = ready(c, 'easy'); const r = Store.completeTask(t.id);
-  assert.equal(r.levelsGained, 1); assert.equal(r.after.level, 5); assert.equal(r.before.stage, 0); assert.equal(r.after.stage, 1);
+  assert.equal(r.levelsGained, 1); assert.equal(r.after.level, L.EVOLVE_AT[0]); assert.equal(r.before.stage, 0); assert.equal(r.after.stage, 1);
   assert.equal(r.evolved, true); assert.equal(r.hatched, false);
 });
 test('múltiplos níveis de uma vez', () => {
@@ -249,4 +249,15 @@ test('importJSON ignora campos extras e não vaza para o estado', () => {
 });
 test('reset', () => {
   mk(); Store.addTask('a', 1); Store.rename('Q'); Store.reset(); assert.equal(Store.get().tasks.length, 0); assert.equal(Store.get().name, 'Pet');
+});
+
+test('aprende com correções manuais do usuário', () => {
+  mk({}); const before = Store.suggest('treino de perna na academia', 3);
+  const other = before === 'epic' ? 'easy' : 'epic';
+  const t = Store.addTask('treino de perna na academia', 3); Store.setTaskDiff(t.id, other);
+  assert.equal(Store.suggest('treino de perna na academia hoje', 3), other);
+  assert.equal(Store.get().tasks[0].manual, true);
+});
+test('tarefa com dificuldade automática não vira exemplo de aprendizado', () => {
+  mk({}); Store.addTask('ligar pro dentista', 2); assert.equal(Store.get().tasks[0].manual, false);
 });

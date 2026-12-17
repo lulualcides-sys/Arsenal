@@ -56,7 +56,7 @@
       if (t.doneAt !== null && !isInt(t.doneAt, 0, MAX_TS)) return bad('doneAt inválido.');
       if (t.xpGained !== null && !isInt(t.xpGained, 0, 100000)) return bad('xpGained inválido.');
       ids.add(t.id);
-      s.tasks.push({ id: t.id, text: t.text.trim(), days: t.days, diff: t.diff, createdAt: t.createdAt, doneAt: t.doneAt, xpGained: t.xpGained });
+      s.tasks.push({ id: t.id, text: t.text.trim(), days: t.days, diff: t.diff, manual: t.manual === true, createdAt: t.createdAt, doneAt: t.doneAt, xpGained: t.xpGained });
     }
     if (!isObj(o.owned)) return bad('Coleção inválida.');
     s.owned = {};
@@ -110,16 +110,19 @@
   function subscribe(fn) { if (typeof fn !== 'function') throw new Error('Ouvinte inválido.'); subs.add(fn); return () => { subs.delete(fn); }; }
 
   function newId() { return now().toString(36) + Math.floor(rng() * 1e9).toString(36) + S.tasks.length.toString(36); }
-  function addTask(text, days, diff) {
+  function suggest(text, days) {
+    return L.suggestDifficulty(text, days, S.tasks.filter(t => t.manual).slice(-300));
+  }
+  function addTask(text, days, diff, manual) {
     if (typeof text !== 'string') throw new Error('Texto inválido.');
     const t = text.trim();
     if (!t || t.length > 300) throw new Error('O texto deve ter de 1 a 300 caracteres.');
     if (!isInt(days, 1, 60)) throw new Error('O prazo deve ser um número inteiro de 1 a 60 dias.');
-    if (diff === undefined || diff === null) diff = L.estimateDifficulty(t);
+    if (diff === undefined || diff === null) { diff = suggest(t, days); manual = false; }
     else if (DIFFS.indexOf(diff) < 0) throw new Error('Dificuldade inválida.');
     if (S.tasks.length >= MAX_TASKS) throw new Error('Limite de tarefas atingido.');
     let id = newId(); while (S.tasks.some(x => x.id === id)) id += 'x';
-    const task = { id, text: t, days, diff, createdAt: now(), doneAt: null, xpGained: null };
+    const task = { id, text: t, days, diff, manual: manual === true, createdAt: now(), doneAt: null, xpGained: null };
     S.tasks.push(task); commit();
     return JSON.parse(JSON.stringify(task));
   }
@@ -127,7 +130,7 @@
   function setTaskDiff(id, diff) {
     if (DIFFS.indexOf(diff) < 0) throw new Error('Dificuldade inválida.');
     const t = findTask(id); if (!t) throw new Error('Tarefa não encontrada.');
-    t.diff = diff; commit();
+    t.diff = diff; t.manual = true; commit();
   }
   function deleteTask(id) {
     const i = S.tasks.findIndex(t => t.id === id); if (i < 0) throw new Error('Tarefa não encontrada.');
@@ -198,7 +201,7 @@
   }
   function reset() { S = freshState(); commit(); }
 
-  const api = { init, get, subscribe, addTask, setTaskDiff, deleteTask, completeTask, chooseLine, rename, setBg, bonus, stats, exportJSON, importJSON, reset, KEY, KEY_BAD };
+  const api = { init, get, subscribe, suggest, addTask, setTaskDiff, deleteTask, completeTask, chooseLine, rename, setBg, bonus, stats, exportJSON, importJSON, reset, KEY, KEY_BAD };
   root.QuestStore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

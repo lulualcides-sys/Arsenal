@@ -18,7 +18,7 @@
     const toast = ctx.toast || function () {};
     const sfx = ctx.sfx || root.QuestSfx || { play() {} };
     const play = n => { try { sfx.play && sfx.play(n); } catch (e) {} };
-    const state = { days: 3, diff: L.estimateDifficulty(''), manual: false, doneOpen: false, confirmId: null, busy: false };
+    const state = { days: 3, diff: 'easy', manual: false, doneOpen: false, confirmId: null, busy: false };
     let confirmTimer = null;
 
     rootEl.textContent = '';
@@ -36,7 +36,7 @@
     const chip = el('button', 'qt-chip', '', { type: 'button' });
     const add = el('button', 'qt-btn qt-add', 'Criar', { type: 'submit' });
     row.append(stepper, chip, add);
-    const hint = el('p', 'qt-hint', 'Toque na dificuldade para corrigir.');
+    const hint = el('p', 'qt-hint', 'Dificuldade errada? Toque para corrigir — o app aprende com você.');
     form.append(input, row, hint);
 
     const activeBox = el('section', 'qt-section', null, { 'aria-label': 'Missões ativas' });
@@ -56,12 +56,12 @@
       add.disabled = !!isBusy();
     }
 
+    function autoDiff() { if (!state.manual) state.diff = store.suggest ? store.suggest(input.value, state.days) : L.estimateDifficulty(input.value, state.days); }
     input.addEventListener('input', () => {
-      if (!state.manual) state.diff = L.estimateDifficulty(input.value);
-      renderForm();
+      autoDiff(); renderForm();
     });
-    minus.addEventListener('click', () => { if (state.days > 1) { state.days--; play('tap'); renderForm(); } });
-    plus.addEventListener('click', () => { if (state.days < 30) { state.days++; play('tap'); renderForm(); } });
+    minus.addEventListener('click', () => { if (state.days > 1) { state.days--; play('tap'); autoDiff(); renderForm(); } });
+    plus.addEventListener('click', () => { if (state.days < 30) { state.days++; play('tap'); autoDiff(); renderForm(); } });
     chip.addEventListener('click', () => {
       state.diff = L.ORDER[(L.ORDER.indexOf(state.diff) + 1) % 4];
       state.manual = true; play('tap'); renderForm();
@@ -72,8 +72,8 @@
       const text = input.value.trim();
       if (!text) { toast('Escreva a missão primeiro.', 'erro'); play('error'); input.focus(); return; }
       try {
-        store.addTask(text, state.days, state.diff);
-        input.value = ''; state.manual = false; state.diff = L.estimateDifficulty('');
+        store.addTask(text, state.days, state.diff, state.manual);
+        input.value = ''; state.manual = false; state.diff = 'easy';
         play('add'); toast('Missão criada!', 'ok');
       } catch (e) { play('error'); toast(e.message || 'Não foi possível criar.', 'erro'); }
       renderForm();
