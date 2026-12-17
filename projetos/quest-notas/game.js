@@ -13,17 +13,19 @@
   // Sprites animados. Preferência: PMD SpriteCollab (idle/walk/attack/hurt, tempos do AnimData.xml, como no Torre 2);
   // senão GIF idle do Black/White; senão imagem estática.
   const animCache = {};
+  // Escala por altura real da espécie (manifest.creatures.sizes = {alvo em px, altura do conteúdo}); null no tema padrão.
+  const sizeScale = file => { const z = manifest.creatures.sizes && manifest.creatures.sizes[file]; return z ? z.target / z.ch : null; };
   async function petImg(file) {
     const pmd = manifest.creatures.pmd && manifest.creatures.pmd[file];
     const meta = manifest.creatures.anim && manifest.creatures.anim[file];
-    if ((!pmd && !meta) || reduced()) return A.loadImg(cdir() + file);
+    if ((!pmd && !meta) || reduced()) { const im = await A.loadImg(cdir() + file); const z = sizeScale(file); if (z) im._scale = z; return im; }
     if (animCache[file]) return animCache[file];
     const c = document.createElement('canvas'); c._live = true;
     if (pmd) {
-      c.width = pmd.cw; c.height = pmd.ch; c._noBreath = true; c._scale = pmd.scale; c._dy = Math.round(0.2 * pmd.ch * pmd.scale);
+      c.width = pmd.cw; c.height = pmd.ch; c._noBreath = true; c._scale = sizeScale(file) || pmd.scale; c._dy = Math.round(0.2 * pmd.ch * c._scale + Math.max(0, (pmd.gap || 0) * c._scale - 14)); // voadores: no máx. 14 px acima do chão
       c._pmd = { meta: pmd, sheet: await A.loadImg(cdir() + 'pmd/' + pmd.sheet), action: 'idle', t0: performance.now(), last: '' };
     } else {
-      c.width = meta.w; c.height = meta.h;
+      c.width = meta.w; c.height = meta.h; { const z = sizeScale(file); if (z) c._scale = z; }
       c._anim = { meta, sheet: await A.loadImg(cdir() + meta.sheet), total: meta.seq.reduce((a, q) => a + q[1], 0), t0: performance.now(), last: -1 };
     }
     stepAnim(c); return (animCache[file] = c);
