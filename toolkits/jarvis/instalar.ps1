@@ -33,6 +33,11 @@ $env:OLLAMA_MAX_LOADED_MODELS = "1"
 ollama pull qwen3:8b
 ollama pull gemma3:4b
 
+# O OpenJarvis 1.0.4 abre o servidor MCP sem informar a codificacao e usa a pagina de codigo do
+# Windows (cp1252), o que estraga os acentos das respostas. O modo UTF-8 do Python corrige os dois lados.
+$env:PYTHONUTF8 = "1"
+[Environment]::SetEnvironmentVariable("PYTHONUTF8", "1", "User")
+
 Write-Host "== 3/7 Ambiente isolado e pacotes =="
 if (-not (Test-Path $VenvPython)) { uv venv -p 3.13 $Venv }
 uv pip install -p $VenvPython "OpenJarvis==1.0.4"
@@ -68,6 +73,7 @@ Write-Host "== 6/7 Diagnostico =="
 & $VenvJarvis doctor
 
 Write-Host "== 7/7 Pronto =="
+Write-Host "IMPORTANTE: feche e abra um PowerShell NOVO antes de usar (para valer o modo UTF-8 dos acentos)."
 Write-Host "Teste rapido:  $VenvJarvis ask ""que horas sao?"""
 Write-Host "Voz:           $VenvPython -m jeff_voz   (segure F9, fale 'Jeff, ...' e solte)"
 Write-Host "Roteiro de teste de 5 minutos: LEIA-ME.md"
