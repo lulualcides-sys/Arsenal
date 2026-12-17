@@ -36,3 +36,9 @@ O usuário quer um assistente tipo Jarvis no PC Windows, usado por pedido em lin
 
 ## Decisões do construtor
 Python 3.11+, pacote `mcp` (FastMCP) para o servidor, `pyautogui`/`keyboard` ou `ctypes` para teclas no Windows (escolher o mais estável no plano), Open-Meteo para clima. Entrega em `toolkits/jarvis/`. Primeira versão por texto; voz fica como passo posterior opcional.
+
+## Adendo 2026-12-17 — voz e visão (pedido do usuário)
+- **Voz:** push-to-talk por tecla global; reconhecimento local (faster-whisper na CPU, português); o nome do assistente ("Jeff", configurável) é removido do começo da frase; resposta por voz opcional (desligada por padrão). Escuta contínua com palavra de ativação: fora da v1.
+- **Visão:** ferramenta `pc_see_screen` — só sob pedido: captura a tela, lê o título da janela ativa, descreve com um modelo de visão local no Ollama (`gemma3:4b`, configurável) e devolve texto para o modelo principal opinar. Não grava a tela em disco, não envia para a nuvem, recusa se o título da janela casar com uma lista de bloqueio (banco, senha, etc.).
+- **Limite assumido:** o assistente vê um print do momento, não vídeo em movimento nem áudio. Opinião mais profunda exigiria modelo de nuvem (custo) — não incluído.
+- **Fora do escopo:** gestos com a mão/câmera.
