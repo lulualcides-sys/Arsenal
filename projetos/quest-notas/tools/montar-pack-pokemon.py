@@ -128,17 +128,18 @@ for l in lines:
         sheets = {n: Image.open(f'{PMD_CACHE}/{dex:04d}/{srcf[n]}-Anim.png').convert('RGBA') for n in ('Idle', 'Walk', 'Attack', 'Hurt')}
         cw = max(meta[n]['w'] for n in sheets); ch = max(meta[n]['h'] for n in sheets)
         cols = max(min(len(meta[n]['d']), sheets[n].width // meta[n]['w']) for n in sheets)
-        out_img = Image.new('RGBA', (cw * cols, ch * len(ACT))); acts = {}
+        out_img = Image.new('RGBA', (cw * cols, ch * len(ACT))); acts = {}; rec = {}
         for r, (key, (n, row)) in enumerate(ACT.items()):
             fw, fh = meta[n]['w'], meta[n]['h']; k = min(len(meta[n]['d']), sheets[n].width // fw)
             for c in range(k):
                 fr = sheets[n].crop((c * fw, row * fh, (c + 1) * fw, (row + 1) * fh))
                 out_img.paste(fr, (c * cw + cw // 2 - fw // 2, r * ch + int(.8 * ch) - int(.8 * fh)))
             acts[key] = {'row': r, 'seq': [[c, round(meta[n]['d'][c] * 1000 / 60)] for c in range(k)]}
+            rec[key] = {'f': srcf[n], 'fw': fw, 'fh': fh, 'k': k, 'row': row}  # receita p/ montar a folha no celular (modo remoto)
         out_img.save(f'{out}/creatures/pmd/{dex}.png', optimize=True)
         sc = max(2, round(150 / meta['Idle']['h']))
         _bb = sheets['Idle'].crop((0, 0, meta['Idle']['w'], meta['Idle']['h'])).getbbox(); content_h[f] = (_bb[3] - _bb[1]) if _bb else meta['Idle']['h']; gap_px[f] = max(0, int(.8 * meta['Idle']['h']) - _bb[3]) if _bb else 0
-        pmd[f] = {'sheet': f'{dex}.png', 'cw': cw, 'ch': ch, 'scale': sc, 'gap': gap_px[f], 'actions': acts}
+        pmd[f] = {'sheet': f'{dex}.png', 'cw': cw, 'ch': ch, 'scale': sc, 'gap': gap_px[f], 'cols': cols, 'rec': rec, 'actions': acts}
         cf = f'{PMD_CACHE}/{dex:04d}/credits.txt'
         if os.path.exists(cf): credits.append(f'- #{dex:04d}: https://github.com/PMDCollab/SpriteCollab/blob/master/sprite/{dex:04d}/credits.txt')
 open(out + '/CREDITS-PMD.md', 'w').write('# Sprites animados: PMD SpriteCollab (CC BY-NC 4.0, uso não comercial, créditos dos artistas)\nhttps://github.com/PMDCollab/SpriteCollab\n\n' + '\n'.join(credits) + '\n')
@@ -203,5 +204,15 @@ for rar, lst in (('common', COMMON), ('rare', RARE), ('epic', EPIC), ('legendary
 man = {'storageKey': 'quest-notas-pokemon-v1', 'paths': {'creatures': out + '/creatures/', 'items': out + '/items/'},
        'creatures': {'lines': lines, 'egg': {'file': egg}, 'anim': anim, 'pmd': pmd, 'types': ctypes, 'sizes': sizes}, 'credits': 'Sprites animados: PMD SpriteCollab (CC BY-NC 4.0) — uso não comercial; créditos em github.com/PMDCollab/SpriteCollab', 'items': items, 'backgrounds': json.load(open('assets/manifest.json'))['backgrounds'], 'ui': 'x'}
 json.dump(man, open(out + '/manifest.json', 'w'), ensure_ascii=False)
+# ---- manifesto REMOTO (só metadados, nenhuma imagem): o celular baixa os sprites dos repositórios originais ----
+import copy
+rm = copy.deepcopy(man)
+rm['paths'] = {'creatures': 'assets-remoto/creatures/', 'items': 'assets-remoto/items/'}
+rm['creatures']['anim'] = {}
+rm['remote'] = {'pokeapi': 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/', 'pmd': 'https://raw.githubusercontent.com/PMDCollab/SpriteCollab/master/sprite/'}
+rm['credits'] = 'Sprites: PMD SpriteCollab (CC BY-NC 4.0, créditos em github.com/PMDCollab/SpriteCollab) e PokeAPI/sprites. Pokémon © Nintendo/Game Freak/Creatures. Uso pessoal, não comercial; as imagens são baixadas direto dos repositórios originais.'
+os.makedirs('site-remoto', exist_ok=True)
+json.dump(rm, open('site-remoto/manifest.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+print('site-remoto/manifest.json', os.path.getsize('site-remoto/manifest.json') // 1024, 'KB')
 from collections import Counter
 print(len(lines), 'linhas;', len(items), 'itens', dict(Counter(i['rarity'] for i in items)))

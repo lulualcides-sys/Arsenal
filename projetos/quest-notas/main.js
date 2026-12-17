@@ -70,6 +70,7 @@
     if (!res.ok) throw new Error('manifest ' + res.status);
     var manifest = await res.json();
     window.QuestPaths = manifest.paths || {};
+    if (manifest.remote && window.QuestRemote) window.QuestRemote.init(manifest);
     var store = QuestStore;
     store.init(manifest);
     await QuestGame.init({ canvas: $('stage'), manifest: manifest, store: store });

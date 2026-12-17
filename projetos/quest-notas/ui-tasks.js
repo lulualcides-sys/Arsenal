@@ -89,6 +89,17 @@
       return { txt: r + (r === 1 ? ' dia' : ' dias'), late: false };
     }
 
+    /** Lembrete: .ics com alarme às 9h do dia do prazo — o app do calendário do celular é quem notifica (PWA não notifica fechado). */
+    function downloadIcs(t) {
+      const p2 = n => String(n).padStart(2, '0'), due = new Date(t.createdAt + t.days * DAY); due.setHours(9, 0, 0, 0);
+      const fmt = d => d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + 'T' + p2(d.getHours()) + p2(d.getMinutes()) + '00';
+      const end = new Date(due.getTime() + 30 * 60000), esc = s => String(s).replace(/[\\;,]/g, m => '\\' + m).replace(/\r?\n/g, ' ');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Quest Notas//PT', 'BEGIN:VEVENT', 'UID:' + t.id + '@quest-notas', 'DTSTAMP:' + fmt(new Date()),
+        'DTSTART:' + fmt(due), 'DTEND:' + fmt(end), 'SUMMARY:' + esc('Quest: ' + t.text), 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + esc(t.text), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'lembrete-quest.ics';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+
     function taskCard(t, now, bonus) {
       const busy = isBusy();
       const li = el('li', 'qt-card');
@@ -126,7 +137,9 @@
           renderLists();
         }
       });
-      li.append(ok, body, del);
+      const bell = el('button', 'qt-btn qt-del qt-bell', '🔔', { type: 'button', 'aria-label': 'Lembrete no calendário: ' + t.text, title: 'Criar lembrete no calendário' });
+      bell.addEventListener('click', () => { try { downloadIcs(t); toast('Abra o arquivo para salvar no seu calendário (alerta às 9h do prazo).'); } catch (e) { toast('Não foi possível criar o lembrete.', 'erro'); } });
+      li.append(ok, body, bell, del);
       return li;
     }
 

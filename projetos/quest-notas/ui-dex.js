@@ -12,7 +12,7 @@
   function pmdThumb(manifest, file, box) {
     const pmd = manifest.creatures.pmd && manifest.creatures.pmd[file]; if (!pmd) return null;
     const c = document.createElement('canvas'); c.className = 'qd-thumb'; c.width = 1; c.height = 1;
-    loadSheet(src('pmd/' + pmd.sheet)).then(im => {
+    const go = () => loadSheet(src('pmd/' + (root.QuestRemote ? root.QuestRemote.thumbPath(pmd.sheet) : pmd.sheet))).then(im => {
       const a = pmd.actions.idle, col = a.seq[0][0], t = document.createElement('canvas'); t.width = pmd.cw; t.height = pmd.ch;
       const g = t.getContext('2d'); g.drawImage(im, col * pmd.cw, a.row * pmd.ch, pmd.cw, pmd.ch, 0, 0, pmd.cw, pmd.ch);
       const d = g.getImageData(0, 0, pmd.cw, pmd.ch).data; let x0 = pmd.cw, y0 = pmd.ch, x1 = -1, y1 = -1;
@@ -20,6 +20,7 @@
       if (x1 < 0) return; const w = x1 - x0 + 1, h = y1 - y0 + 1; c.width = w; c.height = h; c.getContext('2d').drawImage(t, x0, y0, w, h, 0, 0, w, h);
       const k = Math.max(1, Math.min(Math.floor(box / w), Math.floor(box / h))); c.style.width = w * k + 'px'; c.style.height = h * k + 'px';
     }).catch(() => {});
+    if (root.IntersectionObserver) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); go(); } }, { rootMargin: '200px' }); io.observe(c); } else go();
     return c;
   }
   UI.pmdThumb = pmdThumb;
