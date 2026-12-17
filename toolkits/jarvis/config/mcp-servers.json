@@ -1,7 +1,0 @@
-[
-  {
-    "name": "jarvis-pc",
-    "command": "<venv>\\Scripts\\python.exe",
-    "args": ["-m", "jarvis_pc"]
-  }
-]

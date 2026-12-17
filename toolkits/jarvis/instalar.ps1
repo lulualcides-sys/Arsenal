@@ -1,5 +1,6 @@
 # Instalador do Jarvis (OpenJarvis 1.0.4 + extensoes jarvis-pc) para Windows.
 # Uso (PowerShell, na pasta toolkits\jarvis):  .\instalar.ps1
+# Pode rodar de novo sem problema: o que ja foi baixado/instalado e reaproveitado.
 # Texto sem acentos de proposito: o Windows PowerShell 5.1 le arquivos sem BOM como ANSI.
 # Este script NUNCA usa os comandos de mineracao do OpenJarvis e NAO conecta Gmail/Drive.
 
@@ -33,61 +34,40 @@ ollama pull qwen3:8b
 ollama pull gemma3:4b
 
 Write-Host "== 3/7 Ambiente isolado e pacotes =="
-uv venv -p 3.13 $Venv
+if (-not (Test-Path $VenvPython)) { uv venv -p 3.13 $Venv }
 uv pip install -p $VenvPython "OpenJarvis==1.0.4"
 uv pip install -p $VenvPython -e $Here
 
 Write-Host "== 4/7 Configuracao do OpenJarvis =="
 $ConfigDir = $env:OPENJARVIS_HOME
 if (-not $ConfigDir) { $ConfigDir = Join-Path $env:USERPROFILE ".openjarvis" }
+New-Item -ItemType Directory -Force -Path $ConfigDir | Out-Null
 $ConfigPath = Join-Path $ConfigDir "config.toml"
 if (Test-Path $ConfigPath) {
     $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
     Copy-Item $ConfigPath "$ConfigPath.bak-$stamp"
     Write-Host "Backup da configuracao antiga: $ConfigPath.bak-$stamp"
 }
-& $VenvJarvis init --preset chat-simple --force
 
 Write-Host "== 5/7 Ligando o servidor MCP jarvis-pc =="
+# O OpenJarvis 1.0.4 so aceita o JSON dos servidores MCP escrito dentro do config.toml.
 $server = [ordered]@{
     name    = "jarvis-pc"
     command = $VenvPython
     args    = @("-m", "jarvis_pc")
 }
-# UTF-8 SEM BOM: o BOM que o PowerShell 5.1 grava com -Encoding UTF8 pode quebrar o parser de TOML/JSON.
+$serversJson = ConvertTo-Json -InputObject @($server) -Depth 4 -Compress
+$template = Get-Content -Path (Join-Path $Here "config\config.toml") -Raw -Encoding UTF8
+$config = $template.Replace("__SERVERS_JSON__", $serversJson)
+# UTF-8 SEM BOM: o BOM do PowerShell 5.1 pode quebrar o parser de TOML.
 $NoBom = New-Object System.Text.UTF8Encoding($false)
-$json = ConvertTo-Json -InputObject @($server) -Depth 4
-[System.IO.File]::WriteAllText((Join-Path $ConfigDir "mcp-servers.json"), $json, $NoBom)
-
-# Garante: [tools.mcp] com enabled = true e servers = "mcp-servers.json" (sem chave duplicada).
-$lines = Get-Content -Path $ConfigPath -Encoding UTF8
-$out = New-Object System.Collections.Generic.List[string]
-$inMcp = $false
-$found = $false
-foreach ($line in $lines) {
-    if ($line -match '^\s*\[tools\.mcp\]\s*$') {
-        $inMcp = $true
-        $found = $true
-        $out.Add($line)
-        $out.Add('servers = "mcp-servers.json"')
-        continue
-    }
-    if ($line -match '^\s*\[') { $inMcp = $false }
-    if ($inMcp -and $line -match '^\s*servers\s*=') { continue }
-    $out.Add($line)
-}
-if (-not $found) {
-    $out.Add("")
-    $out.Add("[tools.mcp]")
-    $out.Add("enabled = true")
-    $out.Add('servers = "mcp-servers.json"')
-}
-[System.IO.File]::WriteAllLines($ConfigPath, $out.ToArray(), $NoBom)
+[System.IO.File]::WriteAllText($ConfigPath, $config, $NoBom)
+Write-Host "Configuracao gravada em $ConfigPath"
 
 Write-Host "== 6/7 Diagnostico =="
 & $VenvJarvis doctor
 
 Write-Host "== 7/7 Pronto =="
-Write-Host "Teste rapido:  $VenvJarvis ask --agent native_react ""que horas sao?"""
+Write-Host "Teste rapido:  $VenvJarvis ask ""que horas sao?"""
 Write-Host "Voz:           $VenvPython -m jeff_voz   (segure F9, fale 'Jeff, ...' e solte)"
 Write-Host "Roteiro de teste de 5 minutos: LEIA-ME.md"

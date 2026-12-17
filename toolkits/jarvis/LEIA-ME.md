@@ -24,7 +24,7 @@ No PowerShell, dentro de `toolkits\jarvis`:
 .\instalar.ps1
 ```
 
-Ele instala `uv` e Ollama (via winget, se faltar), baixa `qwen3:8b` e `gemma3:4b`, cria o ambiente isolado `.venv-jarvis`, instala `OpenJarvis==1.0.4` e este kit, faz **backup** da sua `config.toml` atual, configura o preset `chat-simple` e liga o servidor MCP. Não conecta Gmail/Drive e nunca usa `jarvis mine`/`pearl` (mineração).
+Ele instala `uv` e Ollama (via winget, se faltar), baixa `qwen3:8b` e `gemma3:4b`, cria o ambiente isolado `.venv-jarvis`, instala `OpenJarvis==1.0.4` e este kit, faz **backup** da sua `config.toml` atual, grava uma `config.toml` nova (modelo `qwen3:8b`, agente `native_react`) e liga o servidor MCP. Pode rodar de novo sem problema. Não conecta Gmail/Drive e nunca usa `jarvis mine`/`pearl` (mineração).
 
 Editar nome, cidade, apps e sites permitidos: `jarvis_pc\config.py`.
 

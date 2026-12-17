@@ -1,0 +1,21 @@
+# Configuracao do OpenJarvis para o Jeff (instalar.ps1 copia para ~/.openjarvis/config.toml).
+# O pacote OpenJarvis 1.0.4 nao traz presets e so aceita o JSON dos servidores MCP escrito aqui
+# dentro (caminho de arquivo nao funciona nessa versao). O instalador troca __SERVERS_JSON__.
+
+[engine]
+default = "ollama"
+
+[intelligence]
+default_model = "qwen3:8b"
+
+[agent]
+# Agente que usa ferramentas. Se o modelo de 8B nao chamar as ferramentas, trocar por "orchestrator".
+default_agent = "native_react"
+
+[tools.mcp]
+enabled = true
+servers = '''__SERVERS_JSON__'''
+
+[server]
+host = "127.0.0.1"
+port = 8000
