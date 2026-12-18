@@ -165,3 +165,6 @@
 [submodule "fontes/ferramentas/netrunner-hud"]
 	path = fontes/ferramentas/netrunner-hud
 	url = https://github.com/matheussliver/NETRUNNER-HUD.git
+[submodule "fontes/ferramentas/freefall"]
+	path = fontes/ferramentas/freefall
+	url = https://github.com/walidboulanouar/freefall.git

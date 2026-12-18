@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## Freefall — agente de voz e tela que clica por você (18/12/2026)
+
+**[Ficha, cautelas e piloto proposto](ferramentas/FREEFALL-AGENTE-VOZ-TELA-2026-12-18.md)** — [origem oficial walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) (MIT), a alternativa open source ao Skydive da OpenAI. **Código vinculado como submódulo** em [fontes/ferramentas/freefall](fontes/ferramentas/freefall) (commit `67d3757`, v0.3.0). Você fala, ele vê a tela e clica/digita; funciona com Ollama ou modelos de nuvem. **macOS é o suporte principal; Windows e Linux estão em prévia.** **Apenas adicionado, nada instalado nem executado.** Cautelas: com modelo de nuvem a tela inteira vai ao provedor; controle de mouse/teclado exige cuidado (injeção de prompt); projeto com dias de vida, números de popularidade não verificados.
+
 ## Jarvis no PC — OpenJarvis + controle do Windows, visão de tela e voz (17/12/2026)
 
 **[Kit `toolkits/jarvis`: instalador, servidor MCP e roteiro de teste](toolkits/jarvis/LEIA-ME.md)** — mantém o OpenJarvis 1.0.4 intacto (Ollama local) e acrescenta clima de Mongaguá, trocar aba/janela, abrir apps, volume/mídia, **ver a tela sob pedido** (`gemma3:4b`) e voz por tecla ("Jeff, ..."). **Testes automatizados passam em Linux; nada foi instalado nem testado no PC do usuário** — o roteiro de 5 minutos no `LEIA-ME.md` é quem comprova. Design e plano em `docs/superpowers/`.
