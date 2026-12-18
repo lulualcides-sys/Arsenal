@@ -171,3 +171,6 @@
 [submodule "fontes/ferramentas/openultron"]
 	path = fontes/ferramentas/openultron
 	url = https://github.com/codeWithNitish01/OpenUltron.git
+[submodule "fontes/ferramentas/sculta"]
+	path = fontes/ferramentas/sculta
+	url = https://github.com/wrong-nebula/sculta.git

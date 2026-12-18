@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## Sculta — modelagem 3D em Rust para agentes de IA (18/12/2026)
+
+**[Ficha, cautelas e piloto proposto](ferramentas/SCULTA-MODELAGEM-3D-PARA-AGENTES-2026-12-18.md)** — [origem oficial wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) (**GPL-3.0-or-later**), motor de modelagem 3D headless (CLI, WASM e servidor MCP) que exporta `.glb`, PNG e SVG. **Código vinculado como submódulo** em [fontes/ferramentas/sculta](fontes/ferramentas/sculta) (commit `bdf8553`, v0.4.8-dev). **Apenas adicionado, nada instalado nem executado.** Cautelas: GPL é copyleft (não embutir em jogo/app nosso sem revisar); números de desempenho vs. Blender são do próprio projeto; escopo é peças tipo CAD; prioridade baixa enquanto os jogos forem 2D.
+
 ## Open Ultron — assistente de voz e "Pilot" que controla o PC, para Windows (18/12/2026)
 
 **[Ficha, cautelas e piloto proposto](ferramentas/OPENULTRON-ASSISTENTE-VOZ-PILOT-WINDOWS-2026-12-18.md)** — [origem oficial codeWithNitish01/OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0), fork do OpenJarvis feito para **Windows 10/11**: palavra de ativação "Ultron", respostas faladas, ver a tela e **modo Pilot** que clica e digita por voz. **Código vinculado como submódulo** em [fontes/ferramentas/openultron](fontes/ferramentas/openultron) (commit `997ff41`). **Apenas adicionado, nada instalado nem executado.** Cautelas: projeto de dias de vida e de um autor; a avaliação de segurança é do próprio autor; por padrão o texto dos pedidos vai a modelos gratuitos de nuvem; herdou `ultron mine`/`ultron pearl` (mineração) do OpenJarvis, **não executar**.
