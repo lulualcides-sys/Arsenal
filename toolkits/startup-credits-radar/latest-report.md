@@ -1,12 +1,12 @@
 # Radar de créditos — última execução
 
-Verificado em UTC: 2026-12-17T17:13:49.827619+00:00
+Verificado em UTC: 2026-12-18T16:47:38.439152+00:00
 
 O monitor detecta alterações em páginas públicas. **Não confirma créditos, elegibilidade, valores ou prazos; exige revisão manual.**
 
 ## Alterações para verificar
-- **Possível alteração (revisão manual):** [AWS Free Tier](https://aws.amazon.com/free/free-tier-faqs/)
 - **Possível alteração (revisão manual):** [Azure Free Account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account)
+- **Possível alteração (revisão manual):** [Cloudflare Workers Free](https://developers.cloudflare.com/workers/platform/limits/)
 
 ## Fontes
 | Programa | Status de acesso | URL |
