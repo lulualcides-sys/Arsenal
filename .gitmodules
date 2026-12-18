@@ -168,3 +168,6 @@
 [submodule "fontes/ferramentas/freefall"]
 	path = fontes/ferramentas/freefall
 	url = https://github.com/walidboulanouar/freefall.git
+[submodule "fontes/ferramentas/openultron"]
+	path = fontes/ferramentas/openultron
+	url = https://github.com/codeWithNitish01/OpenUltron.git

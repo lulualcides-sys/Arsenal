@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## Open Ultron — assistente de voz e "Pilot" que controla o PC, para Windows (18/12/2026)
+
+**[Ficha, cautelas e piloto proposto](ferramentas/OPENULTRON-ASSISTENTE-VOZ-PILOT-WINDOWS-2026-12-18.md)** — [origem oficial codeWithNitish01/OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0), fork do OpenJarvis feito para **Windows 10/11**: palavra de ativação "Ultron", respostas faladas, ver a tela e **modo Pilot** que clica e digita por voz. **Código vinculado como submódulo** em [fontes/ferramentas/openultron](fontes/ferramentas/openultron) (commit `997ff41`). **Apenas adicionado, nada instalado nem executado.** Cautelas: projeto de dias de vida e de um autor; a avaliação de segurança é do próprio autor; por padrão o texto dos pedidos vai a modelos gratuitos de nuvem; herdou `ultron mine`/`ultron pearl` (mineração) do OpenJarvis, **não executar**.
+
 ## Freefall — agente de voz e tela que clica por você (18/12/2026)
 
 **[Ficha, cautelas e piloto proposto](ferramentas/FREEFALL-AGENTE-VOZ-TELA-2026-12-18.md)** — [origem oficial walidboulanouar/freefall](https://github.com/walidboulanouar/freefall) (MIT), a alternativa open source ao Skydive da OpenAI. **Código vinculado como submódulo** em [fontes/ferramentas/freefall](fontes/ferramentas/freefall) (commit `67d3757`, v0.3.0). Você fala, ele vê a tela e clica/digita; funciona com Ollama ou modelos de nuvem. **macOS é o suporte principal; Windows e Linux estão em prévia.** **Apenas adicionado, nada instalado nem executado.** Cautelas: com modelo de nuvem a tela inteira vai ao provedor; controle de mouse/teclado exige cuidado (injeção de prompt); projeto com dias de vida, números de popularidade não verificados.
