@@ -1,6 +1,6 @@
 # Radar de créditos — última execução
 
-Verificado em UTC: 2026-12-19T15:55:37.047245+00:00
+Verificado em UTC: 2026-12-20T16:10:55.993214+00:00
 
 O monitor detecta alterações em páginas públicas. **Não confirma créditos, elegibilidade, valores ou prazos; exige revisão manual.**
 
