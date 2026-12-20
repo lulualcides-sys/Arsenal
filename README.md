@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## ECC — Everything Claude Code: agentes, skills, hooks e regras (20/12/2026)
+
+**[Ficha, cautelas e piloto proposto](ferramentas/ECC-EVERYTHING-CLAUDE-CODE-2026-12-20.md)** — [origem oficial affaan-m/everything-claude-code](https://github.com/affaan-m/everything-claude-code) (MIT, v2.2.3): 72 agentes, 329 skills, 99 comandos, 23 regras e 30 hooks para Claude Code (também Codex, Cursor e OpenCode), com instalador `install.ps1` para Windows. **Código vinculado como submódulo** em [fontes/ferramentas/everything-claude-code](fontes/ferramentas/everything-claude-code) (commit `8dd0208`). **Apenas adicionado, nada instalado.** Cautelas: **não instalar tudo** (contexto e tokens; os hooks rodam código a cada ação); fazer backup de `~/.claude`; só li uma amostra dos hooks; popularidade não verificada; usar só o repositório do autor.
+
 ## Sculta — modelagem 3D em Rust para agentes de IA (18/12/2026)
 
 **[Ficha, cautelas e piloto proposto](ferramentas/SCULTA-MODELAGEM-3D-PARA-AGENTES-2026-12-18.md)** — [origem oficial wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) (**GPL-3.0-or-later**), motor de modelagem 3D headless (CLI, WASM e servidor MCP) que exporta `.glb`, PNG e SVG. **Código vinculado como submódulo** em [fontes/ferramentas/sculta](fontes/ferramentas/sculta) (commit `bdf8553`, v0.4.8-dev). **Apenas adicionado, nada instalado nem executado.** Cautelas: GPL é copyleft (não embutir em jogo/app nosso sem revisar); números de desempenho vs. Blender são do próprio projeto; escopo é peças tipo CAD; prioridade baixa enquanto os jogos forem 2D.

@@ -174,3 +174,6 @@
 [submodule "fontes/ferramentas/sculta"]
 	path = fontes/ferramentas/sculta
 	url = https://github.com/wrong-nebula/sculta.git
+[submodule "fontes/ferramentas/everything-claude-code"]
+	path = fontes/ferramentas/everything-claude-code
+	url = https://github.com/affaan-m/everything-claude-code.git
