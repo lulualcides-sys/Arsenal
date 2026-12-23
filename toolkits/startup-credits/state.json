@@ -1,6 +1,6 @@
 {
   "aws-activate": {
-    "sha256": "e456edeb2a4c7171ad99748fffde51037829e2b679a83f51ee5cdc36776ed0cb",
+    "sha256": "618bbbb87dc2ac608b1d3d56bdcf626c978a99848b572863d52f83d6045cf668",
     "samples": [
       "$200,000+ USD in AWS Credits",
       "(Available to eligible startups without current Activate Credits)",
@@ -13,25 +13,32 @@
       "AWS Activate Credits – Up to $200K for Eligible Startups",
       "AWS Credits for AI Startups",
       "AWS Promotional Credit Terms & Conditions",
+      "AWS Startup Advisor",
       "AWS offers promotional credits based on your startup's funding stage. Apply for the tier that matches your stage. Eligibility for AWS Activate: Pre-series B, founded in the last 10 years, AWS Account on Paid Tier Plan, and either new to Act",
       "Activate Founders",
       "Apply directly if you’re bootstrapped or self-funded",
       "Apply for Kiro Startup Credits",
       "Applying for AWS Activate Credits: A step-by-step guide",
+      "Best practices and funding support to guide large-scale migrations",
       "Build AI, move your infrastructure, and ship faster with promotional credits",
       "Build and validate your AWS cloud skills and technical expertise",
       "Built for startups from pre-seed to scale",
       "Choose your credit tier",
+      "Discover, prioritize, validate, and remediate security risks at machine speed",
       "Everything you need to know about AWS Activate Credits",
       "Everything you need to know about Activate Credits",
       "Explore AI tools for startups",
       "Explore more founder stories",
+      "Financial Services",
+      "Founders Stories",
       "From startups to enterprises, find AWS solutions scaled to your needs. Access tailored resources, pricing models, and support levels.",
+      "From the spark of an idea, to your first customer, to IPO and beyond, let AWS help you build and grow your startup",
       "Here's what you need to know to apply for Activate Credits:",
       "How today’s startups build for tomorrow",
       "Move from prototype to production faster. Apply for up to $200,000 in AWS Activate Credits, with additional credits available for AI startups ready to scale.",
       "See what founders are building with AWS Activate Credits",
       "Self-funded? Apply for Activate Founders. Backed by a VC or accelerator? Check if they're an Activate Provider and use their Org ID to apply for the Activate Portfolio.",
+      "Startup Resources",
       "Tell us about your startup",
       "Thousands of venture capital firms, accelerators, and startup-enabling organizations are part of the AWS network of Activate Providers. Andreessen Horowitz, Brex, Carta, Greylock Partners, Sequoia, and Y Combinator are just a few examples.",
       "Turn prompts into working code, structured designs, and implementation tasks with an agentic development environment built on frontier models. Start with Kiro Startup Credits, then grow into Activate Credits.",
@@ -41,7 +48,7 @@
       "We'll ask a few details about your product, funding stage, and company profile to confirm eligibility.",
       "Whether you're building an AI-native product with Amazon Bedrock or using Kiro to accelerate development, promotional credits help you get from idea to launch. Start building on day one."
     ],
-    "checked_utc": "2026-12-22T17:45:03.077005+00:00",
+    "checked_utc": "2026-12-23T17:38:49.721330+00:00",
     "url": "https://aws.amazon.com/startups/credits/"
   },
   "google-start": {
@@ -103,7 +110,7 @@
       "domain, to ensure the account receiving credits is the same as the company applying. Please check to ensure you are using the right email address and billing account before you submit your application.",
       "where you can review your past and current credits. Program qualifications change annually, and enrollment in a previous year does not guarantee re-enrollment or eligibility for the current year."
     ],
-    "checked_utc": "2026-12-22T17:45:03.077005+00:00",
+    "checked_utc": "2026-12-23T17:38:49.721330+00:00",
     "url": "https://cloud.google.com/startup/pre-funded"
   },
   "cloudflare-startups": {
@@ -167,7 +174,7 @@
       "up to $2,500 for R2 and $2,500 for PlanetScale.",
       "up to $5,000 for R2 and $10,000 for PlanetScale."
     ],
-    "checked_utc": "2026-12-22T17:45:03.077005+00:00",
+    "checked_utc": "2026-12-23T17:38:49.721330+00:00",
     "url": "https://www.cloudflare.com/startups/"
   },
   "microsoft-startups": {
@@ -193,7 +200,7 @@
       "What is Microsoft for Startups? | Microsoft Learn",
       "startups.microsoft.com"
     ],
-    "checked_utc": "2026-12-22T17:45:03.077005+00:00",
+    "checked_utc": "2026-12-23T17:38:49.721330+00:00",
     "url": "https://learn.microsoft.com/en-us/startups/microsoft-for-startups/overview"
   }
 }
