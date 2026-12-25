@@ -1,5 +1,9 @@
 # ARSENAL — Biblioteca de código, ferramentas e pesquisas
 
+## DeepSeek Harness — runtime de agentes de código em plugins (25/12/2026)
+
+**[Ficha, cautelas e piloto proposto](ferramentas/DEEPSEEK-HARNESS-RUNTIME-AGENTE-2026-12-25.md)** — [origem oficial deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) (MIT, 0.4.0-alpha.1): runtime em que modelo, ferramentas, sessões, sandbox e laço do agente são plugins, com UI web, CLI, desktop e SDK. **Código vinculado como submódulo** em [fontes/ferramentas/deepseek-harness](fontes/ferramentas/deepseek-harness) (commit `e018ed8`). **Apenas adicionado, nada instalado.** Cautelas: o próprio projeto diz que **não foi auditado** e executa código gerado pelo modelo (usar só em VM ou contêiner); há **telemetria OTel e ID anônimo** cujo padrão e opt-out não confirmei; API paga; alpha instável.
+
 ## ECC — Everything Claude Code: agentes, skills, hooks e regras (20/12/2026)
 
 **[Ficha, cautelas e piloto proposto](ferramentas/ECC-EVERYTHING-CLAUDE-CODE-2026-12-20.md)** — [origem oficial affaan-m/everything-claude-code](https://github.com/affaan-m/everything-claude-code) (MIT, v2.2.3): 72 agentes, 329 skills, 99 comandos, 23 regras e 30 hooks para Claude Code (também Codex, Cursor e OpenCode), com instalador `install.ps1` para Windows. **Código vinculado como submódulo** em [fontes/ferramentas/everything-claude-code](fontes/ferramentas/everything-claude-code) (commit `8dd0208`). **Apenas adicionado, nada instalado.** Cautelas: **não instalar tudo** (contexto e tokens; os hooks rodam código a cada ação); fazer backup de `~/.claude`; só li uma amostra dos hooks; popularidade não verificada; usar só o repositório do autor.

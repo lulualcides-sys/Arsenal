@@ -177,3 +177,6 @@
 [submodule "fontes/ferramentas/everything-claude-code"]
 	path = fontes/ferramentas/everything-claude-code
 	url = https://github.com/affaan-m/everything-claude-code.git
+[submodule "fontes/ferramentas/deepseek-harness"]
+	path = fontes/ferramentas/deepseek-harness
+	url = https://github.com/deepseek-ai/deepseek-harness.git
