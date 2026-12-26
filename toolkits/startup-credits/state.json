@@ -48,7 +48,7 @@
       "We'll ask a few details about your product, funding stage, and company profile to confirm eligibility.",
       "Whether you're building an AI-native product with Amazon Bedrock or using Kiro to accelerate development, promotional credits help you get from idea to launch. Start building on day one."
     ],
-    "checked_utc": "2026-12-25T17:25:19.859599+00:00",
+    "checked_utc": "2026-12-26T16:41:56.915633+00:00",
     "url": "https://aws.amazon.com/startups/credits/"
   },
   "google-start": {
@@ -110,7 +110,7 @@
       "domain, to ensure the account receiving credits is the same as the company applying. Please check to ensure you are using the right email address and billing account before you submit your application.",
       "where you can review your past and current credits. Program qualifications change annually, and enrollment in a previous year does not guarantee re-enrollment or eligibility for the current year."
     ],
-    "checked_utc": "2026-12-25T17:25:19.859599+00:00",
+    "checked_utc": "2026-12-26T16:41:56.915633+00:00",
     "url": "https://cloud.google.com/startup/pre-funded"
   },
   "cloudflare-startups": {
@@ -174,7 +174,7 @@
       "up to $2,500 for R2 and $2,500 for PlanetScale.",
       "up to $5,000 for R2 and $10,000 for PlanetScale."
     ],
-    "checked_utc": "2026-12-25T17:25:19.859599+00:00",
+    "checked_utc": "2026-12-26T16:41:56.915633+00:00",
     "url": "https://www.cloudflare.com/startups/"
   },
   "microsoft-startups": {
@@ -200,7 +200,7 @@
       "What is Microsoft for Startups? | Microsoft Learn",
       "startups.microsoft.com"
     ],
-    "checked_utc": "2026-12-25T17:25:19.859599+00:00",
+    "checked_utc": "2026-12-26T16:41:56.915633+00:00",
     "url": "https://learn.microsoft.com/en-us/startups/microsoft-for-startups/overview"
   }
 }
