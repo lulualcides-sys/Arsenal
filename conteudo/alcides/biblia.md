@@ -1,7 +1,8 @@
 # Alcides — bíblia da série
 
 ## Quem é (não muda nunca)
-22 anos, pele morena, cabelo preto curto e cacheado, degradê baixo, cicatriz na sobrancelha esquerda, moletom mostarda, jeans escuro, tênis branco.
+Protagonista de **todas** as histórias. Desenho 3D de animação (nunca realista), inspirado no próprio criador: cabelo raspado curto com degradê, sobrancelhas marcadas, bigode e cavanhaque, moletom mostarda, jeans escuro, tênis branco.
+Fotos de referência do criador ficam fora deste repositório, que é público.
 Personalidade: medroso, mas é quem levanta quando ninguém levanta.
 Bordão do fim de cada parte: "Eu só queria chegar em casa."
 Fio que liga tudo: Alcides enxerga o que não é gente, e eles confiam nele. Ninguém sabe por quê.
@@ -19,7 +20,7 @@ Comece pelo arco de 3 partes e olhe a retenção antes de escrever 10.
 ## O Motorista, parte 1 — planos (imagem primeiro, depois imagem para vídeo)
 Bloco fixo (colar no início de todo prompt):
 
-    Stylized 3D animated movie still, vertical 9:16, cinematic blue night lighting, warm bus lamps, detailed textures. Alcides: young Brazilian man, 22, warm brown skin, short black curly hair with low fade, small scar through left eyebrow, mustard-yellow hoodie, dark jeans, white sneakers. No text.
+    Stylized 3D animated movie still, vertical 9:16, cinematic blue night lighting, warm bus lamps, detailed textures. Alcides: 3d cartoon animation character, young man, very short black buzz cut with fade, thick eyebrows, black mustache and small goatee, mustard-yellow hoodie, dark jeans, white sneakers. Not photorealistic. No text.
 
 | # | Completar o prompt com | Movimento (imagem para vídeo) |
 |---|---|---|
