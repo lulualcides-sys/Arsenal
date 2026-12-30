@@ -16,8 +16,8 @@ def caderno():  # regras escritas com texto real, sem letras inventadas
     d.line((140, 140, 140, 1205), fill=(205, 90, 90), width=3)
     for x in range(100, 690, 46): d.ellipse((x, 148, x + 20, 168), fill=(22, 26, 40))
     f1, f2 = ImageFont.truetype(FONTE, 96), ImageFont.truetype(FONTE, 46)
-    d.text((384, 250), "REGRAS", font=f1, fill=(170, 25, 25), anchor="mm")
-    for y, t in ((440, "1. Não olhar no\nretrovisor."), (640, "2. Não descer antes\nda sua vez."), (840, "3. Se ele perguntar:\n\"Tá uma delícia,\nSeu Nivaldo.\"")):
+    d.text((384, 225), "REGRAS", font=f1, fill=(170, 25, 25), anchor="mm")
+    for y, t in ((350, "1. Não olhar no\nretrovisor."), (510, "2. Não descer antes\nda sua vez."), (670, "3. Se ele perguntar:\n\"Tá uma delícia,\nSeu Nivaldo.\"")):
         d.multiline_text((170, y), t, font=f2, fill=(30, 35, 70), spacing=20)
     im.rotate(r.uniform(-2.5, -1.5), resample=Image.BICUBIC, fillcolor=(22, 26, 40)).save(img / "c05.png")
 caderno()
@@ -26,21 +26,23 @@ caderno()
 ROTEIRO = [
  ("c01", ["O motorista do meu ônibus", "não é gente."]), ("c06", ["E todo mundo sabe."]),
  ("c02", ["Ele só não pode descobrir", "que a gente sabe."]),
- ("c03", ["Ele diz que se chama", "Seu Nivaldo.", "Dirige de costas."]), ("c01", ["E pisca de baixo pra cima."]),
+ ("c03", ["Ele diz que se chama", "Seu Nivaldo.", "Ele dirige de costas."]), ("c01", ["E pisca de baixo pra cima."]),
  ("c04", ["No farol, ele conta", "os passageiros com a língua."]),
  ("c05", ["A gente tem regras.", "Não olhar no retrovisor.", "Não descer antes da sua vez.", "E se ele perguntar", "se a viagem tá boa..."]),
  ("c06", ["Tá uma delícia, Seu Nivaldo."]),
  ("c07", ["Ano passado, uma moça", "puxou a cordinha", "e gritou que queria sair.", "Ele abriu a porta."]),
  ("c08", ["No outro dia, o banco dela", "tava forrado com o mesmo tecido", "do casaco que ela usava."]),
  ("c09", ["E quem senta na frente", "sou eu.", "Todo dia ele tira a bolsa", "do banco pra mim."]),
- ("c10", ["Terça-feira entrou um fiscal.", "E ninguém avisou.", "Ele olhou pro volante,", "olhou pras costas do Nivaldo", "e falou:", "Que porcaria é essa?"]),
+ ("c10", ["Terça-feira entrou um fiscal.", "E ninguém avisou."]),
+ ("c03", ["Ele olhou pro volante,", "olhou pras costas do Nivaldo", "e falou:"]),
+ ("c10b", ["Que porcaria é essa?"]),
  ("c11", ["O ônibus desligou."]),
 ]
 audio, legendas, cenas, t = bytearray(), [], [], 0.0
 for cena, falas in ROTEIRO:
     ini = t
     for i, f in enumerate(falas):
-        with wave.open(str(tmp / "f.wav"), "wb") as w: voz.synthesize_wav(f, w, syn_config=SynthesisConfig(length_scale=1.12))
+        with wave.open(str(tmp / "f.wav"), "wb") as w: voz.synthesize_wav(f, w, syn_config=SynthesisConfig(length_scale=1.17))
         with wave.open(str(tmp / "f.wav")) as w: rate, dados = w.getframerate(), w.readframes(w.getnframes())
         pausa = 0.55 if i == len(falas) - 1 else 0.12
         d = len(dados) / 2 / rate
@@ -57,7 +59,7 @@ PlayResY: 1920
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV
 Style: a,Inter,76,&H00FFFFFF,&H00000000,-1,1,7,2,2,90,90,430
-Style: p,Inter,120,&H0000E5FF,&H00000000,-1,1,9,3,5,60,60,60
+Style: p,Inter,120,&H0000E5FF,&H00000000,-1,1,9,3,2,60,60,430
 [Events]
 Format: Start,End,Style,Text
 """
