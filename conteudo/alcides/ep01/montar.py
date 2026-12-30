@@ -74,6 +74,12 @@ for k, (cena, d) in enumerate(cenas):
     acc += d; n = round(acc * 30) - quadro; quadro += n
     z = f"1.0+0.14*on/{n}" if k % 2 == 0 else f"1.14-0.14*on/{n}"
     out = tmp / f"p{k:02d}.mp4"
+    clipe = img / "anim" / f"{cena}.mp4"
+    if clipe.exists():  # cena animada: toca em ida e volta até completar o tempo
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(clipe), "-filter_complex",
+            "[0:v]fps=30,split[a][b];[b]reverse[r];[a][r]concat=n=2,loop=loop=-1:size=600,setpts=N/30/TB,scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920",
+            "-frames:v", str(n), "-an", "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", str(out)], check=True)
+        partes.append(f"file '{out.name}'"); continue
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(img / f"{cena}.png"), "-vf",
         f"scale=2160:3840:force_original_aspect_ratio=increase:flags=lanczos,crop=2160:3840,zoompan=z='{z}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={n}:s=1080x1920:fps=30",
         "-frames:v", str(n), "-c:v", "libx264", "-crf", "17", "-pix_fmt", "yuv420p", str(out)], check=True)
