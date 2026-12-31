@@ -117,6 +117,24 @@ if os.environ.get('MUSICA')=='alegre':
             nota(q,mel[k%16],.5,.032)
             if k%2==0: nota(q,baixo[(k//4)%4],.45,.055,9)
         k+=1; q+=.27
+if os.environ.get('DANCA'):
+    # baile na ultima cena: bumbo, chimbal, baixo e melodia; a melodia alegre para
+    ini=cenas[-1][0]; musica[int(ini*SR):]=0
+    def poe(q,s):
+        j=int(q*SR); m=max(0,min(len(s),n-j)); musica[j:j+m]+=s[:m]
+    rng=np.random.default_rng(7); q=ini; k=0; meio=.23
+    mel=[659.3,0,784,659.3,880,0,784,0,659.3,0,587.3,659.3,523.3,0,587.3,0]
+    baixo=[130.8,130.8,174.6,196]
+    while q<fim-.25:
+        if k%2==0:
+            u=tt(.22); poe(q,np.sin(2*np.pi*(50*u+70/18*(1-np.exp(-u*18))))*np.exp(-u*12)*.2)
+            u=tt(.2); poe(q+meio,(np.sin(2*np.pi*baixo[(k//8)%4]*u)+.3*np.sin(4*np.pi*baixo[(k//8)%4]*u))*np.exp(-u*9)*.09)
+        else:
+            u=tt(.06); poe(q,rng.standard_normal(len(u))*np.exp(-u*70)*.035)
+        f=mel[k%16]
+        if f:
+            u=tt(.2); poe(q,(np.sin(2*np.pi*f*u)+.3*np.sin(6*np.pi*f*u))*np.exp(-u*10)*np.minimum(1,u*300)*.055)
+        k+=1; q+=meio
 env=np.sqrt(np.maximum(media(voz**2,1200)[:n],0)); duck=1-.55*np.clip(env*8,0,1)
 mix=np.clip(voz*1.25+(musica+sfx)*duck,-.98,.98)
 with wave.open(f'{dirr}/voz.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
