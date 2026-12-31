@@ -8,10 +8,10 @@ roteiro,dirr,marcas=sys.argv[1:4]; os.makedirs(dirr,exist_ok=True)
 linhas=[l.split('|') for l in open(roteiro) if re.match(r'\| \d',l) and len(l.split('|'))>=7]
 col=4 if 'Tempo' in open(roteiro).read() else 3
 falas=[c[col].strip() for c in linhas]
-async def falar(txt,dst):
+async def falar(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
     pal=[]
     with open(dst,'wb') as f:
-        async for ch in edge_tts.Communicate(txt,'pt-BR-AntonioNeural',boundary='WordBoundary').stream():
+        async for ch in edge_tts.Communicate(txt,voz,rate=rate,pitch=pitch,boundary='WordBoundary').stream():
             if ch['type']=='audio': f.write(ch['data'])
             elif ch['type']=='WordBoundary': pal.append((ch['offset']/1e7,(ch['offset']+ch['duration'])/1e7,ch['text']))
     return pal
@@ -56,7 +56,10 @@ def risada():
     for i in range(6): u=tt(.14); j=int(i*.2*SR); f=170-i*9; a[j:j+len(u)]+=(((u*f)%1)-.5)*np.sin(np.pi*u/.14)*.2
     return media(a,6)
 SFX=dict(boom=boom,tic=tic,coro=coro,brilho=brilho,rosnado=rosnado,arrulho=arrulho,bicada=bicada,batidas=batidas,passos=passos,vaia=vaia,fogos=fogos,rebobina=rebobina,caixa=caixaR,subida=subida,asas=asas,risada=risada)
-t=.3; cenas=[]; vozes=[]; legendas=[]
+aqui=os.path.dirname(os.path.abspath(__file__))
+dial=json.load(open(sys.argv[4])) if len(sys.argv)>4 else []
+timbre=json.load(open(os.path.join(aqui,'vozes.json'))) if dial else {}
+t=.3; cenas=[]; vozes=[]; legendas=[]; ditas=[]; ditos=[]
 for i,txt in enumerate(falas):
     pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3')); a=ler(f'{dirr}/f{i}.mp3')
     vozes.append((t,a)); fim=t+len(a)/SR
@@ -70,7 +73,13 @@ for i,txt in enumerate(falas):
         a0=t+tempos[k]; k+=len(g); a1=t+(tempos[k] if k<len(orig) else len(a)/SR)
         legendas.append((a0,a1,' '.join(g).upper()))
     extra=3.0 if 'batidas' in marcas.split(';')[i] else 0
-    cenas.append([t-.15 if i else 0,fim+.65+extra]); t=fim+.8+extra
+    ini_cena=t-.15 if i else 0
+    for j,(quem,fala) in enumerate(dial[i] if i<len(dial) else []):
+        fim+=.25; voz_,rate,pitch=timbre[quem]
+        asyncio.run(falar(fala,f'{dirr}/d{i}_{j}.mp3',voz_,rate,pitch)); b=ler(f'{dirr}/d{i}_{j}.mp3')
+        usados=np.where(np.abs(b)>.01)[0]; b=b[max(0,usados[0]-600):usados[-1]+1800]
+        vozes.append((fim,b)); dur=len(b)/SR; ditas.append([round(fim,3),round(fim+dur,3),quem]); ditos.append((fim,fim+dur,quem,fala.upper())); fim+=dur
+    cenas.append([ini_cena,fim+.65+extra]); t=fim+.8+extra
 fim=cenas[-1][1]+.6; cenas[-1][1]=fim; n=int(fim*SR)
 voz=np.zeros(n); sfx=np.zeros(n)
 for ini,a in vozes: i=int(ini*SR); voz[i:i+len(a)]+=a[:n-i]
@@ -83,9 +92,11 @@ env=np.sqrt(np.maximum(media(voz**2,1200)[:n],0)); duck=1-.55*np.clip(env*8,0,1)
 mix=np.clip(voz*1.25+(musica+sfx)*duck,-.98,.98)
 with wave.open(f'{dirr}/voz.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
 boca=[round(float(min(1,np.sqrt((voz[int(q/15*SR):int((q+1)/15*SR)]**2).mean()+1e-12)*6)),2) for q in range(int(fim*15))]
-json.dump({'t':cenas,'fim':fim,'boca':boca},open(f'{dirr}/tempos.json','w'))
+json.dump({'t':cenas,'fim':fim,'boca':boca,'falas':ditas},open(f'{dirr}/tempos.json','w'))
 def h(v): return '%d:%02d:%05.2f'%(0,int(v//60),v%60)
 ass='[Script Info]\nPlayResX: 1080\nPlayResY: 1920\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: a,DejaVu Sans Mono,78,&H00FFFFFF,&H00000000,-1,1,9,3,8,40,40,150\n[Events]\nFormat: Start,End,Style,Text\n'
+cor={'vovo':'&H00E0A0FF&','careca':'&H0070E080&','cacheada':'&H00C080FF&','cida':'&H00FFD070&','executivo':'&H00FFA060&','jeff':'&H0060D0FF&','jovem':'&H006060FF&'}
 ass+=''.join(f'Dialogue: {h(a)},{h(b)},a,{s}\n' for a,b,s in legendas)
+ass+=''.join(f'Dialogue: {h(a)},{h(b)},a,{{\\c{cor[q]}}}{s}\n' for a,b,q,s in ditos)
 open(f'{dirr}/l.ass','w').write(ass)
 print('duracao',round(fim,1),'cenas',len(cenas),'pico',round(float(np.abs(mix).max()),2))

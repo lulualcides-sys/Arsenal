@@ -53,7 +53,7 @@ alcides=function(t,k,x,y,s,o){sombra(x,y+212*s,60*s,11*s);_alc(t,k,x,y,s,o);cons
     pt(x+d*Q(13)-1,y+Q(95),'#f2c230',2,4);const sx=x+d*Q(25),sy=y+Q(204);for(let i=0;i<3;i++)sobr(sx-Q(6),sy-Q(6-i*3),sx,sy-Q(4-i*3),sx+Q(6),sy-Q(6-i*3),.35,.35,'#6c6a8c');pt(sx-Q(13),sy+Q(4),'#c42a26',Q(26),Math.max(.5,Q(1.6)));
     sobr(x+d*Q(20),y+Q(166),x+d*Q(17),y+Q(180),x+d*Q(21),y+Q(194),.4,.3,rgb(P.jeans[4]));}};
 const _fig=figurante;
-figurante=function(x,y,nome,o={}){const s=o.s??1;sombra(x,y+130*s,34*s,8*s);_fig(x,y,nome,o);const c=ELENCO[nome],w=c.corpo*s,oy=y+((c.baixo||0)-(c.alto||0)+c.ry*.98)*s,r=P[c.roupa];
+figurante=function(x,y,nome,o={}){const s=o.s??1;const f=window.FALA;if(f&&f.quem===nome){o=Object.assign({},o,{fala:f.v});y-=Math.round(f.v*3);}sombra(x,y+130*s,34*s,8*s);_fig(x,y,nome,o);const c=ELENCO[nome],w=c.corpo*s,oy=y+((c.baixo||0)-(c.alto||0)+c.ry*.98)*s,r=P[c.roupa];
   sobr(x-w*.6,oy+3*s,x,oy+9*s,x+w*.6,oy+3*s,.5,.5,rgb(r[1]));if(!c.gravata)for(let i=0;i<3;i++)pt(x-.8,oy+(16+i*9)*s,rgb(r[5]),1.6,1.6);for(const d of [-1,1])sobr(x+d*w*.7,oy+22*s,x+d*w*.5,oy+34*s,x+d*w*.72,oy+44*s,.4,.3,rgb(r[1]));};
 // acabamento: brilho nas luzes, cor e poeira no ar
 function acabamento(t){const W4=W*4,src=buf.slice();for(let y=3;y<H-3;y++)for(let x=3;x<W-3;x++){const i=y*W4+x*4;let g2=0,r2=0,b2=0;for(const o of [-12,12,-3*W4,3*W4]){const j=i+o,l=src[j]*.4+src[j+1]*.5+src[j+2]*.1;if(l>185){r2+=src[j];g2+=src[j+1];b2+=src[j+2];}}

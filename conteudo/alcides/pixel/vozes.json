@@ -1,0 +1,37 @@
+{
+ "vovo": [
+  "pt-BR-FranciscaNeural",
+  "-12%",
+  "-18Hz"
+ ],
+ "careca": [
+  "pt-BR-AntonioNeural",
+  "-6%",
+  "-32Hz"
+ ],
+ "cacheada": [
+  "pt-BR-ThalitaMultilingualNeural",
+  "+6%",
+  "+0Hz"
+ ],
+ "cida": [
+  "pt-BR-FranciscaNeural",
+  "-4%",
+  "+22Hz"
+ ],
+ "executivo": [
+  "pt-BR-AntonioNeural",
+  "+0%",
+  "-14Hz"
+ ],
+ "jeff": [
+  "pt-BR-AntonioNeural",
+  "+12%",
+  "+38Hz"
+ ],
+ "jovem": [
+  "pt-BR-ThalitaMultilingualNeural",
+  "+10%",
+  "-10Hz"
+ ]
+}
