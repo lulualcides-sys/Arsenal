@@ -17,9 +17,9 @@ const SHOTS=[
   if(k>1.6){const[a,b]=[90-9,150-2];lagrima(a,b+6,(t*.5)%1,1.6);}
   const p=(1-e);for(let i=0;i<buf.length;i+=4){buf[i]*=1-p*.95;buf[i+1]*=1-p*.95;buf[i+2]*=1-p*.95;}return[90,150,1+.28*suave(k/d)];},
 (t,k,d)=>{const resp=Math.round(Math.sin(t*5)*1.2);maeClose(t,{resp,triste:.9,blink:(k%1.9)<.16?1:0,fala:0});for(const[i,[x,y]]of olhoMae(t,resp).entries()){pt(x-6,y-7,'#ffffff',3,3);lagrima(x+(i?3:-3),y+12,suave((k-.3-i*.7)/1.6),3.4);}return[90,170,1.05+.18*suave(k/d)];},
-(t,k,d)=>{corredor();const ri=suave(k/.5),m=BOCA[Math.round(t*15)]||0;alcides(t,k,90,150,2.15,{empe:true,blink:(t%1.6)<.13?1:0,lx:0,ly:0,medo:0,baixa:0,boca:0,maos:[[46,330-8],[150,262-Math.round(ri*34)]]});
+(t,k,d)=>{corredor();const ri=suave(k/.5),m=BOCA[Math.round(t*15)]||0;alcides(t,k,90,150,2.15,{empe:true,blink:(t%1.6)<.13?1:0,lx:0,ly:0,medo:0,baixa:0,boca:0,semBoca:true,maos:[[46,330-8],[150,262-Math.round(ri*34)]]});
   // sorriso educado de quem nao faz ideia
-  const hy=150;elip(90,hy+66,23,4+ri*7+m*7,P.boca);pt(70,hy+62,'#fff6dc',40,4+ri*2);for(let x=75;x<108;x+=7)pt(x,hy+62,'#c9b99a',1,5);return[90,165,1+.1*suave(k/d)];},
+  const hy=150;sorriso(90,hy+64,13+ri*9,m>.2?m*9:0,2.1);return[90,165,1+.1*suave(k/d)];},
 (t,k,d)=>{const cai=Math.max(0,k-.55),lento=cai*cai*150;if(k<.55){maeClose(t,{resp:0,triste:.35,blink:0,olhar:0});return[90,150,1.35];}
   corredor();caixa(-4,268,188,60,2,P.ruivo,{base:1.4});figurante(90,96,'mae',{s:1.35,empe:true,triste:1,tempo:t,maos:[[64,152],[116,152]]});const py=Math.min(268,168+lento),gira=Math.min(1,cai)*14;
   if(py<268){tubo([[58,py-gira*.5],[122,py+gira*.5]],[5,5],P.branco,{base:3.8});elip(90,py-8,20,7,P.ouro,{base:2.6});return[90,200,1.12];}

@@ -84,7 +84,7 @@ function alcides(t,k,x,y,s,o){const Q=v=>v*s,rim=hex('#56d8ff'),rim2=hex('#ff5c8
   for(const d of [-1,1])for(let i=0;i<40;i++){const px=hx+d*Q(31+(i%5)*1.6),py=hy-Q(22)+Q(i*.55);if((i*7)%3)pt(px,py,'#261520');}
   for(const d of [-1,1]){olho(hx+Q(d*15),hy-Q(2),Q(10),Q(10),o.blink,o.lx,o.ly,P.pele);const m=o.medo;palpebra(hx+Q(d*15),hy-Q(2),Q(10),Math.max(1,Q(10)*(1-o.blink)),'#2a1420');sobr(hx+Q(d*5),hy-Q(18+m*5),hx+Q(d*16),hy-Q(23+m*2),hx+Q(d*29),hy-Q(16-m),Math.max(1.6,Q(3.4)),Math.max(.8,Q(1.4)),'#1a0e14');}
   nariz(hx,hy-Q(2),hy+Q(18),Math.max(1.4,Q(2.6)),Q(8.6),P.pele);
-  tubo([[hx-Q(17),hy+Q(28)],[hx-Q(7),hy+Q(22)],[hx+Q(7),hy+Q(22)],[hx+Q(17),hy+Q(28)]],Math.max(1.4,Q(3)),P.cabelo);if((o.boca||0)>.12){elip(hx,hy+Q(30.5),Q(7),Math.max(1.5,Q(6.5)*o.boca),P.boca);pt(hx-Q(4),hy+Q(30.5)-Q(5)*o.boca,'#e4d4b0',Math.round(Q(9)),1);}else tubo([[hx-Q(7),hy+Q(31)],[hx,hy+Q(29)],[hx+Q(7),hy+Q(31)]],1,P.boca);elip(hx,hy+Q(40),Q(10),Q(8),P.cabelo);
+  tubo([[hx-Q(17),hy+Q(28)],[hx-Q(7),hy+Q(22)],[hx+Q(7),hy+Q(22)],[hx+Q(17),hy+Q(28)]],Math.max(1.4,Q(3)),P.cabelo);if((o.boca||0)>.12)sorriso(hx,hy+Q(29),Q(9),Q(7)*o.boca,s*.9);else if(!o.semBoca)tubo([[hx-Q(7),hy+Q(31)],[hx,hy+Q(29)],[hx+Q(7),hy+Q(31)]],1,P.boca);elip(hx,hy+Q(40),Q(10),Q(8),P.cabelo);
   if(o.suor)for(let i=0;i<4;i++){const u=(t*.6+i*.27)%1,sx=hx+(i%2?1:-1)*Q(27+i*2),sy=hy-Q(24)+u*Q(44);pt(sx,sy-2,'#d8f6ff',1,2);pt(sx-1,sy,'#7fd4f4',3,3);pt(sx,sy,'#ffffff');}}
 function passageiro(x,y,ramp,pele,i,t,olhar){
   for(const d of [-1,1]){tubo([[x+d*7,y+80],[x+d*12,y+92],[x+d*10,y+122]],7,P.jeans);elip(x+d*12,y+126,9,5,P.preto,{base:3});}
@@ -117,6 +117,12 @@ function maoDir(h,cot,r,d,ramp){let ux=h[0]-cot[0],uy=h[1]-cot[1];const n=Math.h
   tubo([P_(-.2,d*.8),P_(.35,d*1.35),P_(.95,d*1.45)],[r*.38,r*.3,r*.24],ramp,{base:2.5});
   [-.66,-.22,.22,.66].forEach((b,i)=>tubo([P_(.35,b),P_(i===1||i===2?2.05:1.75,b*1.3)],[r*.27,r*.2],ramp,{base:2.8}));
   elip(h[0],h[1],r*.92,r*.92,ramp,{base:2.7});}
+function sorriso(cx,y,larg,abre,q=1){const P_=P.pele,a=Math.max(0,abre);
+  if(a>.5){forma(cx-larg,y-2,cx+larg,y+larg,(x,py)=>{const u=(x-cx)/larg,cima=y+u*u*-1.6*q+1.2*q,baixo=y+(a+3.2*q)*(1-u*u);return Math.abs(u)<1&&py>cima&&py<baixo?[u*.3,.2]:null;},P.boca,{contorno:false,base:2});
+    forma(cx-larg*.72,y,cx+larg*.72,y+6*q,(x,py)=>{const u=(x-cx)/(larg*.72),cima=y+1.2*q-1.2*q*u*u,baixo=cima+Math.min(a*.55,2.6*q)*(1-u*u*u*u);return Math.abs(u)<1&&py>cima&&py<baixo?[0,-.2]:null;},P.branco,{contorno:false,base:3.8,forca:.5});}
+  sobr(cx-larg,y-1.6*q,cx,y+2.6*q,cx+larg,y-1.6*q,.55*q,.55*q,'#3a0a16');
+  if(a>.5)sobr(cx-larg,y-1.6*q,cx,y+(a+3.2*q)*2+1.6*q,cx+larg,y-1.6*q,.8*q,.8*q,rgb(P_[1]));
+  for(const d of [-1,1])sobr(cx+d*larg*1.06,y-3.6*q,cx+d*larg*1.2,y-1.4*q,cx+d*larg*1.04,y+.6*q,.45*q,.45*q,rgb(P_[1]));}
 // fileiras continuas de dentes dentro da boca, com gengiva e duas presas
 function dentes(cx,cy,ab=1){const L=4.8;
   for(let dx=-24;dx<=24;dx++){const u=dx/27,fundo=cy+26+23*ab*(1-u*u),topo=Math.round(cy+27+u*u*2);
