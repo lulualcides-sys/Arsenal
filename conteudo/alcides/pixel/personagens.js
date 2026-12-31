@@ -75,7 +75,7 @@ function motorista(t,k,sh,bal,blink){const inc=sh===0?Math.min(1,k/2.6):.7;const
 function banco(x,y,w){caixa(x-w/2,y,w,120,18,P.banco);caixa(x-w/2+8,y+8,w-16,70,12,P.banco,{base:2.6});caixa(x-w/2-4,y+108,w+8,26,9,P.banco,{base:1.6});}
 function alcides(t,k,x,y,s,o){const Q=v=>v*s,rim=hex('#56d8ff'),rim2=hex('#ff5c8a');const tx=o.tx||0;
   caixa(x-Q(46),y+Q(48),Q(92),Q(108),Q(30),P.mostarda,{rim});caixa(x-Q(27),y+Q(112),Q(54),Q(28),Q(9),P.mostarda,{base:1.6});for(const d of [-1,1])tubo([[x+Q(d*11),y+Q(56)],[x+Q(d*13),y+Q(96)]],Math.max(1.2,Q(2.2)),P.branco);
-  for(const d of [-1,1]){tubo([[x+Q(d*22),y+Q(158)],[x+Q(d*24),y+Q(198)]],[Q(13),Q(9)],P.jeans);if(!o.empe)elip(x+Q(d*22),y+Q(155),Q(19),Q(14),P.jeans,{base:2.6});elip(x+Q(d*25),y+Q(204),Q(16),Q(9),P.branco);}
+  if(o.empe)caixa(x-Q(36),y+Q(142),Q(72),Q(26),Q(11),P.jeans,{base:2.4});for(const d of [-1,1]){tubo([[x+Q(d*22),y+Q(158)],[x+Q(d*24),y+Q(198)]],[Q(13),Q(9)],P.jeans);if(!o.empe)elip(x+Q(d*22),y+Q(155),Q(19),Q(14),P.jeans,{base:2.6});elip(x+Q(d*25),y+Q(204),Q(16),Q(9),P.branco);}
   for(const d of [-1,1]){elip(x+Q(d*38),y+Q(68),Q(15),Q(17),P.mostarda,{rim:d>0?rim:null});const h=o.maos&&o.maos[d<0?0:1];if(h){tubo([[x+Q(d*42),y+Q(70)],[(x+Q(d*56)+h[0])/2+d*Q(8),(y+Q(92)+h[1])/2+Q(10)],h],[Q(14),Q(10),Q(7)],P.mostarda,{rim:d>0?rim:null});maoDir(h,[(x+Q(d*56)+h[0])/2+d*Q(8),(y+Q(92)+h[1])/2+Q(10)],Q(10),-d,P.pele);}else{tubo([[x+Q(d*42),y+Q(70)],[x+Q(d*55),y+Q(111)],[x+Q(d*26),y+Q(137)]],[Q(14),Q(11),Q(7.5)],P.mostarda,{rim:d>0?rim:null});mao(x+Q(d*24),y+Q(143),s*.95,d,P.pele);}}
   elip(x,y+Q(52),Q(34),Q(12),P.mostarda,{base:1.4});
   const hx=x+tx,hy=y+Q(o.baixa*9);for(const d of [-1,1]){elip(hx+Q(d*38),hy+Q(6),Q(8),Q(12),P.pele,{rim:d>0?rim2:null});}
@@ -147,7 +147,7 @@ const ELENCO={
 function figurante(x,y,nome,o={}){const c=ELENCO[nome],s=o.s??1,Q=v=>v*s,pele=P[c.pele],roupa=P[c.roupa],cor=P[c.cor];
   const hy=y+Q((c.baixo||0)-(c.alto||0)),rx=Q(c.rx),ry=Q(c.ry),w=Q(c.corpo),oy=hy+ry*.98;
   if(c.cab==='cachos')for(const[a,b,r2]of[[-15,-6,10],[15,-6,10],[-18,8,9],[18,8,9],[-9,-17,10],[9,-17,10],[0,-21,10],[-15,21,8],[15,21,8]])elip(x+Q(a),hy+Q(b),Q(r2),Q(r2),cor,{forca:2.8});
-  for(const d of [-1,1]){tubo([[x+d*w*.55,y+Q(92)],[x+d*w*.6,y+Q(122)]],[Q(c.corpo>24?9:6.5),Q(5)],P[c.calca]);elip(x+d*w*.65,y+Q(126),Q(9),Q(5),P.preto,{base:3});}
+  if(o.empe)caixa(x-w*.92,y+Q(72),w*1.84,Q(24),Q(9),P[c.calca],{base:2.4});for(const d of [-1,1]){tubo([[x+d*w*.55,y+Q(o.empe?80:92)],[x+d*w*.6,y+Q(122)]],[Q(c.corpo>24?9:6.5),Q(5)],P[c.calca]);elip(x+d*w*.65,y+Q(126),Q(9),Q(5),P.preto,{base:3});}
   caixa(x-w,oy,w*2,y+Q(86)-oy,Math.min(w*.7,Q(14)),roupa);
   if(!o.empe)for(const d of [-1,1])elip(x+d*w*.55,y+Q(88),Math.max(Q(10),w*.55),Q(10),P[c.calca],{base:2.8});
   if(c.gravata){forma(x-Q(8),oy,x+Q(8),oy+Q(14),(px,py)=>Math.abs(px-x)<(oy+Q(14)-py)*.55?[0,0]:null,P.branco);tubo([[x,oy+Q(5)],[x,oy+Q(34)]],Q(2.6),P.vermelho);}
