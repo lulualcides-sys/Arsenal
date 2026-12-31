@@ -15,4 +15,6 @@ Só o narrador fala. Personagens novos: galinha, bode advogado, pombos do júri,
 | 9 | Alcides subindo no raio de luz. | E acreditaram. Levaram eu, só com a roupa do corpo. | brilho |
 | 10 | Planeta roxo, Alcides faminto. | Viajei três anos-luz e pousei num planeta roxo, morrendo de fome. | - |
 | 11 | Mãe ET com quatro braços cruzados. | Aí uma mãe alienígena cruzou os quatro braços, olhou bem pra mim e falou: em casa tem comida. | risada |
-| 12 | Todo mundo dançando com globo de luz. | E no fim, ninguém resolveu nada: a galinha, o bode, os ETs e até a minha mãe caíram na dança. | risada |
+| 12 | Mãe alienígena ao lado de um prato cheio. | Só que lá tem uma regra: só come quem dança. | - |
+| 13 | A galinha de fone, na mesa de DJ. | E adivinha quem era o DJ do planeta. A galinha. | rebobina |
+| 14 | Baile: todo mundo dançando, com cortes e zoom na batida. | Eu nunca dancei tanto por um prato de comida. | risada |

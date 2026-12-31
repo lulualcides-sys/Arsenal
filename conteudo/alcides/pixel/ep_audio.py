@@ -118,23 +118,35 @@ if os.environ.get('MUSICA')=='alegre':
             if k%2==0: nota(q,baixo[(k//4)%4],.45,.055,9)
         k+=1; q+=.27
 if os.environ.get('DANCA'):
-    # baile na ultima cena: bumbo, chimbal, baixo e melodia; a melodia alegre para
-    ini=cenas[-1][0]; musica[int(ini*SR):]=0
+    # batidao 130 bpm (tamborzao) a partir da cena indicada; silencio na cena anterior
+    d_=int(os.environ['DANCA']); ini=cenas[d_][0]
+    musica[int(cenas[d_-1][0]*SR):]=0
+    baile=np.zeros(n); rng=np.random.default_rng(7); p16=60/130/4
     def poe(q,s):
-        j=int(q*SR); m=max(0,min(len(s),n-j)); musica[j:j+m]+=s[:m]
-    rng=np.random.default_rng(7); q=ini; k=0; meio=.23
-    mel=[659.3,0,784,659.3,880,0,784,0,659.3,0,587.3,659.3,523.3,0,587.3,0]
-    baixo=[130.8,130.8,174.6,196]
-    while q<fim-.25:
-        if k%2==0:
-            u=tt(.22); poe(q,np.sin(2*np.pi*(50*u+70/18*(1-np.exp(-u*18))))*np.exp(-u*12)*.2)
-            u=tt(.2); poe(q+meio,(np.sin(2*np.pi*baixo[(k//8)%4]*u)+.3*np.sin(4*np.pi*baixo[(k//8)%4]*u))*np.exp(-u*9)*.09)
-        else:
-            u=tt(.06); poe(q,rng.standard_normal(len(u))*np.exp(-u*70)*.035)
-        f=mel[k%16]
+        j=int(q*SR); m=max(0,min(len(s),n-j)); baile[j:j+m]+=s[:m]
+    def serra(f,u,h=8): return sum(np.sin(2*np.pi*f*k*u)/k for k in range(1,h))
+    u=tt(.3); bumbo=np.tanh(3*np.sin(2*np.pi*(52*u+95/30*(1-np.exp(-u*30)))))*np.exp(-u*11)*.42
+    u=tt(.16); palma=rng.standard_normal(len(u))*(np.exp(-u*28)+.6*np.exp(-np.abs(u-.012)*300))*.13
+    u=tt(.05); chim=np.diff(rng.standard_normal(len(u)+1))*np.exp(-u*80)*.06
+    notas=[55,55,65.4,49]
+    mel=[[880,0,880,0,1046.5,0,880,0,784,0,659.3,0,784,0,0,0],[880,880,0,1046.5,0,1318.5,0,1174.7,0,1046.5,0,880,784,0,659.3,0]]
+    k=0; q=ini
+    while q<fim-.15:
+        s16=k%16; bar=k//16; raiz=notas[bar%4]
+        if s16 in (0,3,6,10,12): poe(q,bumbo)
+        if s16 in (4,12) or (bar%4==3 and s16 in (14,15)): poe(q,palma)
+        if s16%2==0 or bar%2: poe(q,chim*(1.6 if s16%4==2 else 1))
+        if s16 in (0,3,6,8,11,14):
+            u=tt(.17); f=raiz*(2 if s16 in (6,14) else 1); poe(q,np.tanh(2*serra(f,u,6))*np.exp(-u*9)*.2)
+        if s16 in (2,7,10):
+            u=tt(.14); poe(q,sum(serra(raiz*m,u,5) for m in (4,4.76,6))*np.exp(-u*18)*.035)
+        f=mel[(bar//2)%2][s16]
         if f:
-            u=tt(.2); poe(q,(np.sin(2*np.pi*f*u)+.3*np.sin(6*np.pi*f*u))*np.exp(-u*10)*np.minimum(1,u*300)*.055)
-        k+=1; q+=meio
+            u=tt(.16); poe(q,np.tanh(3*np.sin(2*np.pi*f*u+.4*np.sin(2*np.pi*6*u)))*np.exp(-u*11)*np.minimum(1,u*400)*.11)
+        if bar%4==3 and s16==8:
+            u=tt(.45); poe(q,np.sin(2*np.pi*(900*u+1400*u*u))*np.minimum(1,u*40)*np.exp(-u*3)*.07)
+        k+=1; q+=p16
+    musica=musica+np.tanh(baile*1.3)*.95
 env=np.sqrt(np.maximum(media(voz**2,1200)[:n],0)); duck=1-.55*np.clip(env*8,0,1)
 mix=np.clip(voz*1.25+(musica+sfx)*duck,-.98,.98)
 with wave.open(f'{dirr}/voz.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
