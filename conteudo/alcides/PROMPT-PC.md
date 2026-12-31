@@ -9,6 +9,10 @@ PRIMEIRO, ORGANIZE
 3. Veja meu PC (placa de vídeo, memória, disco, o que já está instalado) e me diga o que é possível de verdade nele. Espero RTX 2060 6 GB e 16 GB de RAM; confirme.
 4. Me apresente um plano curto e a lista do que precisa instalar, com tamanho e se é gratuito. Só instale depois que eu aprovar. Não apague nada do que já tenho.
 
+A META
+- Um vídeo de no mínimo 60 segundos por dia, de graça, com o mínimo de ação minha: eu peço, você faz.
+- Antes de tudo, teste gerar vídeo LOCAL na minha placa (imagem para vídeo com LTX-Video ou FramePack, que se propõem a rodar em 6 GB), a partir das imagens em desenho do Alcides. Meça o tempo real por segundo de vídeo e diga se a meta diária cabe. Compare com Blender com personagem esqueletado e recomende um. Não prometa antes de medir.
+
 O PADRÃO
 - Animação de verdade, com personagens se mexendo, no nível dos vídeos que anexei. NÃO aceito imagem parada com zoom, nem boneco feito de cubo e esfera.
 - Desenho 3D, nunca realista. Alcides: cabelo raspado curto com degradê, sobrancelhas marcadas, bigode, cavanhaque, moletom mostarda, jeans escuro, tênis branco.
