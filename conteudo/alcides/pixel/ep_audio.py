@@ -104,6 +104,19 @@ if os.environ.get('MUSICA')=='caixinha':
     while q<corte-.2: nota(q,mel[k%16],1.6,.05); nota(q,mel[k%16]/4,1.6,.025) if k%4==0 else None; k+=1; q+=.46
     musica[int(corte*SR):]=0
     for q,f in ((cenas[-1][0]+1.7,220),(cenas[-1][0]+1.7,261.6),(cenas[-1][0]+1.7,329.6)): nota(q,f,3.0,.07)
+if os.environ.get('MUSICA')=='alegre':
+    # batida leve em tom maior; para na cena da surpresa e volta na seguinte
+    musica=np.zeros(n); c_=int(os.environ.get('CORTE','5')); para=cenas[c_][0]; volta=cenas[c_+1][0]
+    def nota(ini,f,dur,vol,dec=7):
+        u=tt(dur); s=(np.sin(2*np.pi*f*u)+.25*np.sin(4*np.pi*f*u))*np.exp(-u*dec)*np.minimum(1,u*300)*vol
+        j=int(ini*SR); musica[j:j+len(s)]+=s[:max(0,n-j)]
+    mel=[523.3,659.3,784,659.3,587.3,698.5,880,698.5,493.9,587.3,784,587.3,523.3,659.3,784,1046.5]
+    baixo=[130.8,146.8,98,130.8]; k=0; q=.2
+    while q<fim-.4:
+        if not (para-.2<q<volta):
+            nota(q,mel[k%16],.5,.032)
+            if k%2==0: nota(q,baixo[(k//4)%4],.45,.055,9)
+        k+=1; q+=.27
 env=np.sqrt(np.maximum(media(voz**2,1200)[:n],0)); duck=1-.55*np.clip(env*8,0,1)
 mix=np.clip(voz*1.25+(musica+sfx)*duck,-.98,.98)
 with wave.open(f'{dirr}/voz.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
