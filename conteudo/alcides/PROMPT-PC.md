@@ -13,6 +13,13 @@ A META
 - Um vídeo de no mínimo 60 segundos por dia, de graça, com o mínimo de ação minha: eu peço, você faz.
 - Antes de tudo, teste gerar vídeo LOCAL na minha placa (imagem para vídeo com LTX-Video ou FramePack, que se propõem a rodar em 6 GB), a partir das imagens em desenho do Alcides. Meça o tempo real por segundo de vídeo e diga se a meta diária cabe. Compare com Blender com personagem esqueletado e recomende um. Não prometa antes de medir.
 
+FONTES GRATUITAS DE VÍDEO A TESTAR (pesquisa de dez/2026, confirme os limites na tela)
+- Google Flow (Veo 3.1 Lite): cerca de 50 créditos por dia, uns 5 clipes. É a principal candidata.
+- Dreamina (Seedance): créditos diários, poucos segundos.
+- Hugging Face (Lightricks/ltx-video-distilled): uns 3 ou 4 clipes de 3 s por dia; já funcionou.
+- Geração local na placa, como acima.
+Para os sites, opere o navegador por mim (Claude in Chrome), com as minhas contas já logadas por mim. Antes, leia os termos de cada um sobre automação e uso comercial e me avise se proibirem.
+
 O PADRÃO
 - Animação de verdade, com personagens se mexendo, no nível dos vídeos que anexei. NÃO aceito imagem parada com zoom, nem boneco feito de cubo e esfera.
 - Desenho 3D, nunca realista. Alcides: cabelo raspado curto com degradê, sobrancelhas marcadas, bigode, cavanhaque, moletom mostarda, jeans escuro, tênis branco.
