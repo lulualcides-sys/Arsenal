@@ -77,6 +77,7 @@ for i,txt in enumerate(falas):
         a0=t+tempos[k]; k+=len(g); a1=t+(tempos[k] if k<len(orig) else len(a)/SR)
         legendas.append((a0,a1,' '.join(g).upper()))
     extra=3.0 if 'batidas' in marcas.split(';')[i] else 0
+    if os.environ.get('PAUSAS'): extra=float(os.environ['PAUSAS'].split(',')[i])
     ini_cena=t-.15 if i else 0
     for j,(quem,fala) in enumerate(dial[i] if i<len(dial) else []):
         fim+=.25; voz_,rate,pitch=timbre[quem]
@@ -92,6 +93,17 @@ for i,grupo in enumerate(marcas.split(';')):
         nome,off=m.split('@'); s=SFX[nome](); j=int((cenas[i][0]+float(off))*SR); sfx[j:j+len(s)]+=s[:max(0,n-j)]
 x=np.arange(n)/SR
 musica=(np.sin(2*np.pi*55*x)+np.sin(2*np.pi*58.3*x)+.6*np.sin(2*np.pi*77.8*x))*.012*(.7+.3*np.sin(x*.7))
+if os.environ.get('MUSICA')=='caixinha':
+    # caixinha de musica em tom menor que para de repente na cena indicada e volta grave no fim
+    musica=np.zeros(n); corte=cenas[int(os.environ.get('CORTE','3'))][0]
+    def nota(ini,f,dur,vol):
+        u=tt(dur); s=(np.sin(2*np.pi*f*u)+.35*np.sin(4*np.pi*f*u)+.12*np.sin(2*np.pi*5.4*f*u))*np.exp(-u*2.6)*np.minimum(1,u*200)*vol
+        j=int(ini*SR); musica[j:j+len(s)]+=s[:max(0,n-j)]
+    mel=[440,523.3,659.3,523.3,493.9,587.3,698.5,587.3,440,523.3,659.3,880,830.6,659.3,493.9,415.3]
+    k=0; q=.6
+    while q<corte-.2: nota(q,mel[k%16],1.6,.05); nota(q,mel[k%16]/4,1.6,.025) if k%4==0 else None; k+=1; q+=.46
+    musica[int(corte*SR):]=0
+    for q,f in ((cenas[-1][0]+1.7,220),(cenas[-1][0]+1.7,261.6),(cenas[-1][0]+1.7,329.6)): nota(q,f,3.0,.07)
 env=np.sqrt(np.maximum(media(voz**2,1200)[:n],0)); duck=1-.55*np.clip(env*8,0,1)
 mix=np.clip(voz*1.25+(musica+sfx)*duck,-.98,.98)
 with wave.open(f'{dirr}/voz.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
