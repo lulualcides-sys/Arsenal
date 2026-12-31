@@ -5,15 +5,39 @@ narr=PiperVoice.load(V%"cadu"); monstro=PiperVoice.load(V%"jeff")
 def fala(voz,texto,**k):
     with wave.open("f.wav","wb") as w: voz.synthesize_wav(texto,w,syn_config=SynthesisConfig(**k))
     with wave.open("f.wav") as w: return np.frombuffer(w.readframes(w.getnframes()),np.int16).astype(float)/32768
-falas=[("A","O motorista do meu ônibus",.08),("A","não é gente.",.4),("A","E todo mundo sabe.",.55),("A","Ele só não pode descobrir",.08),("A","que a gente sabe...",.6),("A","No farol, ele conta",.1),("A","os passageiros com a língua.",.9),("M","Tá boa a viagem, meu filho?",1.3)]
-t=.35; pos=[]; 
-for quem,txt,pausa in falas:
-    if quem=="A": a=fala(narr,txt,length_scale=1.12,noise_scale=.8,noise_w_scale=.95)
-    else:
-        fala(monstro,txt,length_scale=.95,noise_scale=.9,noise_w_scale=1.0)
-        raw=subprocess.run(["ffmpeg","-v","error","-i","f.wav","-af",f"asetrate={SR}*0.74,aresample={SR},atempo=1.12,aecho=0.8:0.6:55:0.3","-f","s16le","-ac","1","-"],capture_output=True,check=True).stdout
-        a=np.frombuffer(raw,np.int16).astype(float)/32768
-    a=a/np.abs(a).max()*.82; pos.append((t,t+len(a)/SR,txt,quem,a)); t+=len(a)/SR+pausa
+# frases inteiras (entonacao natural); os tempos de cada legenda vem do reconhecimento de fala
+from faster_whisper import WhisperModel
+ouvido=WhisperModel('small',compute_type='int8')
+def tratar(a,extra=""):
+    with wave.open("t.wav","wb") as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((np.clip(a,-1,1)*32767).astype(np.int16).tobytes())
+    raw=subprocess.run(["ffmpeg","-v","error","-i","t.wav","-af",extra+"highpass=f=70,equalizer=f=180:t=q:w=1:g=2,equalizer=f=6500:t=q:w=1.5:g=-4,acompressor=threshold=0.2:ratio=2:attack=8:release=120,aecho=0.85:0.9:28:0.08","-f","s16le","-ac","1","-"],capture_output=True,check=True).stdout
+    b=np.frombuffer(raw,np.int16).astype(float)/32768; return b/np.abs(b).max()*.82
+def cortes(a,partes):
+    if len(partes)==1: return [(0,len(a)/SR)]
+    x=np.interp(np.arange(0,len(a),SR/16000),np.arange(len(a)),a).astype(np.float32)
+    ws=[w for s in ouvido.transcribe(x,language='pt',word_timestamps=True)[0] for w in s.words]
+    k=len(partes[0].split()); c=(ws[k-1].end+ws[k].start)/2 if len(ws)>k else len(a)/SR*len(partes[0])/sum(map(len,partes))
+    return [(0,c),(c,len(a)/SR)]
+narrador=PiperVoice.load("../pt_BR-faber-medium.onnx")
+import sys
+KOKORO=None
+if 'kokoro' in sys.argv:
+    from kokoro_onnx import Kokoro
+    KOKORO=Kokoro('kokoro-v1.0.onnx','voices-v1.0.bin')
+grupos=[("A",["O motorista do meu ônibus","não é gente."],.45),("A",["E todo mundo sabe."],.65),("A",["Ele só não pode descobrir","que a gente sabe."],.65),("A",["No farol, ele conta","os passageiros com a língua."],.95),("M",["Tá boa a viagem, meu filho?"],1.3)]
+t=.35; pos=[]
+for quem,partes,pausa in grupos:
+    txt=" ".join(partes)
+    if quem=="A" and KOKORO:
+        import soundfile as sf
+        y,sr=KOKORO.create(txt,voice='pm_alex',speed=.95,lang='pt-br'); sf.write('k.wav',y,sr)
+        raw=subprocess.run(['ffmpeg','-v','error','-i','k.wav','-f','s16le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout
+        a=tratar(np.frombuffer(raw,np.int16).astype(float)/32768)
+    elif quem=="A": a=tratar(fala(narrador,txt,length_scale=1.06,noise_scale=.6,noise_w_scale=.75))
+    else: a=tratar(fala(monstro,txt,length_scale=.95,noise_scale=.667,noise_w_scale=.8),f"asetrate={SR}*0.84,aresample={SR},atempo=1.06,")
+    for n_,(c0,c1) in enumerate(cortes(a,partes)):
+        pos.append((t+c0,t+c1,partes[n_],quem,a[int(c0*SR):int(c1*SR)]))
+    t+=len(a)/SR+pausa
 fim=t; n=int((fim+.3)*SR); voz=np.zeros(n)
 for ini,_,_,_,a in pos: i=int(ini*SR); voz[i:i+len(a)]+=a[:n-i]
 T=[p[0] for p in pos]; x=np.arange(n)/SR; rng=np.random.default_rng(3)
