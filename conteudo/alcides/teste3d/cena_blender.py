@@ -191,6 +191,9 @@ for d in (-1, 1):
     base = funde([esf(.2, PENA, a, (d*.07, -.13, -.08), (.42, .9, 1.25)), esf(.15, PENA, a, (d*.07, -.21, -.2), (.4, .8, 1.2))], .016, 6)
     for i in range(5):
         f = esf(.12, PENA2 if i % 2 == 0 else PENA, a, (d*(.1+i*.004), -.33+i*.028, -.27+i*.1), (.22, 1.15, .5), 18); gira(f, .7-i*.12, 0, d*.06)
+    tubo([(-d*.14, -.02, -.05), (d*.02, -.05, -.05), (d*.08, -.2, -.12)], [.085, .085, .075], PENA, a)
+    for j in range(22):
+        h_ = random.random(); e_ = esf(.055, PENA2 if j % 3 == 0 else PENA, a, (d*(-.1+.17*h_)+d*.06, -.02-.17*h_+random.uniform(-.05, .05), random.uniform(-.06, .08)), (.3, 1.3, .6), 12); gira(e_, random.uniform(-.3, .3), 0, d*random.uniform(.2, .8))
     asas.append(a)
 pata = mat('#eda12a', .5, bump=.6, escala=60, sss=.2)
 for d in (-1, 1):
@@ -311,7 +314,7 @@ def pose(t):
     i = 1 if t >= T['t'][1][0] else 0; k = t-T['t'][i][0]; d = T['t'][i][1]-T['t'][i][0]
     susto = i == 1 or k > d*.62; v = boc[min(len(boc)-1, int(round(t*15)))]
     rec = su((k-d*.62)/.3) if i == 0 else 1
-    al.location = P(-.62-.12*rec+(math.sin(t*40)*.008 if i == 0 and susto and k < d*.8 else 0), 0, .25)
+    al.location = P(-.62-.12*rec-(.55 if i == 1 else 0)+(math.sin(t*40)*.008 if i == 0 and susto and k < d*.8 else 0), 0, .25)
     gira(al, 0, .28, 0)
     tronco.location = P(0, math.sin(t*2.2)*.014, 0); gira(tronco, -.05*rec if i == 0 else 0, 0, math.sin(t*1.3)*.012)
     gira(hd, (-.06 if susto else .04+math.sin(t*1.9)*.025), (.36 if susto else .1+math.sin(t*.9)*.14), math.sin(t*1.1)*.04)
@@ -343,7 +346,7 @@ def pose(t):
     pg = max(0, 1-abs((t % 3.3)-.1)/.09)
     for p_ in palp: p_.rotation_euler = (math.radians(-55+125*pg+(8 if i == 1 else 0)), 0, 0)
     gira(maxi, (v*.7 if fala else 0), 0, 0)
-    a0 = asas[0]; a0.location = P(-.34-asa*.13, .76+asa*.1, .06+asa*.16); gira(a0, -asa*.25, asa*.3, -asa*2.45+math.sin(t*22)*.05*(asa*(1-asa)*4)); a0.scale = (1+asa*.3,)*3
+    a0 = asas[0]; a0.location = P(-.34+asa*.05, .76+asa*.04, .06+asa*.14); gira(a0, -asa*.25, asa*.3, -asa*2.45+math.sin(t*22)*.05*(asa*(1-asa)*4)); a0.scale = (1+asa*.15,)*3
     gira(asas[1], 0, 0, asa*.14+math.sin(t*3)*.02)
     q = k-d*.3 if i == 1 else -1
     for f, vel, fase in soltas:
@@ -363,7 +366,7 @@ def pose(t):
         else:
             u = su((k-d*.62)/.35); p = mix([.5, 2.55, 7.6], [.25, 2.45, 5.0], u); a = mix([0, 1.85, 0], [-.55, 2.33, .2], u); lente = 36-4*u; fo = mix([-.1, 2.3, .4], [-.6, 2.55, .65], u)
     else:
-        u = su(k/d); z = su((k-d*.55)/.3); p = mix([2.6, 1.75, 3.8], [.6, 1.95, 3.8], u); p = mix(p, [.75, 2.0, 3.9], z); a = mix([.75, 1.95, .25], [.7, 2.02, .3], z); lente = 34; fo = [.82, 2.25, .66]
+        u = su(k/d); z = su((k-d*.55)/.3); p = mix([2.6, 1.75, 3.8], [.6, 1.95, 3.8], u); p = mix(p, [.75, 2.0, 3.9], z); a = mix([.68, 1.95, .25], [.62, 2.02, .3], z); lente = 38; fo = [.82, 2.25, .66]
         if d*.55 < k < d*.55+.3: p[0] += math.sin(t*90)*.03; p[1] += math.cos(t*77)*.025
     cam.location = P(*p); cam.rotation_euler = (P(*a)-P(*p)).to_track_quat('-Z', 'Y').to_euler(); cd.angle_y = math.radians(lente); foco.location = P(*fo)
 
