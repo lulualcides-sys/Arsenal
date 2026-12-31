@@ -41,6 +41,10 @@ def passos():
     a=np.zeros(int(2.4*SR))
     for i in range(10): u=tt(.08); j=int(i*.22*SR); a[j:j+len(u)]+=media(rng.standard_normal(len(u)),8)*np.exp(-u*50)*.6
     return a
+def prato():
+    u=tt(1.0); r=rng.standard_normal(len(u)); r=r-media(r,6)[:len(u)]; a=r*np.exp(-u*9)*.22
+    for f in (2300,3100,4400): a=a+np.sin(2*np.pi*f*u)*np.exp(-u*12)*.05
+    return a
 def vaia(): u=tt(1.8); return media(rng.standard_normal(len(u)),14)*np.sin(np.pi*u/1.8)*(1+.3*np.sin(u*20))*.22
 def fogos():
     a=np.zeros(int(2.2*SR))
@@ -55,7 +59,7 @@ def risada():
     a=np.zeros(int(1.5*SR))
     for i in range(6): u=tt(.14); j=int(i*.2*SR); f=170-i*9; a[j:j+len(u)]+=(((u*f)%1)-.5)*np.sin(np.pi*u/.14)*.2
     return media(a,6)
-SFX=dict(boom=boom,tic=tic,coro=coro,brilho=brilho,rosnado=rosnado,arrulho=arrulho,bicada=bicada,batidas=batidas,passos=passos,vaia=vaia,fogos=fogos,rebobina=rebobina,caixa=caixaR,subida=subida,asas=asas,risada=risada)
+SFX=dict(boom=boom,tic=tic,coro=coro,brilho=brilho,rosnado=rosnado,arrulho=arrulho,bicada=bicada,batidas=batidas,passos=passos,vaia=vaia,fogos=fogos,rebobina=rebobina,caixa=caixaR,subida=subida,asas=asas,risada=risada,prato=prato)
 aqui=os.path.dirname(os.path.abspath(__file__))
 dial=json.load(open(sys.argv[4])) if len(sys.argv)>4 else []
 timbre=json.load(open(os.path.join(aqui,'vozes.json'))) if dial else {}
