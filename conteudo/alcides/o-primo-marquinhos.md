@@ -1,6 +1,6 @@
 # Alcides — O primo Marquinhos (comédia, 1 vídeo completo)
 
-Premissa: uma mentira pequena que sai do controle. Só o narrador fala. Aguardando aprovação.
+Premissa: uma mentira pequena que sai do controle. Só o narrador fala. Aprovado em 31/12/2026.
 
 | # | O que se vê | Narração | Som |
 |---|---|---|---|
