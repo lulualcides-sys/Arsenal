@@ -23,7 +23,7 @@ function fogao(t,x,y){caixa(x-24,y-2,48,6,2,P.preto,{base:2.4});for(const d of [
 function cozinha(t,o={}){const par=o.par||P.parede;
   tela(0,0,180,150,(x,y,px,py)=>tom(par,2.5-Math.hypot((x-90)/160,(y-90)/150)*.9+(((x%14)+14)%14<1?-.35:0)+ruido(px>>1,py>>1)*.25,px,py));
   azulejos(150,222,o.azul||P.azulc);caixa(-6,146,192,5,2,P.branco,{base:3.4});
-  const jx=o.jx??112,outro=jx<90?94:8;janela(jx,46,48,56,o.noite);prateleira(outro,70,74);paneleiro(outro-2,112,82);relogio(t,93,44);
+  const jx=o.jx??112,outro=jx<90?94:8;janela(jx,46,48,56,o.noite);prateleira(outro,70,74);paneleiro(outro-2,112,82);
   bancada(222,P.ruivo);fogao(t,o.fx??152,222);
   for(const[x,r]of[[16,P.azulc],[30,P.verde]]){caixa(x,204,11,18,4,r,{base:3});caixa(x+1,200,9,5,2,P.ruivo,{base:3});}
   tela(0,296,180,320,(x,y,px,py)=>{const v=y-296,xx=(x-90)/(1+v/40),i=(Math.floor(xx/20)+Math.floor(v/9))&1;return tom(i?P.branco:P.preto,i?3:2.2,px,py);});caixa(-6,293,192,4,1,P.preto);
@@ -44,7 +44,6 @@ function espaco(t){const c=['#03020c','#0a0622','#170c3c','#261052','#3c1a6c'].m
   tela(0,0,180,320,(x,y,px,py)=>{const n=Math.sin(x*.035+Math.sin(y*.021)*3+t*.05)+Math.sin((x+y)*.028-t*.04)+ruido(px>>2,py>>2)*.25;let cor=c[Math.max(0,Math.min(4,Math.floor(y/90+1+(B[py&3][px&3]/16-.5))))];
     if(n>.7)cor=mix(cor,[150,60,150],Math.min(.55,(n-.7)*.5));if(n<-1)cor=mix(cor,[30,110,140],Math.min(.45,(-1-n)*.6));return cor;});
   for(let i=0;i<110;i++){const x=ruido(i,1)*180,y=ruido(i,2)*290,b=((t*3+i)|0)%9;pt(x,y,i%6?'#b8a8e0':'#fff2a8',.7,.7);if(i%13===0&&b<4){pt(x-1.4,y,'#e8e0ff',3.4,.5);pt(x,y-1.4,'#e8e0ff',.5,3.4);}}
-  elip(26,40,15,15,P.azulc,{base:3,forca:1.5});for(const[a,b,r]of[[-5,-4,5],[4,3,6],[-2,7,3]])elip(26+a,40+b,r,r*.65,P.verde,{base:2.8,contorno:false});
   const cx=(t*55)%320-60,cy=30+cx*.25;for(let i=0;i<14;i++)pt(cx-i*3,cy-i*.75,i<4?'#ffffff':'#8878c0',2.4-i*.14,1);}
 function banheiro(t){azulejos(0,320,P.azulc,22);janela(62,48,56,46,false);
   caixa(6,110,40,3,1,P.velho,{base:4});caixa(10,112,32,48,4,P.rosa,{base:3});for(let j=138;j<156;j+=6)pt(10,j,rgb(P.branco[4]),32,2);
