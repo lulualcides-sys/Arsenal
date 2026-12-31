@@ -25,9 +25,11 @@ function forma(x0,y0,x1,y1,f,ramp,o={}){const id=++nid,pts=[];
   for(let y=Math.max(0,y0|0);y<Math.min(H,Math.ceil(y1));y++)for(let x=Math.max(0,x0|0);x<Math.min(W,Math.ceil(x1));x++){const n=f(x+.5,y+.5);if(!n)continue;
     const nz=Math.sqrt(Math.max(0,1-n[0]*n[0]-n[1]*n[1]));let l=(-n[0]*.55-n[1]*.6+nz*.55);l=(o.base??2.0)+l*(o.forca??2.4);
     let k=Math.floor(l+(B[y&3][x&3]/16-.5)*.9);k=Math.max(1,Math.min(5,k));let col=ramp[k];
-    if(o.rim&&n[0]>.8&&nz<.52)col=o.rim;
+    
     set(x,y,col);ids[y*W+x]=id;pts.push(x,y);}
-  if(o.contorno!==false)for(let i=0;i<pts.length;i+=2){const x=pts[i],y=pts[i+1];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=W||b>=H||ids[b*W+a]!==id){set(x,y,ramp[0]);break;}}}}
+  const borda=[];if(o.rim)for(let i=0;i<pts.length;i+=2){const x=pts[i],y=pts[i+1];if(x+2<W&&ids[y*W+x+2]!==id&&(x+y)%9!==0)borda.push(x,y);}
+  if(o.contorno!==false)for(let i=0;i<pts.length;i+=2){const x=pts[i],y=pts[i+1];for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+dx,b=y+dy;if(a<0||b<0||a>=W||b>=H||ids[b*W+a]!==id){set(x,y,ramp[0]);break;}}}
+  for(let i=0;i<borda.length;i+=2)set(borda[i],borda[i+1],o.rim);}
 const elip=(cx,cy,rx,ry,r,o)=>forma(cx-rx-1,cy-ry-1,cx+rx+1,cy+ry+1,(x,y)=>{const u=(x-cx)/rx,v=(y-cy)/ry;return u*u+v*v<=1?[u,v]:null;},r,o);
 const caixa=(x,y,w,h,rad,r,o={})=>forma(x,y,x+w,y+h,(px,py)=>{const dx=Math.max(x+rad-px,0,px-(x+w-rad)),dy=Math.max(y+rad-py,0,py-(y+h-rad));if(dx*dx+dy*dy>rad*rad)return null;
   const u=((px-x)/w*2-1),v=((py-y)/h*2-1);return o.chato?[0,0]:[u*Math.abs(u)*.85,v*Math.abs(v)*.6];},r,o);
@@ -55,7 +57,7 @@ function motorista(t,k,sh,bal,blink){const inc=sh===0?Math.min(1,k/2.6):.7;const
   for(const d of [-1,1]){elip(cx+d*40,cy+4,11,17,P.velho,{rim:d>0?rim:null});elip(cx+d*40,cy+5,5,9,P.velho,{base:.8});}
   elip(cx,cy+6,39,51,P.velho,{rim});for(const d of [-1,1])tubo([[cx+d*36,cy-22],[cx+d*40,cy-2],[cx+d*35,cy+12]],6,P.branco);
   const lx=sh===3?Math.sin(k*2.4):0;for(const d of [-1,1]){elip(cx+d*16,cy-6,13,13,P.velho,{base:.6,forca:1.4,contorno:false});olho(cx+d*16,cy-6,10,10,blink,lx,0,P.ouro);
-    tubo([[cx+d*30,cy-19],[cx+d*17,cy-26],[cx+d*5,cy-14]],3.4,P.branco);tubo([[cx+d*26,cy+5],[cx+d*18,cy+10],[cx+d*8,cy+8]],1,P.velho,{base:.5,contorno:false});}
+    palpebra(cx+d*16,cy-6,10,Math.max(1,10*(1-blink)),'#241a33');sobr(cx+d*5,cy-17,cx+d*17,cy-31,cx+d*32,cy-21,4.4,2,'#3a3658');sobr(cx+d*5,cy-18,cx+d*17,cy-32,cx+d*31,cy-22,3,1,'#eeecf2');tubo([[cx+d*26,cy+5],[cx+d*18,cy+10],[cx+d*8,cy+8]],1,P.velho,{base:.5,contorno:false});}
   tubo([[cx,cy-6],[cx-4,cy+14],[cx+2,cy+17]],4.5,P.velho,{base:2.4});
   forma(cx-28,cy+24,cx+28,cy+50,(x,y)=>{const u=(x-cx)/27;return Math.abs(u)<=1&&y>cy+25+u*u*2&&y<cy+26+23*(1-u*u)?[u*.3,.2]:null;},P.boca);
   for(let i=-3;i<=3;i++)caixa(cx+i*7-3,cy+27+Math.round(i*i*.25),6,7+((i+3)%2),1,P.branco,{base:3});
@@ -71,17 +73,25 @@ function banco(x,y,w){caixa(x-w/2,y,w,120,18,P.banco);caixa(x-w/2+8,y+8,w-16,70,
 function alcides(t,k,x,y,s,o){const Q=v=>v*s,rim=hex('#56d8ff'),rim2=hex('#ff5c8a');const tx=o.tx||0;
   caixa(x-Q(46),y+Q(48),Q(92),Q(108),Q(30),P.mostarda,{rim});caixa(x-Q(27),y+Q(112),Q(54),Q(28),Q(9),P.mostarda,{base:1.6});for(const d of [-1,1])tubo([[x+Q(d*11),y+Q(56)],[x+Q(d*13),y+Q(96)]],Math.max(1.2,Q(2.2)),P.branco);
   for(const d of [-1,1]){tubo([[x+Q(d*16),y+Q(150)],[x+Q(d*22),y+Q(196)]],Q(14),P.jeans);elip(x+Q(d*25),y+Q(204),Q(16),Q(9),P.branco);}
-  for(const d of [-1,1]){tubo([[x+Q(d*42),y+Q(66)],[x+Q(d*56),y+Q(112)],[x+Q(d*16),y+Q(138)]],Q(12),P.mostarda,{rim:d>0?rim:null});elip(x+Q(d*14),y+Q(140),Q(10),Q(9),P.pele);}
+  for(const d of [-1,1]){tubo([[x+Q(d*42),y+Q(66)],[x+Q(d*56),y+Q(112)],[x+Q(d*16),y+Q(138)]],Q(12),P.mostarda,{rim:d>0?rim:null});elip(x+Q(d*12),y+Q(141),Q(10),Q(9),P.pele);for(let i=0;i<3;i++)tubo([[x+Q(d*11),y+Q(136+i*5)],[x+Q(d*2),y+Q(138+i*5)]],Math.max(1.1,Q(2.4)),P.pele);}
   elip(x,y+Q(52),Q(34),Q(12),P.mostarda,{base:1.4});
   const hx=x+tx,hy=y+Q(o.baixa*9);for(const d of [-1,1]){elip(hx+Q(d*38),hy+Q(6),Q(8),Q(12),P.pele,{rim:d>0?rim2:null});}
-  elip(hx,hy,Q(38),Q(47),P.pele,{rim:rim2});
+  forma(hx-Q(42),hy-Q(50),hx+Q(42),hy+Q(50),(px,py)=>{const v=(py-hy)/Q(47);if(v<-1||v>1)return null;const w=Q(38)*(v<0?Math.sqrt(1-v*v):Math.pow(1-Math.pow(v,4),.6)*(1-v*.14)),u=(px-hx)/(w||1);return Math.abs(u)<=1?[u*.9,v*.8]:null;},P.pele,{rim:rim2});
   forma(hx-Q(40),hy-Q(52),hx+Q(40),hy-Q(8),(px,py)=>{const u=(px-hx)/Q(39),v=(py-hy)/Q(49);if(u*u+v*v>1)return null;return v<-.62+Math.pow(Math.abs(u),6)*.5?[u,v]:null;},P.cabelo,{forca:2.8});
   for(const d of [-1,1])for(let i=0;i<40;i++){const px=hx+d*Q(31+(i%5)*1.6),py=hy-Q(22)+Q(i*.55);if((i*7)%3)pt(px,py,'#261520');}
-  for(const d of [-1,1]){olho(hx+Q(d*15),hy-Q(2),Q(10),Q(10),o.blink,o.lx,o.ly,P.pele);const m=o.medo;tubo([[hx+Q(d*28),hy-Q(16)],[hx+Q(d*16),hy-Q(21+m*3)],[hx+Q(d*4),hy-Q(15+m*8)]],Math.max(1.4,Q(3)),P.cabelo);}
+  for(const d of [-1,1]){olho(hx+Q(d*15),hy-Q(2),Q(10),Q(10),o.blink,o.lx,o.ly,P.pele);const m=o.medo;palpebra(hx+Q(d*15),hy-Q(2),Q(10),Math.max(1,Q(10)*(1-o.blink)),'#2a1420');sobr(hx+Q(d*5),hy-Q(18+m*5),hx+Q(d*16),hy-Q(23+m*2),hx+Q(d*29),hy-Q(16-m),Math.max(1.6,Q(3.4)),Math.max(.8,Q(1.4)),'#1a0e14');}
   tubo([[hx,hy],[hx-Q(4),hy+Q(15)],[hx+Q(3),hy+Q(17)]],Math.max(1.4,Q(3.4)),P.pele,{base:2.4});
   tubo([[hx-Q(17),hy+Q(28)],[hx-Q(7),hy+Q(22)],[hx+Q(7),hy+Q(22)],[hx+Q(17),hy+Q(28)]],Math.max(1.4,Q(3)),P.cabelo);tubo([[hx-Q(7),hy+Q(31)],[hx,hy+Q(29)],[hx+Q(7),hy+Q(31)]],1,P.boca);elip(hx,hy+Q(40),Q(10),Q(8),P.cabelo);
   if(o.suor)for(let i=0;i<4;i++){const u=(t*.6+i*.27)%1,sx=hx+(i%2?1:-1)*Q(27+i*2),sy=hy-Q(24)+u*Q(44);pt(sx,sy-2,'#d8f6ff',1,2);pt(sx-1,sy,'#7fd4f4',3,3);pt(sx,sy,'#ffffff');}}
-function passageiro(x,y,ramp,pele,i,t,olhar){caixa(x-20,y+22,40,60,13,ramp);elip(x,y,17,21,pele);elip(x,y-12,18,11,P[i?'branco':'cabelo']);for(const d of [-1,1])olho(x+d*7,y,4,4,((t+i)%2)<.14?1:0,0,olhar,P.cabelo);tubo([[x-6,y+11],[x,y+9],[x+6,y+11]],1,P.boca);}
+function passageiro(x,y,ramp,pele,i,t,olhar){
+  for(const d of [-1,1]){tubo([[x+d*7,y+80],[x+d*12,y+92],[x+d*10,y+122]],7,P.jeans);elip(x+d*12,y+126,9,5,P.preto,{base:3});}
+  caixa(x-19,y+20,38,66,13,ramp);for(const d of [-1,1]){tubo([[x+d*18,y+30],[x+d*24,y+56],[x+d*7,y+74]],6,ramp);elip(x+d*6,y+75,5,5,pele);}
+  elip(x-17,y+2,4,6,pele);elip(x+17,y+2,4,6,pele);elip(x,y,17,21,pele);forma(x-19,y-24,x+19,y-6,(px,py)=>{const u=(px-x)/18,v=(py-y+2)/22;return u*u+v*v<=1&&py<y-11+u*u*5?[u,v]:null;},P[i?'branco':'cabelo'],{forca:2.6});
+  for(const d of [-1,1]){olho(x+d*7,y,4,4,((t+i)%2)<.14?1:0,0,olhar,P.cabelo);sobr(x+d*3,y-7,x+d*7,y-9,x+d*12,y-6,1.3,.8,i?'#6c6a8c':'#140b12');}
+  tubo([[x,y+2],[x-1,y+8]],1.6,pele,{base:2.6});tubo([[x-6,y+13],[x,y+11],[x+6,y+13]],1,P.boca);}
+function sobr(ix,iy,mx,my,ox,oy,wi,wo,cor){const col=hex(cor);for(let i=0;i<=40;i++){const u=i/40,a=(1-u)*(1-u),b=2*u*(1-u),d=u*u,x=a*ix+b*mx+d*ox,y=a*iy+b*my+d*oy,w=wi+(wo-wi)*u;
+  for(let py=Math.floor(y-w);py<=y+w;py++)for(let px=Math.floor(x-w);px<=x+w;px++)if(px>=0&&py>=0&&px<W&&py<H&&Math.hypot(px+.5-x,py+.5-y)<=w)set(px,py,col);}}
+function palpebra(cx,cy,rx,ry,cor){sobr(cx-rx,cy-ry*.4,cx,cy-ry*1.3,cx+rx,cy-ry*.4,1,1,cor);}
 window.init=d=>{T=d.t;return d.fim};
 window.render=t=>{const sh=t<T[2][0]?0:t<T[3][0]?1:t<T[5][0]?2:3,k=t-[0,T[2][0],T[3][0],T[5][0]][sh];
   const blink=(t%2.3)<.14?Math.sin((t%2.3)/.14*Math.PI):0,bal=Math.round(Math.sin(t*9)*1.2);
