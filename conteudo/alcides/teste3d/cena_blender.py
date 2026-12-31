@@ -2,7 +2,7 @@
 A pasta precisa de tempos.json; os quadros saem em pasta/q. Quadros ja prontos sao pulados."""
 import bpy, bmesh, sys, json, math, random, os
 from mathutils import Vector, Matrix, noise
-D = sys.argv[1]; T = json.load(open(f'{D}/tempos.json')); FPS = 15
+D = sys.argv[1]; T = json.load(open(f'{D}/tempos.json')); FPS = 12
 random.seed(7)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene; col = sc.collection
@@ -99,9 +99,10 @@ for x, c, h in [(-2.9, '#d9443f', .44), (-2.35, '#f2b03e', .32), (2.55, '#3f7fc4
     cil(.2, .2, h, mat(c, .18, coat=.6), loc=(x, 1.42+h/2, -2.9)); cil(.215, .215, .08, mat('#6b4630', .5, var=.2, escala=20), loc=(x, 1.46+h, -2.9))
 branco = mat('#efeade', .35)
 caixa(2.55, 2.05, .12, branco, loc=(1.95, 4.65, -3.46), r=.04)
-esf(.24, mat('#ffe2a0', 1, emis=2.6), loc=(1.45, 4.35, -3.40), s=(1, 1, .06))
-for hx, hy, hr in ((2.55, 4.0, .55), (1.3, 3.85, .42), (2.1, 3.75, .5)): esf(hr, mat('#3c2a4a', 1, emis=.6), loc=(hx, hy, -3.41), s=(1, .55, .03))
-caixa(2.25, 1.75, .02, mat('#f07a45', 1, emis=1.1), loc=(1.95, 4.65, -3.42), r=0)
+for n_, c_ in enumerate(['#3a2f6e', '#5b3f86', '#8d4f8a', '#c4607a', '#ea7a62', '#ff9a52', '#ffb95c', '#ffd27a']):
+    caixa(2.25, .225, .02, mat(c_, 1, emis=1.15), loc=(1.95, 5.415-n_*.218, -3.385), r=0)
+esf(.22, mat('#fff0b8', 1, emis=4), loc=(1.45, 4.28, -3.372), s=(1, 1, .05))
+for hx, hw, hh in ((1.35, .46, .14), (1.98, .55, .09), (2.6, .42, .17)): esf(1, mat('#251b3d', 1), loc=(hx, 3.92, -3.368), s=(hw, hh, .015))
 caixa(.08, 1.8, .07, branco, loc=(1.95, 4.65, -3.34), r=.02); caixa(2.3, .08, .07, branco, loc=(1.95, 4.65, -3.34), r=.02); caixa(2.8, .12, .3, branco, loc=(1.95, 3.56, -3.36), r=.03)
 # vaso com planta no peitoril
 cil(.17, .12, .26, mat('#b9603c', .7, bump=.3), loc=(1.25, 3.75, -3.28))
@@ -121,6 +122,32 @@ for x in (.12, 1.88):
     for z in (-.38, .68): cil(.085, .065, 1.08, madeira, loc=(x, .54, z))
 for x, z, c in [(1.74, -.2, '#f2c23e'), (1.84, .18, '#d9342f'), (1.62, .44, '#62a843')]:
     esf(.135, mat(c, .35, sss=.3, var=.15, escala=18), loc=(x, 1.32, z), s=(1, .95, 1)); tubo([(x, 1.44, z), (x+.02, 1.5, z)], .012, madeira)
+
+# ---- fogao, fogo, vapor, luminaria
+ferro = mat('#23222a', .35, .8)
+caixa(1.15, .06, .9, ferro, loc=(1.95, 1.44, -2.95), r=.02)
+for x in (1.62, 1.95, 2.28): esf(.05, mat('#c9ccd4', .3, 1), loc=(x, 1.2, -2.42))
+cil(.34, .32, .42, mat('#c23a30', .22, .3, coat=.8), loc=(1.95, 1.8, -2.95)); cil(.355, .355, .05, mat('#e8c15a', .25, 1), loc=(1.95, 2.02, -2.95)); esf(.07, ferro, loc=(1.95, 2.09, -2.95))
+for d in (-1, 1): tubo([(1.95+d*.33, 1.92, -2.95), (1.95+d*.45, 1.9, -2.95), (1.95+d*.33, 1.8, -2.95)], .025, ferro)
+chamas = []
+for i in range(14):
+    a = i/14*6.283; x, z = 1.95+math.cos(a)*.35, -2.95+math.sin(a)*.3
+    o = grupo('chama', None, (x, 1.47, z)); tubo([(0, 0, 0), (0, .08, 0), (.01, .18, 0)], [.04, .032, .003], mat('#ff7a18' if i % 2 else '#ffb21e', 1, emis=7), o); chamas.append(o)
+lfogo = bpy.data.lights.new('fogo', 'POINT'); lfogo.color = lin('#ff7a20')[:3]; lfogo.energy = 30; obj('lf', lfogo, None, (1.95, 1.65, -2.35))
+def vaporoso(a):
+    m = bpy.data.materials.new('vapor'); m.use_nodes = True; nt = m.node_tree
+    for n_ in list(nt.nodes): nt.nodes.remove(n_)
+    out = nt.nodes.new('ShaderNodeOutputMaterial'); mx = nt.nodes.new('ShaderNodeMixShader'); tr = nt.nodes.new('ShaderNodeBsdfTransparent'); em = nt.nodes.new('ShaderNodeEmission')
+    em.inputs['Color'].default_value = (1, .93, .86, 1); em.inputs['Strength'].default_value = 1.35
+    lw = nt.nodes.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; inv = nt.nodes.new('ShaderNodeMath'); inv.operation = 'SUBTRACT'; inv.inputs[0].default_value = 1
+    mul = nt.nodes.new('ShaderNodeMath'); mul.operation = 'MULTIPLY'; mul.inputs[1].default_value = a
+    nt.links.new(lw.outputs['Facing'], inv.inputs[1]); nt.links.new(inv.outputs[0], mul.inputs[0]); nt.links.new(mul.outputs[0], mx.inputs['Fac'])
+    nt.links.new(tr.outputs[0], mx.inputs[1]); nt.links.new(em.outputs[0], mx.inputs[2]); nt.links.new(mx.outputs[0], out.inputs['Surface']); return m
+vm = vaporoso(.09); vapor = [esf(.13, vm, loc=(1.95, 2.2, -2.95), seg=16) for _ in range(18)]
+tubo([(-1.55, 7.2, -1.6), (-1.55, 4.75, -1.6)], .018, ferro)
+cil(.12, .48, .38, mat('#e8a11c', .35, .4, coat=.5), loc=(-1.55, 4.55, -1.6), tampa=False).modifiers.new('s', 'SOLIDIFY').thickness = .02
+esf(.14, mat('#ffe9b0', 1, emis=9), loc=(-1.55, 4.4, -1.6))
+llamp = bpy.data.lights.new('lamp', 'POINT'); llamp.color = lin('#ffbe6a')[:3]; llamp.energy = 80; llamp.shadow_soft_size = .2; obj('ll', llamp, None, (-1.55, 4.15, -1.6))
 
 # ================= galinha =================
 PENA = mat('#f6f2e8', .62, sss=.25, sheen=.4); PENA2 = mat('#e9e2d3', .66, sss=.2, sheen=.4)
@@ -260,12 +287,12 @@ tubo([(math.cos(a)*.272, .125, math.sin(a)*.272) for a in [i*math.pi/10 for i in
 tubo([(.26, .06, 0), (.4, .07, 0), (.56, .06, 0)], [.03, .036, .03], mat('#1c1719', .4), panela)
 
 # ================= luz, mundo, camera =================
-w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = lin('#8fa3c8'); bg.inputs[1].default_value = .42
+w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True; bg = w.node_tree.nodes['Background']; bg.inputs[0].default_value = lin('#8fa3c8'); bg.inputs[1].default_value = .26
 def area(loc, alvo, e, cor, tam):
     l = bpy.data.lights.new('a', 'AREA'); l.energy = e; l.color = lin(cor)[:3]; l.size = tam; o = obj('l', l, None, loc)
     o.rotation_euler = (P(*alvo)-P(*loc)).to_track_quat('-Z', 'Y').to_euler(); return o
-area((3.2, 5.0, 4.0), (0, 1.8, 0), 330, '#ffe0b8', 2.2)
-area((-4.5, 3.6, -.8), (0, 2.0, 0), 190, '#6fa8ff', 1.2)
+area((3.2, 5.0, 4.0), (0, 1.8, 0), 300, '#ffd39a', 1.8)
+area((-4.5, 3.6, -.8), (0, 2.0, 0), 230, '#5a8fff', 1.0)
 area((1.95, 4.6, -3.0), (.2, 1.4, .6), 260, '#ff9a48', 1.8)
 area((-1.5, 1.4, 5.5), (0, 1.8, 0), 55, '#ffd9c0', 3.0)
 area((.4, 6.0, -1.0), (.4, 0, -.6), 90, '#fff2e0', 3.5)
@@ -296,7 +323,7 @@ def pose(t):
     for j, s_ in enumerate(sobr):
         s_.location = P((1 if j else -1)*.155, .215+(.055 if susto else math.sin(t*2.4)*.008), .41); gira(s_, 0, 0, (1 if j else -1)*(-.24 if susto else .05))
     abre = 1.0 if (i == 0 and susto and k < d*.85) else 0
-    esc(boca, 1-.25*abre, .55+1.5*abre, 1)
+    esc(boca, 1-.3*abre, .55+.95*abre, 1)
     dent.hide_render = bool(abre)
     sob = su((k-d*.62)/.35) if i == 0 else 1
     for d_, br, punho, mao in bracos:
@@ -323,6 +350,11 @@ def pose(t):
         if q > 0:
             f.location = P(.5+vel[0]*min(q, 1.6)*.7+math.sin(q*3+fase)*.08, 2.0+vel[1]*q*.9-.34*q*q, .45+vel[2]*min(q, 1.6)*.6); gira(f, q*2+fase, q*3, fase)
         else: f.location = P(0, -5, 0)
+    for j, o in enumerate(chamas): o.scale = (1, 1, .7+.55*abs(math.sin(t*9+j*2.3))); gira(o, 0, 0, math.sin(t*11+j)*.2)
+    lfogo.energy = 30+9*math.sin(t*17)+6*math.sin(t*29)
+    for j, o in enumerate(vapor):
+        q_ = (t*.42+j/len(vapor)) % 1
+        o.location = P(1.95+math.sin(q_*6+j)*.16*q_, 2.12+q_*1.7, -2.95+math.cos(j)*.08); o.scale = (.35+q_*1.15,)*3
     po.location = P(math.sin(t*.25)*.12, math.sin(t*.4)*.1, 0)
     # camera: aproximacao, zoom no susto, volta pela galinha
     if i == 0:
@@ -335,9 +367,9 @@ def pose(t):
         if d*.55 < k < d*.55+.3: p[0] += math.sin(t*90)*.03; p[1] += math.cos(t*77)*.025
     cam.location = P(*p); cam.rotation_euler = (P(*a)-P(*p)).to_track_quat('-Z', 'Y').to_euler(); cd.angle_y = math.radians(lente); foco.location = P(*fo)
 
-r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = 40; c.use_adaptive_sampling = True; c.adaptive_threshold = .03
-c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 5; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transparent_max_bounces = 4
-r.resolution_x = 720; r.resolution_y = 1280; r.resolution_percentage = 100; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'
+r = sc.render; r.engine = 'CYCLES'; c = sc.cycles; c.device = 'CPU'; c.samples = 20; c.use_adaptive_sampling = True; c.adaptive_threshold = .09
+c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.max_bounces = 4; c.diffuse_bounces = 2; c.glossy_bounces = 3; c.transparent_max_bounces = 4
+r.resolution_x = 648; r.resolution_y = 1152; r.resolution_percentage = 100; r.use_persistent_data = True; r.image_settings.file_format = 'PNG'
 sc.view_settings.view_transform = 'AgX'; sc.view_settings.look = 'AgX - Medium High Contrast'; sc.view_settings.exposure = .05
 os.makedirs(f'{D}/q', exist_ok=True)
 quadros = [int(x) for x in sys.argv[2].split(',')] if len(sys.argv) > 2 else range(int(T['fim']*FPS))
