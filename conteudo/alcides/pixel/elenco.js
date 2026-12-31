@@ -1,0 +1,10 @@
+const {chromium}=require('playwright'),fs=require('fs');
+(async()=>{const b=await chromium.launch();const p=await b.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));await p.setContent('<body></body>');
+await p.addScriptTag({content:fs.readFileSync('personagens.js','utf8')});
+const u=await p.evaluate(()=>{c.width=270;c.height=360;const w=270,h=360;window.q=1;return 0;}).catch(()=>0);
+const url=await p.evaluate(()=>{const cv=document.createElement('canvas');cv.width=W*2;cv.height=H*1;const x=cv.getContext('2d');
+ const nomes=Object.keys(ELENCO);for(let pg=0;pg<2;pg++){const im=g.createImageData(W,H);buf=im.data;ids=new Int32Array(W*H);nid=0;
+ for(let y=0;y<H;y++)for(let i=0;i<W;i++)set(i,y,hex(y<H/2?'#1d1540':'#241a4a'));
+ nomes.slice(pg*3,pg*3+3).forEach((n,i)=>{const pos=[[48,42],[132,112],[52,188]][i];figurante(pos[0],pos[1],n,{s:.95});});
+ g.putImageData(im,0,0);x.drawImage(c,pg*W,0);}return cv.toDataURL();});
+fs.writeFileSync('elenco.png',Buffer.from(url.split(',')[1],'base64'));console.log('ok',errs);await b.close();})().catch(e=>{console.log(e.message);process.exit(1)});

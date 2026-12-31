@@ -119,3 +119,47 @@ function dentes(cx,cy){const L=4.8;
     pt(cx+dx,topo,'#8a2a44',1,2);
     for(let j=2;j<2+alt&&topo+j<fundo-1;j++){const borda=f<.2;pt(cx+dx,topo+j,borda?'#9a8a78':j<3?'#c9b99a':f<.55?'#fff6dc':'#e4d4b0');}
     if(Math.abs(dx)<17){const b=Math.floor(fundo)-1,f2=((dx+40)/4.4)%1,h=f2<.2?2:4;for(let j=0;j<h;j++)pt(cx+dx,b-j,f2<.2?'#8a7a68':j===h-1?'#f4e8c8':'#cfbf9c');}}}
+
+// ---- elenco: cada pessoa tem corpo, rosto, cabelo e roupa proprios ----
+Object.assign(P,{clara:R('#2a1420','#7a4040','#b86a58','#dc9678','#f4c0a0','#ffe4cc'),escura:R('#12080c','#2e1614','#4a2620','#6a3a2c','#8e5540','#b87a5c'),
+ rosa:R('#2a0820','#64184a','#9a2c6e','#c84a92','#ec74b4','#ffb0d8'),vermelho:R('#24060a','#5a0e14','#90181c','#c42a26','#e85038','#ff8a60'),
+ ruivo:R('#240a06','#5a1e0a','#8e3a10','#c05a18','#e68028','#ffb050'),laranja:R('#2a0c04','#6e260a','#aa480c','#dc7010','#ff9a20','#ffcc60'),
+ azulc:R('#081a2a','#12406a','#1c68a0','#2c94cc','#54bce8','#a0e4ff')});
+const ELENCO={
+ cacheada:{pele:'escura',roupa:'rosa',calca:'jeans',rx:16,ry:19,corpo:15,cab:'cachos',cor:'preto',oculos:true,brinco:true,boca:'o'},
+ careca:{pele:'clara',roupa:'verde',calca:'preto',rx:23,ry:21,corpo:29,cab:'careca',cor:'ruivo',barba:true,boca:'reta'},
+ vovo:{pele:'velho',roupa:'roxo',calca:'roxo',rx:15,ry:17,corpo:17,baixo:8,cab:'coque',cor:'branco',oculos:true,boca:'bico'},
+ jovem:{pele:'pele',roupa:'vermelho',calca:'jeans',rx:15,ry:20,corpo:14,cab:'bone',cor:'azulc',fone:true,boca:'torta'},
+ executivo:{pele:'clara',roupa:'farda',calca:'farda',rx:13,ry:25,corpo:14,alto:8,cab:'lado',cor:'preto',gravata:true,boca:'fina'},
+ fiscal:{pele:'escura',roupa:'laranja',calca:'preto',rx:20,ry:20,corpo:22,cab:'quepe',cor:'farda',bigode:true,boca:'aberta'}};
+function figurante(x,y,nome,o={}){const c=ELENCO[nome],s=o.s??1,Q=v=>v*s,pele=P[c.pele],roupa=P[c.roupa],cor=P[c.cor];
+  const hy=y+Q((c.baixo||0)-(c.alto||0)),rx=Q(c.rx),ry=Q(c.ry),w=Q(c.corpo),oy=hy+ry*.98;
+  if(c.cab==='cachos')for(const[a,b,r2]of[[-15,-6,10],[15,-6,10],[-18,8,9],[18,8,9],[-9,-17,10],[9,-17,10],[0,-21,10],[-15,21,8],[15,21,8]])elip(x+Q(a),hy+Q(b),Q(r2),Q(r2),cor,{forca:2.8});
+  for(const d of [-1,1]){tubo([[x+d*w*.4,y+Q(80)],[x+d*w*.65,y+Q(94)],[x+d*w*.55,y+Q(122)]],Q(c.corpo>24?9:6),P[c.calca]);elip(x+d*w*.65,y+Q(126),Q(9),Q(5),P.preto,{base:3});}
+  caixa(x-w,oy,w*2,y+Q(86)-oy,Math.min(w*.7,Q(14)),roupa);
+  if(c.gravata){forma(x-Q(8),oy,x+Q(8),oy+Q(14),(px,py)=>Math.abs(px-x)<(oy+Q(14)-py)*.55?[0,0]:null,P.branco);tubo([[x,oy+Q(5)],[x,oy+Q(34)]],Q(2.6),P.vermelho);}
+  for(const d of [-1,1]){tubo([[x+d*(w-Q(1)),oy+Q(9)],[x+d*(w+Q(5)),y+Q(58)],[x+d*Q(7),y+Q(74)]],Q(c.corpo>24?8:5.5),roupa);elip(x+d*Q(6),y+Q(75),Q(5.5),Q(5.5),pele);}
+  for(const d of [-1,1]){elip(x+d*rx,hy+Q(2),Q(4),Q(6),pele);if(c.brinco)elip(x+d*(rx+Q(1)),hy+Q(11),Q(3),Q(3),P.ouro,{base:3.5});}
+  elip(x,hy,rx,ry,pele);
+  const topo=(lim,r2)=>forma(x-rx-2,hy-ry-4,x+rx+2,hy+ry,(px,py)=>{const u=(px-x)/(rx+1),v=(py-hy)/(ry+2);return u*u+v*v<=1&&v<lim(u)?[u,v]:null;},r2,{forca:2.6});
+  if(c.cab==='cachos')topo(u=>-.55+u*u*.4,cor);
+  if(c.cab==='lado')topo(u=>-.55-u*.22+Math.pow(Math.abs(u),5)*.5,cor);
+  if(c.cab==='coque'){elip(x,hy-ry-Q(5),Q(9),Q(8),cor);topo(u=>-.45+u*u*.55,cor);}
+  if(c.cab==='bone'){topo(()=>-.42,cor);caixa(x-rx*.4,hy-ry*.55,rx*2,Math.max(3,Q(5)),2,cor,{base:1.8});}
+  if(c.cab==='quepe'){caixa(x-rx*.95,hy-ry-Q(5),rx*1.9,Q(12),Q(4),cor);caixa(x-rx*1.1,hy-ry+Q(5),rx*2.2,Math.max(3,Q(4)),2,P.preto);elip(x,hy-ry+Q(1),Q(3),Q(3),P.ouro,{base:3.5});}
+  if(c.cab==='careca'){elip(x-rx*.35,hy-ry*.62,Q(6),Q(4),pele,{base:3.8,contorno:false});for(const d of [-1,1])elip(x+d*rx*.92,hy-Q(4),Q(4),Q(8),cor);}
+  if(c.barba)forma(x-rx,hy,x+rx,hy+ry+Q(12),(px,py)=>{const u=(px-x)/(rx*.95),v=(py-hy-Q(4))/(ry+Q(6));return u*u+v*v<=1&&py>hy+Q(5)+Q(5)*(1-u*u)?[u,v]:null;},cor,{forca:2.6});
+  for(const d of [-1,1]){const ex=x+d*rx*.42;olho(ex,hy-Q(2),Q(4.6),Q(c.oculos?4:4.6),o.blink||0,0,o.olhar||0,P.cabelo);
+    sobr(ex-d*Q(4),hy-Q(c.cab==='quepe'?7:9.5),ex,hy-Q(12),ex+d*Q(5),hy-Q(c.cab==='quepe'?12:9),Q(1.5),Q(.9),c.cor==='branco'?'#6c6a8c':'#140b12');
+    if(c.oculos){const q=[];for(let i=0;i<=16;i++){const a=i/16*Math.PI*2;q.push([ex+Math.cos(a)*Q(7),hy-Q(2)+Math.sin(a)*Q(6.4)]);}for(let i=0;i<16;i++)sobr(q[i][0],q[i][1],(q[i][0]+q[i+1][0])/2,(q[i][1]+q[i+1][1])/2,q[i+1][0],q[i+1][1],.7,.7,'#f2c230');}}
+  if(c.oculos)sobr(x-Q(3),hy-Q(2),x,hy-Q(4),x+Q(3),hy-Q(2),.6,.6,'#f2c230');
+  nariz(x,hy-Q(1),hy+Q(8),Math.max(1,Q(1.4)),Math.max(3,Q(c.pele==='escura'?4.8:3.8)),pele);
+  const by=hy+Q(14);
+  if(c.boca==='o')elip(x,by,Q(3.5),Q(3.5),P.boca);
+  if(c.boca==='reta')sobr(x-Q(6),by,x,by,x+Q(6),by,1.1,1.1,'#2a0a10');
+  if(c.boca==='bico'){elip(x,by,Q(3),Q(2.2),P.lingua);}
+  if(c.boca==='torta')sobr(x-Q(6),by+Q(2),x,by,x+Q(7),by-Q(2),1,1,'#2a0a10');
+  if(c.boca==='fina')sobr(x-Q(4),by+Q(2),x,by,x+Q(4),by+Q(2),.8,.8,'#2a0a10');
+  if(c.boca==='aberta')elip(x,by+Q(1),Q(5.5),Q(4),P.boca);
+  if(c.bigode)sobr(x-Q(10),by-Q(1),x,by-Q(8),x+Q(10),by-Q(1),Q(2.4),Q(2.4),'#140b12');
+  if(c.fone){const a=[];for(let i=0;i<=8;i++){const q=Math.PI+i/8*Math.PI;a.push([x+Math.cos(q)*(rx+Q(2)),hy+Math.sin(q)*(ry+Q(3))]);}tubo(a,Q(2),P.preto,{base:3});for(const d of [-1,1])elip(x+d*(rx+Q(1)),hy+Q(2),Q(5),Q(8),P.azulc);}}
