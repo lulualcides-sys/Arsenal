@@ -48,7 +48,7 @@ def reagir(a,tremor,vol,alt):
     onda=np.sin(2*np.pi*7.2*u+1.3*np.sin(2*np.pi*2.1*u))
     a=np.interp(np.arange(n_)*alt+onda*tremor*.0028*SR,np.arange(len(a)),a)   # voz tremida (altura)
     return np.clip(a*(1+onda*.32*tremor)*vol,-.97,.97)                         # voz tremida (forca)
-pos=[(i0,i0+min(i1-i0,len(a)/SR/e[2]),tx,q,reagir(a,*e)) for (i0,i1,tx,q,a),e in zip(pos,EMO)]
+pos=[(i0,i0+len(b)/SR,tx,q,b) for (i0,i1,tx,q,a),e in zip(pos,EMO) for b in [reagir(a,*e)]]
 voz=np.zeros(n)
 for ini,_,_,_,a in pos: i=int(ini*SR); voz[i:i+len(a)]+=a[:n-i]
 T=[p[0] for p in pos]; x=np.arange(n)/SR; rng=np.random.default_rng(3)
