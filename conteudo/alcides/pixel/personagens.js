@@ -1,5 +1,5 @@
 // Personagens e ferramentas de desenho: reaproveitados em todos os roteiros. Nao mudar sem aprovacao.
-const W=180,H=320,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let T;
+const S=window.ESCALA||1,W=180*S,H=320*S,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');let T;
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 const R=(...a)=>a.map(hex);
 const P={pele:R('#2a1420','#5a2b2a','#8a4a32','#b56e44','#d99a62','#f5c48a'),
@@ -23,7 +23,7 @@ let buf,ids,nid;
 const set=(x,y,col)=>{const i=(y*W+x)*4;buf[i]=col[0];buf[i+1]=col[1];buf[i+2]=col[2];buf[i+3]=255;};
 // pinta uma forma: f(x,y) devolve a normal [nx,ny] se o ponto esta dentro
 function forma(x0,y0,x1,y1,f,ramp,o={}){const id=++nid,pts=[];
-  for(let y=Math.max(0,y0|0);y<Math.min(H,Math.ceil(y1));y++)for(let x=Math.max(0,x0|0);x<Math.min(W,Math.ceil(x1));x++){const n=f(x+.5,y+.5);if(!n)continue;
+  for(let y=Math.max(0,(y0*S)|0);y<Math.min(H,Math.ceil(y1*S));y++)for(let x=Math.max(0,(x0*S)|0);x<Math.min(W,Math.ceil(x1*S));x++){const n=f((x+.5)/S,(y+.5)/S);if(!n)continue;
     const nz=Math.sqrt(Math.max(0,1-n[0]*n[0]-n[1]*n[1]));let l=(-n[0]*.55-n[1]*.6+nz*.55);l=(o.base??2.0)+l*(o.forca??2.4);
     let k=Math.floor(l+(B[y&3][x&3]/16-.5)*.9);k=Math.max(1,Math.min(5,k));let col=ramp[k];
     
@@ -36,10 +36,10 @@ const caixa=(x,y,w,h,rad,r,o={})=>forma(x,y,x+w,y+h,(px,py)=>{const dx=Math.max(
   const u=((px-x)/w*2-1),v=((py-y)/h*2-1);return o.chato?[0,0]:[u*Math.abs(u)*.85,v*Math.abs(v)*.6];},r,o);
 function tubo(pts,esp,r,o){const s=[],raios=Array.isArray(esp)?esp:pts.map(()=>esp);for(let i=0;i<pts.length-1;i++)s.push([pts[i],pts[i+1],raios[i],raios[i+1]]);esp=Math.max(...raios);const xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
   forma(Math.min(...xs)-esp,Math.min(...ys)-esp,Math.max(...xs)+esp,Math.max(...ys)+esp,(x,y)=>{let best=1e9,n=null;for(const[[ax,ay],[bx,by],r0,r1]of s){const dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/(dx*dx+dy*dy||1))),ex=x-ax-dx*t,ey=y-ay-dy*t,raio=r0+(r1-r0)*t,d=Math.hypot(ex,ey)/raio;if(d<best){best=d;n=[ex/raio,ey/raio];}}return best<=1?n:null;},r,o);}
-const pt=(x,y,cor,w=1,h=1)=>{const col=hex(cor);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const a=Math.round(x)+i,b=Math.round(y)+j;if(a>=0&&b>=0&&a<W&&b<H)set(a,b,col);}};
-const luz=(cx,cy,raio,cor,forca)=>{const cl=hex(cor);for(let y=Math.max(0,cy-raio|0);y<Math.min(H,cy+raio);y++)for(let x=Math.max(0,cx-raio|0);x<Math.min(W,cx+raio);x++){const d=Math.hypot(x-cx,y-cy)/raio;if(d>=1)continue;let a=(1-d)*forca;a=Math.floor(a*6+B[y&3][x&3]/16)/6;const i=(y*W+x)*4;for(let k=0;k<3;k++)buf[i+k]=Math.min(255,buf[i+k]+cl[k]*a);}};
+const pt=(x,y,cor,w=1,h=1)=>{const col=hex(cor);for(let j=0;j<Math.round(h*S);j++)for(let i=0;i<Math.round(w*S);i++){const a=Math.round(x*S)+i,b=Math.round(y*S)+j;if(a>=0&&b>=0&&a<W&&b<H)set(a,b,col);}};
+const luz=(cx,cy,raio,cor,forca)=>{const cl=hex(cor);cx=Math.round(cx*S);cy=Math.round(cy*S);raio*=S;for(let y=Math.max(0,cy-raio|0);y<Math.min(H,cy+raio);y++)for(let x=Math.max(0,cx-raio|0);x<Math.min(W,cx+raio);x++){const d=Math.hypot(x-cx,y-cy)/raio;if(d>=1)continue;let a=(1-d)*forca;a=Math.floor(a*6+B[y&3][x&3]/16)/6;const i=(y*W+x)*4;for(let k=0;k<3;k++)buf[i+k]=Math.min(255,buf[i+k]+cl[k]*a);}};
 const rgb=c=>'#'+c.map(v=>v.toString(16).padStart(2,'0')).join('');
-const esc=(f)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x-90)/120,(y-160)/190);if(d<.62)continue;let a=Math.min(.82,(d-.62)*1.5);a=Math.floor(a*5+B[y&3][x&3]/16)/5;const i=(y*W+x)*4;buf[i]*=1-a;buf[i+1]*=1-a;buf[i+2]*=1-a*.75;}};
+const esc=(f)=>{for(let y=0;y<H;y++)for(let x=0;x<W;x++){const d=Math.hypot((x/S-90)/120,(y/S-160)/190);if(d<.62)continue;let a=Math.min(.82,(d-.62)*1.5);a=Math.floor(a*5+B[y&3][x&3]/16)/5;const i=(y*W+x)*4;buf[i]*=1-a;buf[i+1]*=1-a;buf[i+2]*=1-a*.75;}};
 function fundo(t,bal){ // ceu, lua, cidade
   const ceu=['#0b0824','#140d34','#211248','#3a1a5a','#5e2462','#8c3466','#c04c62','#e8745c'].map(hex);
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const v=Math.max(0,Math.min(7,Math.floor((y-60)/21+(B[y&3][x&3]/16))));set(x,y,ceu[v]);}
@@ -92,13 +92,13 @@ function passageiro(x,y,ramp,pele,i,t,olhar){
   elip(x-17,y+2,4,6,pele);elip(x+17,y+2,4,6,pele);elip(x,y,17,21,pele);forma(x-19,y-24,x+19,y-6,(px,py)=>{const u=(px-x)/18,v=(py-y+2)/22;return u*u+v*v<=1&&py<y-11+u*u*5?[u,v]:null;},P[i?'branco':'cabelo'],{forca:2.6});
   for(const d of [-1,1]){olho(x+d*7,y,4,4,((t+i)%2)<.14?1:0,0,olhar,P.cabelo);sobr(x+d*3,y-7,x+d*7,y-9,x+d*12,y-6,1.3,.8,i?'#6c6a8c':'#140b12');}
   tubo([[x,y+2],[x-1,y+8]],1.6,pele,{base:2.6});tubo([[x-6,y+13],[x,y+11],[x+6,y+13]],1,P.boca);}
-function sobr(ix,iy,mx,my,ox,oy,wi,wo,cor){const col=hex(cor);for(let i=0;i<=40;i++){const u=i/40,a=(1-u)*(1-u),b=2*u*(1-u),d=u*u,x=a*ix+b*mx+d*ox,y=a*iy+b*my+d*oy,w=wi+(wo-wi)*u;
+function sobr(ix,iy,mx,my,ox,oy,wi,wo,cor){const col=hex(cor);ix*=S;iy*=S;mx*=S;my*=S;ox*=S;oy*=S;wi*=S;wo*=S;for(let i=0;i<=40;i++){const u=i/40,a=(1-u)*(1-u),b=2*u*(1-u),d=u*u,x=a*ix+b*mx+d*ox,y=a*iy+b*my+d*oy,w=wi+(wo-wi)*u;
   for(let py=Math.floor(y-w);py<=y+w;py++)for(let px=Math.floor(x-w);px<=x+w;px++)if(px>=0&&py>=0&&px<W&&py<H&&Math.hypot(px+.5-x,py+.5-y)<=w)set(px,py,col);}}
 function palpebra(cx,cy,rx,ry,cor){sobr(cx-rx,cy-ry*.4,cx,cy-ry*1.3,cx+rx,cy-ry*.4,1,1,cor);}
 // nariz: ponte, ponta, abas e narinas, com um lado na sombra
 function nariz(cx,y0,y1,wt,wb,ramp){const h=y1-y0;
-  for(let y=Math.round(y0);y<=y1;y++){const u=(y-y0)/h,w=wt+(wb*.55-wt)*u*u;for(let x=Math.floor(cx-w);x<=cx+w;x++){const d=(x+.5-cx)/w;set(x,y,ramp[d<-.45?3:d<.05?4:d<.55?3:2]);}
-    if(u>.12)set(Math.ceil(cx+w),y,ramp[1]);}
+  for(let y=Math.round(y0);y<=y1;y++){const u=(y-y0)/h,w=wt+(wb*.55-wt)*u*u;for(let x=Math.floor(cx-w);x<=cx+w;x++){const d=(x+.5-cx)/w;pt(x,y,rgb(ramp[d<-.45?3:d<.05?4:d<.55?3:2]));}
+    if(u>.12)pt(Math.ceil(cx+w),y,rgb(ramp[1]));}
   const ty=y1-wb*.15;
   for(const d of [-1,1])elip(cx+d*wb*.62,ty+wb*.14,wb*.46,wb*.4,ramp,{base:d<0?2.7:2.0,forca:1.6,contorno:false});
   elip(cx,ty,wb*.62,wb*.56,ramp,{base:3.0,forca:2.2,contorno:false});

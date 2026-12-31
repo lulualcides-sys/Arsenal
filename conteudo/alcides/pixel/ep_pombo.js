@@ -26,7 +26,7 @@ const CENAS=[
 (t,k)=>{parede(P.parede,P.ruivo);const z=Math.max(0,1-k/2);pombo(t,90,186-z*10,1.25+z*1.6,{cracha:true,blink:0,vira:tremida(t,z?0:0)});
   if(z<.3){caixa(6,232,168,14,3,P.ruivo,{base:2.6});for(const x of [16,156])caixa(x,244,9,66,2,P.ruivo,{base:1.6});cartaz(90,268,['SINDICO'],{tam:11,papel:P.mostarda});cartaz(148,62,['47 VOTOS'],{tam:8});}},
 (t,k)=>{parede(P.teto,P.parede);foto(44,116,'osv');cartaz(44,162,['EX-SINDICO'],{tam:6});porta(142,238,.12,t);cartaz(122,74,['FIM DA 6x1?','REUNIAO NO 301'],{tam:8,w:86});
-  al(t,82,204,.58,{medo:.6,lx:k>3?1:-1});},
+  al(t,78,186,.58,{medo:.6,lx:k>3?1:-1});},
 (t,k)=>{parede(P.parede,P.ruivo);cartaz(90,86+(k<1?Math.round(Math.max(0,Math.sin(k*14))*3):0),['PROIBIDO','SAPATO APOS','AS 22H'],{tam:13,w:140,cor:'#90181c'});
   pombo(t,90,208,.95,{bica:k<2.2,blink:bk(t)});caixa(138,190,32,74,2,P.branco,{base:2.6});pt(154,192,'#3a3658',1,70);texto(154,204,'2 RINS','#90181c',7);
   elip(154,224,9,11,P.vermelho);for(const[a,b]of[[-4,-2],[3,1],[-1,5],[4,-5]])pt(154+a,224+b,'#ffffff',2,2);elip(154,212,7,3,P.verde);},
@@ -55,5 +55,5 @@ const CENAS=[
   for(const d of [-1,1]){const h=Math.sin(t*6+(d>0?3.14:0))*14;tubo([[90+d*58,238],[90+d*44,200],[90+d*40,174+h]],[9,7,6],P.velho,{base:1.8});for(const a of [-8,-2,4,10])tubo([[90+d*40,174+h],[90+d*40+a,156+h+Math.abs(a)*.4]],[3,1.4],P.velho,{base:1.8});}
   cartaz(90,66,['VOCE TIRA O SEU?'],{tam:11,papel:P.mostarda});cartaz(90,278,['67'],{tam:14});}];
 window.render=t=>{let i=0;for(let j=0;j<T.length;j++)if(t>=T[j][0])i=j;const k=t-T[i][0];const im=g.createImageData(W,H);buf=im.data;ids=new Int32Array(W*H);nid=0;
-  CENAS[i](t,k);esc();if(k<.14)for(let p=0;p<buf.length;p+=4){buf[p]*=.35;buf[p+1]*=.35;buf[p+2]*=.45;}
+  CENAS[i](t,k);acabamento(t);esc();if(k<.14)for(let p=0;p<buf.length;p+=4){buf[p]*=.35;buf[p+1]*=.35;buf[p+2]*=.45;}
   g.putImageData(im,0,0);return c.toDataURL('image/png');};

@@ -50,5 +50,5 @@ const CENAS=[
   if(k>4)cartaz(90,66,['QUAL PROMESSA','VOCE NAO CUMPRIU?'],{tam:10,papel:P.mostarda});}];
 window.render=t=>{let i=T.findIndex(([a,z])=>t>=a&&t<z);if(i<0)i=t<T[0][1]?0:T.length-1;for(let j=0;j<T.length;j++)if(t>=T[j][0])i=j;
   const k=t-T[i][0];const im=g.createImageData(W,H);buf=im.data;ids=new Int32Array(W*H);nid=0;
-  CENAS[i](t,k);esc();if(k<.14)for(let p=0;p<buf.length;p+=4){buf[p]*=.35;buf[p+1]*=.35;buf[p+2]*=.45;}
+  CENAS[i](t,k);acabamento(t);esc();if(k<.14)for(let p=0;p<buf.length;p+=4){buf[p]*=.35;buf[p+1]*=.35;buf[p+2]*=.45;}
   g.putImageData(im,0,0);return c.toDataURL('image/png');};
