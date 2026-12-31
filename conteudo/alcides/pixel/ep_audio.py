@@ -1,0 +1,91 @@
+"""Monta narracao (voz aprovada), efeitos, legenda e tempos de um episodio.
+Uso: python ep_audio.py roteiro.md pasta "sfx;sfx;..." (um grupo por cena: nome@segundos,...)"""
+import asyncio,json,re,subprocess,sys,wave,os
+import numpy as np, edge_tts, edge_tts.communicate as C
+if os.path.exists('/root/.ccr/ca-bundle.crt'): C.SSL_CTX.load_verify_locations('/root/.ccr/ca-bundle.crt')
+SR=24000
+roteiro,dirr,marcas=sys.argv[1:4]; os.makedirs(dirr,exist_ok=True)
+linhas=[l.split('|') for l in open(roteiro) if re.match(r'\| \d',l) and len(l.split('|'))>=7]
+col=4 if 'Tempo' in open(roteiro).read() else 3
+falas=[c[col].strip() for c in linhas]
+async def falar(txt,dst):
+    pal=[]
+    with open(dst,'wb') as f:
+        async for ch in edge_tts.Communicate(txt,'pt-BR-AntonioNeural',boundary='WordBoundary').stream():
+            if ch['type']=='audio': f.write(ch['data'])
+            elif ch['type']=='WordBoundary': pal.append((ch['offset']/1e7,(ch['offset']+ch['duration'])/1e7,ch['text']))
+    return pal
+def ler(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','s16le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.int16).astype(float)/32768
+rng=np.random.default_rng(5)
+def tt(d): return np.arange(int(d*SR))/SR
+def media(r,k): c=np.cumsum(np.insert(r,0,0)); o=(c[k:]-c[:-k])/k; return np.concatenate([o,np.zeros(k-1)])
+def boom(): u=tt(.9); return np.sin(2*np.pi*np.cumsum(90*np.exp(-u*3)+30)/SR)*np.exp(-u*4)*.22
+def tic():
+    a=np.zeros(int(1.6*SR))
+    for i in range(6): u=tt(.03); j=int(i*.27*SR); a[j:j+len(u)]+=np.sin(2*np.pi*(1800 if i%2 else 1300)*u)*np.exp(-u*160)*.2
+    return a
+def coro(): u=tt(2.2); return sum(np.sin(2*np.pi*f*u+np.sin(u*5)) for f in (98,103.8,146.8))*.04*np.sin(np.pi*u/2.2)
+def brilho(): u=tt(1.0); return sum(np.sin(2*np.pi*f*u)*np.exp(-u*(3+i)) for i,f in enumerate((1568,2093,2637)))*.04
+def rosnado(): u=tt(1.0); r=media(rng.standard_normal(len(u)),60); return (r*4+((u*62)%1-.5)*.5)*np.sin(np.pi*u/1.0)*(.6+.4*np.sin(u*90))*.22
+def arrulho():
+    u=tt(1.1); f=420+90*np.sin(u*6); return np.sin(2*np.pi*np.cumsum(f)/SR)*(.5+.5*np.sin(u*75))*np.sin(np.pi*u/1.1)*.14
+def bicada():
+    a=np.zeros(int(.9*SR))
+    for i in range(4): u=tt(.05); j=int(i*.2*SR); a[j:j+len(u)]+=rng.standard_normal(len(u))*np.exp(-u*120)*.25
+    return a
+def batidas():
+    a=np.zeros(int(1.8*SR))
+    for i in range(3): u=tt(.3); j=int(i*.55*SR); a[j:j+len(u)]+=np.sin(2*np.pi*65*u)*np.exp(-u*16)*.45
+    return a
+def passos():
+    a=np.zeros(int(2.4*SR))
+    for i in range(10): u=tt(.08); j=int(i*.22*SR); a[j:j+len(u)]+=media(rng.standard_normal(len(u)),8)*np.exp(-u*50)*.6
+    return a
+def vaia(): u=tt(1.8); return media(rng.standard_normal(len(u)),14)*np.sin(np.pi*u/1.8)*(1+.3*np.sin(u*20))*.22
+def fogos():
+    a=np.zeros(int(2.2*SR))
+    for i in range(4): u=tt(.5); j=int(i*.42*SR); a[j:j+len(u)]+=media(rng.standard_normal(len(u)),5)*np.exp(-u*9)*.25
+    return a
+def rebobina(): return fogos()[::-1]
+def caixaR(): u=tt(.7); return (np.sin(2*np.pi*1245*u)+np.sin(2*np.pi*1660*u))*np.exp(-u*7)*.07
+def subida(): u=tt(2.2); return np.sin(2*np.pi*np.cumsum(80+120*u)/SR)*(u/2.2)**2*.12
+def asas():
+    u=tt(1.4); return media(rng.standard_normal(len(u)),10)*(np.sin(2*np.pi*11*u)>0)*np.exp(-u*2)*.35
+def risada():
+    a=np.zeros(int(1.5*SR))
+    for i in range(6): u=tt(.14); j=int(i*.2*SR); f=170-i*9; a[j:j+len(u)]+=(((u*f)%1)-.5)*np.sin(np.pi*u/.14)*.2
+    return media(a,6)
+SFX=dict(boom=boom,tic=tic,coro=coro,brilho=brilho,rosnado=rosnado,arrulho=arrulho,bicada=bicada,batidas=batidas,passos=passos,vaia=vaia,fogos=fogos,rebobina=rebobina,caixa=caixaR,subida=subida,asas=asas,risada=risada)
+t=.3; cenas=[]; vozes=[]; legendas=[]
+for i,txt in enumerate(falas):
+    pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3')); a=ler(f'{dirr}/f{i}.mp3')
+    vozes.append((t,a)); fim=t+len(a)/SR
+    # legendas em grupos de ate 3 palavras, no tempo real da fala
+    orig=txt.split()
+    tempos=[pal[min(len(pal)-1,round(k*len(pal)/len(orig)))][0] for k in range(len(orig))]
+    k=0
+    while k<len(orig):
+        g=[orig[k]]
+        while len(g)<3 and k+len(g)<len(orig) and not re.search(r'[.!?:,]$',g[-1]) and len(' '.join(g+[orig[k+len(g)]]))<=18: g.append(orig[k+len(g)])
+        a0=t+tempos[k]; k+=len(g); a1=t+(tempos[k] if k<len(orig) else len(a)/SR)
+        legendas.append((a0,a1,' '.join(g).upper()))
+    extra=3.0 if 'batidas' in marcas.split(';')[i] else 0
+    cenas.append([t-.15 if i else 0,fim+.65+extra]); t=fim+.8+extra
+fim=cenas[-1][1]+.6; cenas[-1][1]=fim; n=int(fim*SR)
+voz=np.zeros(n); sfx=np.zeros(n)
+for ini,a in vozes: i=int(ini*SR); voz[i:i+len(a)]+=a[:n-i]
+for i,grupo in enumerate(marcas.split(';')):
+    for m in filter(None,grupo.split(',')):
+        nome,off=m.split('@'); s=SFX[nome](); j=int((cenas[i][0]+float(off))*SR); sfx[j:j+len(s)]+=s[:max(0,n-j)]
+x=np.arange(n)/SR
+musica=(np.sin(2*np.pi*55*x)+np.sin(2*np.pi*58.3*x)+.6*np.sin(2*np.pi*77.8*x))*.012*(.7+.3*np.sin(x*.7))
+env=np.sqrt(np.maximum(media(voz**2,1200)[:n],0)); duck=1-.55*np.clip(env*8,0,1)
+mix=np.clip(voz*1.25+(musica+sfx)*duck,-.98,.98)
+with wave.open(f'{dirr}/voz.wav','wb') as w: w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR); w.writeframes((mix*32767).astype(np.int16).tobytes())
+boca=[round(float(min(1,np.sqrt((voz[int(q/15*SR):int((q+1)/15*SR)]**2).mean()+1e-12)*6)),2) for q in range(int(fim*15))]
+json.dump({'t':cenas,'fim':fim,'boca':boca},open(f'{dirr}/tempos.json','w'))
+def h(v): return '%d:%02d:%05.2f'%(0,int(v//60),v%60)
+ass='[Script Info]\nPlayResX: 1080\nPlayResY: 1920\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: a,DejaVu Sans Mono,78,&H00FFFFFF,&H00000000,-1,1,9,3,8,40,40,150\n[Events]\nFormat: Start,End,Style,Text\n'
+ass+=''.join(f'Dialogue: {h(a)},{h(b)},a,{s}\n' for a,b,s in legendas)
+open(f'{dirr}/l.ass','w').write(ass)
+print('duracao',round(fim,1),'cenas',len(cenas),'pico',round(float(np.abs(mix).max()),2))
