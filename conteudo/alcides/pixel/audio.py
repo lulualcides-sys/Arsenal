@@ -24,14 +24,14 @@ KOKORO=None
 if 'kokoro' in sys.argv:
     from kokoro_onnx import Kokoro
     KOKORO=Kokoro('kokoro-v1.0.onnx','voices-v1.0.bin')
-grupos=[("A",["O motorista do meu ônibus","não é gente."],.45),("A",["E todo mundo sabe."],.65),("A",["Ele só não pode descobrir","que a gente sabe."],.65),("A",["No farol, ele conta","os passageiros com a língua."],.95),("M",["Tá boa a viagem, meu filho?"],1.3)]
+grupos=[("A",["Mano, o motorista do meu busão?","Não é gente não, véi!"],.35),("A",["E geral sabe, tá ligado?"],.5),("A",["Só que ele não pode nem sonhar","que a gente sabe, senão já era."],.55),("A",["No farol, o bicho fica contando a galera","com a língua! Com a língua, mano!"],.8),("M",["E aí, meu filho, tá boa a viagem?"],1.3)]
 t=.35; pos=[]
 for quem,partes,pausa in grupos:
     txt=" ".join(partes)
     if 'nat' in sys.argv:
         ix=grupos.index((quem,partes,pausa))
-        filtro=f"asetrate=24000*{.97 if quem=='M' else .94},aresample={SR},atempo={1.02 if quem=='M' else 1.05},"+("aecho=0.8:0.7:45:0.2," if quem=='M' else "")
-        raw=subprocess.run(['ffmpeg','-v','error','-i',f'nat/f{ix}.wav','-af',filtro+'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-f','s16le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout
+        filtro=f"asetrate=24000*{.97 if quem=='M' else .94},aresample={SR},atempo={1.02 if quem=='M' else 1.08},"+("aecho=0.8:0.7:45:0.2," if quem=='M' else "")
+        raw=subprocess.run(['ffmpeg','-v','error','-i',f'nat2/f{ix}.wav','-af',filtro+'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-f','s16le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout
         a=tratar(np.frombuffer(raw,np.int16).astype(float)/32768)
     elif quem=="A": a=tratar(fala(narrador,txt,length_scale=1.06,noise_scale=.6,noise_w_scale=.75))
     else: a=tratar(fala(monstro,txt,length_scale=.95,noise_scale=.667,noise_w_scale=.8),f"asetrate={SR}*0.84,aresample={SR},atempo=1.06,")
@@ -39,6 +39,17 @@ for quem,partes,pausa in grupos:
         pos.append((t+c0,t+c1,partes[n_],quem,a[int(c0*SR):int(c1*SR)]))
     t+=len(a)/SR+pausa
 fim=t; n=int((fim+.3)*SR); voz=np.zeros(n)
+for ini,_,_,_,a in pos: i=int(ini*SR); voz[i:i+len(a)]+=a[:n-i]
+# emocao de cada trecho: (tremor 0..1, volume, altura)
+EMO=[(.35,1,1),(.45,1,1),(.2,.95,1),(.65,.68,1),(1,.68,1),(.25,1,1),(.9,1.12,1.07),(0,1,1)]
+assert len(pos)==len(EMO)
+def reagir(a,tremor,vol,alt):
+    n_=int(len(a)/alt); u=np.arange(n_)/SR
+    onda=np.sin(2*np.pi*7.2*u+1.3*np.sin(2*np.pi*2.1*u))
+    a=np.interp(np.arange(n_)*alt+onda*tremor*.0028*SR,np.arange(len(a)),a)   # voz tremida (altura)
+    return np.clip(a*(1+onda*.32*tremor)*vol,-.97,.97)                         # voz tremida (forca)
+pos=[(i0,i0+min(i1-i0,len(a)/SR/e[2]),tx,q,reagir(a,*e)) for (i0,i1,tx,q,a),e in zip(pos,EMO)]
+voz=np.zeros(n)
 for ini,_,_,_,a in pos: i=int(ini*SR); voz[i:i+len(a)]+=a[:n-i]
 T=[p[0] for p in pos]; x=np.arange(n)/SR; rng=np.random.default_rng(3)
 def grave(sig,k): 
@@ -65,6 +76,9 @@ poe(T[5]-.1,boom()); poe(T[6]-.1,slurp())
 luzes=[round(T[2]-.25,2),round(T[5]-.45,2),round(T[7]-.45,2)]
 for l in luzes: poe(l,chiado(.3))
 poe(T[7]-.35,boom()*.8)
+# susto na respiracao antes das falas de medo
+def puxar(d=.42): u=tt(d); r=rng.standard_normal(len(u)); c=np.cumsum(np.insert(r,0,0)); r=(c[6:]-c[:-6])/6; r=np.concatenate([r,np.zeros(5)]); return r*(u/d)**2*.2
+poe(T[3]-.45,puxar()); poe(T[6]-.3,puxar(.28))
 env=np.sqrt(grave(voz**2,800)); duck=1-.45*np.clip(env*8,0,1)
 fundo=(motor+musica)*duck+sfx*(1-.25*np.clip(env*8,0,1))
 mix=np.clip(voz+fundo,-.99,.99)
@@ -72,13 +86,20 @@ with wave.open("voz.wav","wb") as w: w.setnchannels(1); w.setsampwidth(2); w.set
 boca=[]
 for q in range(int((fim+.3)*15)+1):
     s=voz[int(q/15*SR):int((q/15+1/15)*SR)]; boca.append(round(float(min(1,np.sqrt((s**2).mean())*5)) if len(s) else 0,2))
-json.dump({"t":[[round(a,3),round(b,3),f,q] for a,b,f,q,_ in pos],"fim":round(fim,3),"boca":boca,"luzes":luzes},open("tempos.json","w"),ensure_ascii=False)
+json.dump({"t":[[round(a,3),round(b,3),f,q,e[0]] for (a,b,f,q,_),e in zip(pos,EMO)],"fim":round(fim,3),"boca":boca,"luzes":luzes},open("tempos.json","w"),ensure_ascii=False)
 def h(v): return "0:00:%05.2f"%v
 ass="[Script Info]\nPlayResX: 1080\nPlayResY: 1920\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: a,DejaVu Sans Mono,84,&H00FFFFFF,&H00000000,-1,1,9,3,8,60,60,170\nStyle: m,DejaVu Sans Mono,84,&H005C5CFF,&H00000000,-1,1,9,3,8,60,60,170\n[Events]\nFormat: Start,End,Style,Text\n"
-for a,b,f,q,_ in pos:
+for ix_,(a,b,f,q,_) in enumerate(pos):
+    tr=EMO[ix_][0]
     w=f.upper().split(); g=[" ".join(w[i:i+2]) for i in range(0,len(w),2)]; tot=sum(map(len,g)); y=a
     for s in g:
-        d=(b-a)*len(s)/tot; ass+=f"Dialogue: {h(y)},{h(y+d)},{'m' if q=='M' else 'a'},{s}\n"; y+=d
+        d=(b-a)*len(s)/tot
+        if tr<.5: ass+=f"Dialogue: {h(y)},{h(y+d)},{'m' if q=='M' else 'a'},{s}\n"
+        else:
+            z=y
+            while z<y+d-.01:
+                dx,dy=rng.integers(-int(16*tr),int(16*tr)+1,2); ass+=f"Dialogue: {h(z)},{h(min(z+.066,y+d))},a,{{\\pos({540+dx},{170+dy})}}{s}\n"; z+=.066
+        y+=d
 open("l.ass","w").write(ass)
 db=lambda s: round(20*np.log10(np.sqrt((s**2).mean())+1e-9),1)
 print("duracao",round(fim,2),"voz dB",db(voz[env>.03]),"fundo dB",db(fundo),"pico",round(float(np.abs(mix).max()),2))
