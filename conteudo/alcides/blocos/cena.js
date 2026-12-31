@@ -35,13 +35,13 @@ const faceM=a=>tex((g,a)=>{olhos(g,a,'#e8b400');ln(g,[80,125,160,70,235,135],30,
   g.fillStyle='#3a0d10';g.beginPath();g.moveTo(95,355);g.quadraticCurveTo(256,350,417,355);g.quadraticCurveTo(360,505,256,505);g.quadraticCurveTo(150,505,95,355);g.fill();
   g.fillStyle='#fff';for(let i=0;i<8;i++)g.fillRect(128+i*33,358,29,36);ln(g,[100,350,256,305,412,350],26,'#cfcfcf');});
 function pessoa(o){const g=G(S);
-  const pernas=[];for(const s of [-1,1]){const l=G(g,s*.23,.8,0);box(l,.42,.8,.46,o.calca,0,-.4,0);box(l,.45,.2,.6,o.pe,0,-.7,.07);pernas.push(l);}
+  const pernas=[];for(const s of [-1,1]){const l=G(g,s*.23,.8,0);box(l,.42,.48,.46,o.calca,0,-.22,0);const j=G(l,0,-.42,0);box(j,.4,.4,.42,o.calca,0,-.18,0);box(j,.44,.2,.56,o.pe,0,-.32,.07);pernas.push([l,j]);}
   const corpo=G(g,0,.8,0);box(corpo,1.05,1.15,.62,o.roupa,0,.57,0,.14);
   const br=[];for(const s of [-1,1]){const b=G(corpo,s*.69,1.02,0);box(b,.34,.95,.42,o.roupa,0,-.4,0,.12);box(b,.28,.28,.34,o.pele,0,-.98,0,.1);br.push(b);}
   const cab=G(corpo,0,1.17,0);box(cab,1.12,1.02,.96,o.pele,0,.5,0,.3);
   const f=o.face&&o.face();if(f){const p=new THREE.Mesh(new THREE.PlaneGeometry(.92,.92),new THREE.MeshStandardMaterial({map:f.t,transparent:true,roughness:.6}));p.position.set(0,.49,.486);cab.add(p);}
   for(const s of [-1,1]) box(cab,.14,.28,.2,o.pele,s*.6,.5,0,.06);
-  o.extra&&o.extra(corpo,cab);return {g,corpo,cab,br,f,pernas,sentar(){pernas.forEach(l=>l.rotation.x=-1.45);}};}
+  o.extra&&o.extra(corpo,cab);return {g,corpo,cab,br,f,pernas,sentar(){pernas.forEach(([l,j])=>{l.rotation.x=-1.5;j.rotation.x=1.5;});}};}
 const pele=0xb0704a;
 const ali=pessoa({pele,roupa:0xe0a010,calca:0x26334d,pe:0xf2f2f2,face:faceA,extra(c,h){box(h,1.15,.3,.99,0x17100c,0,.96,0,.14);box(h,1.15,.3,.5,0x3a2a22,0,.74,-.25,.1);
   box(c,.7,.3,.08,0xc98d0c,0,.3,.33);for(const s of [-1,1])box(c,.05,.5,.05,0xf4e7c0,s*.16,.82,.34,.02);const cap=box(c,.95,.4,.3,0xc98d0c,0,1.1,-.36,.15);}});
