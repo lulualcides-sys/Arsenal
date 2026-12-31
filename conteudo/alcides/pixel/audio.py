@@ -28,10 +28,10 @@ grupos=[("A",["O motorista do meu ônibus","não é gente."],.45),("A",["E todo 
 t=.35; pos=[]
 for quem,partes,pausa in grupos:
     txt=" ".join(partes)
-    if quem=="A" and KOKORO:
-        import soundfile as sf
-        y,sr=KOKORO.create(txt,voice='pm_alex',speed=.95,lang='pt-br'); sf.write('k.wav',y,sr)
-        raw=subprocess.run(['ffmpeg','-v','error','-i','k.wav','-f','s16le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout
+    if 'nat' in sys.argv:
+        ix=grupos.index((quem,partes,pausa))
+        filtro=f"asetrate=24000*{.97 if quem=='M' else .94},aresample={SR},atempo={1.02 if quem=='M' else 1.05},"+("aecho=0.8:0.7:45:0.2," if quem=='M' else "")
+        raw=subprocess.run(['ffmpeg','-v','error','-i',f'nat/f{ix}.wav','-af',filtro+'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse','-f','s16le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout
         a=tratar(np.frombuffer(raw,np.int16).astype(float)/32768)
     elif quem=="A": a=tratar(fala(narrador,txt,length_scale=1.06,noise_scale=.6,noise_w_scale=.75))
     else: a=tratar(fala(monstro,txt,length_scale=.95,noise_scale=.667,noise_w_scale=.8),f"asetrate={SR}*0.84,aresample={SR},atempo=1.06,")
