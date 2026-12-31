@@ -2,7 +2,7 @@
 const _tc=document.createElement('canvas');_tc.width=W;_tc.height=H;const _tg=_tc.getContext('2d',{willReadFrequently:true});
 function texto(cx,cy,str,cor,tam=9){cx*=S;cy*=S;tam*=S;_tg.clearRect(0,0,W,H);_tg.font=`bold ${tam}px 'DejaVu Sans Mono',monospace`;_tg.textAlign='center';_tg.textBaseline='middle';_tg.fillStyle='#fff';_tg.fillText(str,cx,cy);
   const w=Math.ceil(_tg.measureText(str).width)+4,x0=Math.max(0,Math.round(cx-w/2)),y0=Math.max(0,Math.round(cy-tam)),ww=Math.min(W-x0,w),hh=Math.min(H-y0,tam*2);if(ww<1||hh<1)return;
-  const d=_tg.getImageData(x0,y0,ww,hh).data,col=hex(cor);for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)if(d[(j*ww+i)*4+3]>110)set(x0+i,y0+j,col);}
+  const d=_tg.getImageData(x0,y0,ww,hh).data,col=hex(cor);for(let j=0;j<hh;j++)for(let i=0;i<ww;i++)if(d[(j*ww+i)*4+3]>110)set(window.ESPELHO?x0+ww-1-i:x0+i,y0+j,col);}
 // cartaz preso na parede, com uma ou mais linhas
 function cartaz(cx,cy,linhas,o={}){const tam=o.tam||7,w=o.w||Math.max(...linhas.map(l=>l.length))*tam*.62+8,h=linhas.length*(tam+2)+7;
   caixa(cx-w/2,cy-h/2,w,h,2,o.papel||P.branco,{chato:true,base:o.base??3.6});linhas.forEach((l,i)=>texto(cx,cy-h/2+4+tam/2+i*(tam+2),l,o.cor||'#2a0a10',tam));

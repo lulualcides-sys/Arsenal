@@ -76,7 +76,7 @@ function banco(x,y,w){caixa(x-w/2,y,w,120,18,P.banco);caixa(x-w/2+8,y+8,w-16,70,
 function alcides(t,k,x,y,s,o){const Q=v=>v*s,rim=hex('#56d8ff'),rim2=hex('#ff5c8a');const tx=o.tx||0;
   caixa(x-Q(46),y+Q(48),Q(92),Q(108),Q(30),P.mostarda,{rim});caixa(x-Q(27),y+Q(112),Q(54),Q(28),Q(9),P.mostarda,{base:1.6});for(const d of [-1,1])tubo([[x+Q(d*11),y+Q(56)],[x+Q(d*13),y+Q(96)]],Math.max(1.2,Q(2.2)),P.branco);
   for(const d of [-1,1]){tubo([[x+Q(d*22),y+Q(158)],[x+Q(d*24),y+Q(198)]],[Q(13),Q(9)],P.jeans);if(!o.empe)elip(x+Q(d*22),y+Q(155),Q(19),Q(14),P.jeans,{base:2.6});elip(x+Q(d*25),y+Q(204),Q(16),Q(9),P.branco);}
-  for(const d of [-1,1]){elip(x+Q(d*38),y+Q(68),Q(15),Q(17),P.mostarda,{rim:d>0?rim:null});const h=o.maos&&o.maos[d<0?0:1];if(h){tubo([[x+Q(d*42),y+Q(70)],[(x+Q(d*56)+h[0])/2+d*Q(8),(y+Q(92)+h[1])/2+Q(10)],h],[Q(14),Q(10),Q(7)],P.mostarda,{rim:d>0?rim:null});elip(h[0],h[1],Q(10),Q(10),P.pele,{base:2.8});}else{tubo([[x+Q(d*42),y+Q(70)],[x+Q(d*55),y+Q(111)],[x+Q(d*26),y+Q(137)]],[Q(14),Q(11),Q(7.5)],P.mostarda,{rim:d>0?rim:null});mao(x+Q(d*24),y+Q(143),s*.95,d,P.pele);}}
+  for(const d of [-1,1]){elip(x+Q(d*38),y+Q(68),Q(15),Q(17),P.mostarda,{rim:d>0?rim:null});const h=o.maos&&o.maos[d<0?0:1];if(h){tubo([[x+Q(d*42),y+Q(70)],[(x+Q(d*56)+h[0])/2+d*Q(8),(y+Q(92)+h[1])/2+Q(10)],h],[Q(14),Q(10),Q(7)],P.mostarda,{rim:d>0?rim:null});maoDir(h,[(x+Q(d*56)+h[0])/2+d*Q(8),(y+Q(92)+h[1])/2+Q(10)],Q(10),-d,P.pele);}else{tubo([[x+Q(d*42),y+Q(70)],[x+Q(d*55),y+Q(111)],[x+Q(d*26),y+Q(137)]],[Q(14),Q(11),Q(7.5)],P.mostarda,{rim:d>0?rim:null});mao(x+Q(d*24),y+Q(143),s*.95,d,P.pele);}}
   elip(x,y+Q(52),Q(34),Q(12),P.mostarda,{base:1.4});
   const hx=x+tx,hy=y+Q(o.baixa*9);for(const d of [-1,1]){elip(hx+Q(d*38),hy+Q(6),Q(8),Q(12),P.pele,{rim:d>0?rim2:null});}
   forma(hx-Q(42),hy-Q(50),hx+Q(42),hy+Q(50),(px,py)=>{const v=(py-hy)/Q(47);if(v<-1||v>1)return null;const w=Q(38)*(v<0?Math.sqrt(1-v*v):Math.pow(1-Math.pow(v,4),.6)*(1-v*.14)),u=(px-hx)/(w||1);return Math.abs(u)<=1?[u*.9,v*.8]:null;},P.pele,{rim:rim2});
@@ -112,6 +112,11 @@ function mao(x,y,s,d,ramp){const Q=v=>v*s;
   caixa(x-Q(11),y-Q(10),Q(22),Q(16),Q(6),ramp,{base:2.6});
   const comp=[13,16,17,14];for(let i=0;i<4;i++){const j=d<0?3-i:i,fx=x-Q(11)+i*Q(5.5),len=Q(comp[j]);caixa(fx,y+Q(1),Math.max(4,Q(6.2)),len,Math.max(2,Q(3)),ramp,{base:2.7-j*.12,forca:1.8});
     pt(fx+1.5,y+Q(1)+len*.55,rgb(ramp[1]),Math.max(2,Math.round(Q(3))),1);}}
+// mao aberta apontando na direcao do braco: palma, polegar e quatro dedos
+function maoDir(h,cot,r,d,ramp){let ux=h[0]-cot[0],uy=h[1]-cot[1];const n=Math.hypot(ux,uy)||1;ux/=n;uy/=n;const vx=-uy,vy=ux,P_=(a,b)=>[h[0]+ux*a*r+vx*b*r,h[1]+uy*a*r+vy*b*r];
+  tubo([P_(-.2,d*.8),P_(.35,d*1.35),P_(.95,d*1.45)],[r*.38,r*.3,r*.24],ramp,{base:2.5});
+  [-.66,-.22,.22,.66].forEach((b,i)=>tubo([P_(.35,b),P_(i===1||i===2?2.05:1.75,b*1.3)],[r*.27,r*.2],ramp,{base:2.8}));
+  elip(h[0],h[1],r*.92,r*.92,ramp,{base:2.7});}
 // fileiras continuas de dentes dentro da boca, com gengiva e duas presas
 function dentes(cx,cy,ab=1){const L=4.8;
   for(let dx=-24;dx<=24;dx++){const u=dx/27,fundo=cy+26+23*ab*(1-u*u),topo=Math.round(cy+27+u*u*2);
@@ -140,7 +145,7 @@ function figurante(x,y,nome,o={}){const c=ELENCO[nome],s=o.s??1,Q=v=>v*s,pele=P[
   caixa(x-w,oy,w*2,y+Q(86)-oy,Math.min(w*.7,Q(14)),roupa);
   if(!o.empe)for(const d of [-1,1])elip(x+d*w*.55,y+Q(88),Math.max(Q(10),w*.55),Q(10),P[c.calca],{base:2.8});
   if(c.gravata){forma(x-Q(8),oy,x+Q(8),oy+Q(14),(px,py)=>Math.abs(px-x)<(oy+Q(14)-py)*.55?[0,0]:null,P.branco);tubo([[x,oy+Q(5)],[x,oy+Q(34)]],Q(2.6),P.vermelho);}
-  for(const d of [-1,1]){const h=o.maos&&o.maos[d<0?0:1],e=c.corpo>24?[Q(10),Q(8),Q(5)]:[Q(7),Q(5.5),Q(4)];if(h){tubo([[x+d*(w-Q(1)),oy+Q(9)],[(x+d*(w+Q(10))+h[0])/2+d*Q(5),(oy+Q(30)+h[1])/2+Q(6)],h],e,roupa);elip(h[0],h[1],Q(6.5),Q(6.5),pele);}else{tubo([[x+d*(w-Q(1)),oy+Q(9)],[x+d*(w+Q(5)),y+Q(58)],[x+d*Q(7),y+Q(74)]],e,roupa);elip(x+d*Q(6),y+Q(75),Q(5.5),Q(5.5),pele);}}
+  for(const d of [-1,1]){const h=o.maos&&o.maos[d<0?0:1],e=c.corpo>24?[Q(10),Q(8),Q(5)]:[Q(7),Q(5.5),Q(4)];if(h){tubo([[x+d*(w-Q(1)),oy+Q(9)],[(x+d*(w+Q(10))+h[0])/2+d*Q(5),(oy+Q(30)+h[1])/2+Q(6)],h],e,roupa);maoDir(h,[(x+d*(w+Q(10))+h[0])/2+d*Q(5),(oy+Q(30)+h[1])/2+Q(6)],Q(6.5),-d,pele);}else{tubo([[x+d*(w-Q(1)),oy+Q(9)],[x+d*(w+Q(5)),y+Q(58)],[x+d*Q(7),y+Q(74)]],e,roupa);maoDir([x+d*Q(7),y+Q(74)],[x+d*(w+Q(5)),y+Q(58)],Q(5.5),-d,pele);}}
   for(const d of [-1,1]){elip(x+d*rx,hy+Q(2),Q(4),Q(6),pele);if(c.brinco)elip(x+d*(rx+Q(1)),hy+Q(11),Q(3),Q(3),P.ouro,{base:3.5});}
   elip(x,hy,rx,ry,pele);
   const topo=(lim,r2)=>forma(x-rx-2,hy-ry-4,x+rx+2,hy+ry,(px,py)=>{const u=(px-x)/(rx+1),v=(py-hy)/(ry+2);return u*u+v*v<=1&&v<lim(u)?[u,v]:null;},r2,{forca:2.6});

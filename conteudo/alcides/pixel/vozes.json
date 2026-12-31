@@ -33,5 +33,10 @@
   "pt-BR-ThalitaMultilingualNeural",
   "+10%",
   "-10Hz"
+ ],
+ "reflexo": [
+  "pt-BR-AntonioNeural",
+  "-6%",
+  "-20Hz"
  ]
 }

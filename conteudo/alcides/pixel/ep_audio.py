@@ -5,7 +5,7 @@ import numpy as np, edge_tts, edge_tts.communicate as C
 if os.path.exists('/root/.ccr/ca-bundle.crt'): C.SSL_CTX.load_verify_locations('/root/.ccr/ca-bundle.crt')
 SR=24000
 roteiro,dirr,marcas=sys.argv[1:4]; os.makedirs(dirr,exist_ok=True)
-linhas=[l.split('|') for l in open(roteiro) if re.match(r'\| \d',l) and len(l.split('|'))>=7]
+linhas=[l.split('|') for l in open(roteiro) if re.match(r'\| \d',l) and len(l.split('|'))>=6]
 col=4 if 'Tempo' in open(roteiro).read() else 3
 falas=[c[col].strip() for c in linhas]
 async def falar(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
@@ -95,7 +95,7 @@ boca=[round(float(min(1,np.sqrt((voz[int(q/15*SR):int((q+1)/15*SR)]**2).mean()+1
 json.dump({'t':cenas,'fim':fim,'boca':boca,'falas':ditas},open(f'{dirr}/tempos.json','w'))
 def h(v): return '%d:%02d:%05.2f'%(0,int(v//60),v%60)
 ass='[Script Info]\nPlayResX: 1080\nPlayResY: 1920\n[V4+ Styles]\nFormat: Name,Fontname,Fontsize,PrimaryColour,OutlineColour,Bold,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV\nStyle: a,DejaVu Sans Mono,78,&H00FFFFFF,&H00000000,-1,1,9,3,8,40,40,150\n[Events]\nFormat: Start,End,Style,Text\n'
-cor={'vovo':'&H00E0A0FF&','careca':'&H0070E080&','cacheada':'&H00C080FF&','cida':'&H00FFD070&','executivo':'&H00FFA060&','jeff':'&H0060D0FF&','jovem':'&H006060FF&'}
+cor={'reflexo':'&H00FFE080&','vovo':'&H00E0A0FF&','careca':'&H0070E080&','cacheada':'&H00C080FF&','cida':'&H00FFD070&','executivo':'&H00FFA060&','jeff':'&H0060D0FF&','jovem':'&H006060FF&'}
 ass+=''.join(f'Dialogue: {h(a)},{h(b)},a,{s}\n' for a,b,s in legendas)
 ass+=''.join(f'Dialogue: {h(a)},{h(b)},a,{{\\c{cor[q]}}}{s}\n' for a,b,q,s in ditos)
 open(f'{dirr}/l.ass','w').write(ass)
