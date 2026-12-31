@@ -12,7 +12,7 @@ function escurece(a){for(let i=0;i<buf.length;i+=4){buf[i]*=1-a;buf[i+1]*=1-a;bu
 function fundoLiso(ramp,v=2.8){tela(0,0,180,320,(x,y,px,py)=>tom(ramp,v-Math.hypot((x-90)/130,(y-140)/200)*1.3+(((x%20)+20)%20<1?-.45:0),px,py));}
 function lagrima(x,y,u,r){const yy=y+u*r*9;tubo([[x,y],[x,yy]],r*.25,P.azulc,{base:4,contorno:false});elip(x,yy,r*.7,r,P.azulc,{base:4.2,forca:1.4,contorno:false});pt(x-r*.3,yy-r*.5,'#ffffff',r*.35,r*.35);}
 // salao de festa: parede, bandeirinhas e baloes nos cantos
-function choraFig(t,nome,x,y,s){const c=ELENCO[nome],hy=y+((c.baixo||0)-(c.alto||0))*s;for(const d of [-1,1])lagrima(x+d*c.rx*.42*s,hy+(c.oculos?2:2.6)*s,(t*.9+(d>0?.5:0))%1,1.5*s);}
+function choraFig(t,nome,x,y,s,vira=0){x+=vira;const c=ELENCO[nome],hy=y+((c.baixo||0)-(c.alto||0))*s;for(const d of [-1,1])lagrima(x+d*c.rx*.42*s,hy+(c.oculos?2:2.6)*s,(t*.9+(d>0?.5:0))%1,1.5*s);}
 function choraAl(x,y,s,u){for(const d of [-1,1])lagrima(x+d*15*s,y+7*s,u,2*s);}
 // coxinha presa na mao direita: desenha a coxinha e depois os dedos por cima
 function segura(h,s,cs){const[hx,hy]=h;coxinha(hx-7*s,hy-7*s,cs);tubo([[hx+5*s,hy+5*s],[hx-2*s,hy+1*s],[hx-9*s,hy-1*s]],[5*s,4*s,3*s],P.pele);}
@@ -40,7 +40,7 @@ const SHOTS=[
 (t,k,d)=>{fundoLiso(P.preto,2.4);caixa(20,54,140,248,14,P.preto,{base:3});caixa(27,64,126,228,6,P.branco,{chato:true,base:3.6});texto(90,76,'LUTO','#12080c',14);caixa(46,88,88,104,3,P.preto,{chato:true,base:4});al(t,90,128,.55,{blink:0});caixa(27,192,126,100,2,P.branco,{chato:true,base:3.6});
   texto(90,206,'ALCIDES','#12080c',13);texto(90,224,'DESCANSE EM PAZ,','#3a3658',9);texto(90,236,'GUERREIRO','#3a3658',9);const n=Math.floor(Math.max(0,k-1)*9);texto(90,262,'curtidas: '+Math.min(n,3),'#90181c',9);if(k>2.6)texto(90,276,'Jefferson viu','#90181c',8);return[90,166,1.02+.05*suave(k/d)];},
 (t,k,d)=>{festa(P.roxo);const m=[[44,226],[66,226]];gente(t,'avo',146,160,.95,{triste:1,vira:-5,maos:[[128,228],[160,228]]});gente(t,'mae',34,148,.95,{triste:1,vira:5,maos:[[16,224],[56,224]]});
-  mesa(52,232,76);retrato(t,90,196);vela(t,58,232);vela(t,122,232);choraFig(t,'avo',146,160,.95);choraFig(t,'mae',34,148,.95);return[90,180,1+.12*suave(k/d)];},
+  mesa(52,232,76);retrato(t,90,196);vela(t,58,232);vela(t,122,232);choraFig(t,'avo',146,160,.95,-5);choraFig(t,'mae',34,148,.95,5);return[90,180,1+.12*suave(k/d)];},
 (t,k,d)=>{festa(P.parede);gente(t,'tio',146,150,.8,{triste:1,maos:[[132,200],[160,200]]});const sobe=Math.round(Math.abs(Math.sin(t*4))*6),h=[96,238-sobe];al(t,62,170,1,{semBoca:true,lx:Math.sin(t*1.5),maos:[null,h]});disfarce(62,170,1);
   coxinha(h[0]-8,h[1]-13,1.15);dedo(h,1.1);mesa(110,262,62);bandeja(141,256);return[88,188,1+.14*suave(k/d)];},
 (t,k,d)=>{fundoLiso(P.verde,2.8);const a=[54,206],b=[128,192+Math.round(Math.sin(t*9)*5)];gente(t,'mae',90,128,1.5,{maos:[a,b]},[11,6]);
