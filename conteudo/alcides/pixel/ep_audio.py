@@ -106,7 +106,7 @@ if os.environ.get('MUSICA')=='caixinha':
     for q,f in ((cenas[-1][0]+1.7,220),(cenas[-1][0]+1.7,261.6),(cenas[-1][0]+1.7,329.6)): nota(q,f,3.0,.07)
 if os.environ.get('MUSICA')=='alegre':
     # batida leve em tom maior; para na cena da surpresa e volta na seguinte
-    musica=np.zeros(n); c_=int(os.environ.get('CORTE','5')); para=cenas[c_][0]; volta=cenas[c_+1][0]
+    musica=np.zeros(n); c_=int(os.environ.get('CORTE','5')); para=cenas[c_][0]; volta=cenas[c_+1][0] if c_+1<len(cenas) else fim
     def nota(ini,f,dur,vol,dec=7):
         u=tt(dur); s=(np.sin(2*np.pi*f*u)+.25*np.sin(4*np.pi*f*u))*np.exp(-u*dec)*np.minimum(1,u*300)*vol
         j=int(ini*SR); musica[j:j+len(s)]+=s[:max(0,n-j)]
