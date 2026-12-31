@@ -35,3 +35,20 @@ Terror com zoeira. Só o narrador fala (voz aprovada). O pombo se comunica por p
 
 ## Legenda do post
 O síndico do meu prédio é um pombo. Repare na foto do corredor. #terror #historia #animacao
+
+## Easter eggs de 2026 (escondidos no cenário, a história não muda)
+| Cena | Onde fica escondido |
+|---|---|
+| 1 | Crachá do pombo com o número 67 |
+| 2 | Cartaz rasgado no corredor: "FIM DA ESCALA 6x1? REUNIÃO NO 301" |
+| 3 | Adesivo no elevador: morango cravejado de pedras, com preço "2 RINS" |
+| 4 | Padaria na janela: "PÃO SABOR ENERGÉTICO" |
+| 5 | Camiseta da Dona Cida: "SE TOCA, BABU" |
+| 6 | Calendário do quarto parado em 67 de dezembro |
+| 7 | Caixa de jogo "GTA 6" no chão, ainda lacrada |
+| 8 | Camisa da seleção pendurada, com um bilhete: "NÃO FALE DO HAALAND" |
+| 9 | Janela: letreiro do ônibus marcando linha 67 |
+| 10 | Último quadro: os dedos do de baixo fazem o gesto do "six seven" |
+
+Regra para os próximos vídeos: sempre esconder referências atuais em cartazes, adesivos e objetos.
+Comentário fixado no post: "Tem 10 referências escondidas. Quantas você achou?"
