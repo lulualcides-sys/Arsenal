@@ -74,8 +74,8 @@ function loterica(t,semCartaz,hz=240){tela(0,0,180,hz,(x,y,px,py)=>{const junta=
   for(const x of [4,140]){caixa(x,150,36,4,1,P.ruivo,{base:3});}elip(22,140,11,9,P.rosa,{base:3});elip(31,140,3,3.4,P.rosa,{base:3.6});pt(20,130,'#12080c',5,1.5);for(const d of [-1,1])caixa(22+d*6-2,147,4,4,1,P.rosa,{base:2});
   forma(150,130,166,144,(a,b)=>Math.abs(a-158)<8-(b-130)*.35?[(a-158)/9,0]:null,P.ouro,{base:3.6});caixa(156,143,4,5,0,P.ouro,{base:2.6});caixa(151,147,14,3,1,P.ouro,{base:3});
   piso(hz,P.velho,{xadrez:true});desfoca(S);
-  caixa(40,30,100,26,5,P.ouro,{base:3});caixa(43,33,94,20,3,P.verde,{base:2.6});texto(90,43.5,'LOTÉRICA','#ffffff',12);
-  if(semCartaz)return;caixa(130,80,42,30,2,P.branco,{base:3.8,chato:true});texto(151,89,'HEXA','#12080c',7);texto(151,101,'2030','#90181c',7);}
+  caixa(40,56,100,26,5,P.ouro,{base:3});caixa(43,59,94,20,3,P.verde,{base:2.6});texto(90,69.5,'LOTÉRICA','#ffffff',12);
+  if(semCartaz)return;caixa(130,90,42,30,2,P.branco,{base:3.8,chato:true});texto(151,99,'HEXA','#12080c',7);texto(151,111,'2030','#90181c',7);}
 function volante(x,y,s){caixa(x-15*s,y-20*s,30*s,40*s,2,P.branco,{base:4,chato:true});caixa(x-15*s,y-20*s,30*s,8*s,2,P.verde,{base:3.4,chato:true});for(let i=0;i<4;i++)for(let j=0;j<5;j++){const marcado=[0,6,11,13,18,19].includes(j*4+i);pt(x+(-12+i*7)*s,y+(-8+j*5.4)*s,marcado?'#12080c':'#c9b99a',4*s,3*s);}}
 function bola(x,y,r,n){elip(x,y,r,r,P.verde,{base:3,forca:2.6});elip(x,y,r*.62,r*.62,P.branco,{base:4,contorno:false});texto(x,y+.5,n,'#12080c',r*.78);}
 const NUMS=['05','15','35','49','54','59'];
