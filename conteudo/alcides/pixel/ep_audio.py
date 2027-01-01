@@ -11,18 +11,24 @@ col=4 if 'Tempo' in open(roteiro).read() else 3
 elenco='| Quem |' in open(roteiro).read()
 quem_=[c[2].strip() for c in linhas] if elenco else []
 if elenco: col=3
-VOZES={'narrador':('pt-BR-AntonioNeural','+0%','+0Hz'),'alcides':('pt-BR-AntonioNeural','+6%','+22Hz'),'capivara':('pt-BR-FranciscaNeural','-6%','-14Hz'),'jefferson':('pt-BR-AntonioNeural','-4%','-16Hz'),'seguranca':('pt-BR-AntonioNeural','-8%','-22Hz'),'mae':('pt-BR-FranciscaNeural','+2%','+0Hz'),
-  'velha':('pt-BR-FranciscaNeural','-14%','-6Hz'),'motoboy':('pt-BR-AntonioNeural','+14%','+6Hz'),'palhaco':('pt-BR-AntonioNeural','+10%','+45Hz'),
-  'noiva':('pt-BR-ThalitaMultilingualNeural','+4%','+4Hz'),'pirata':('pt-BR-AntonioNeural','-12%','-32Hz'),'surfista':('pt-BR-AntonioNeural','-18%','-4Hz'),
-  'et':('pt-BR-ThalitaMultilingualNeural','-6%','-34Hz'),'galinha':('pt-BR-ThalitaMultilingualNeural','+14%','+30Hz'),'coruja':('pt-BR-FranciscaNeural','-4%','+10Hz'),'todos':('pt-BR-AntonioNeural','-6%','+0Hz')}
+_V=dict(antonio='pt-BR-AntonioNeural',francisca='pt-BR-FranciscaNeural',thalita='pt-BR-ThalitaMultilingualNeural',andrew='en-US-AndrewMultilingualNeural',
+  brian='en-US-BrianMultilingualNeural',william='en-AU-WilliamMultilingualNeural',ava='en-US-AvaMultilingualNeural',emma='en-US-EmmaMultilingualNeural')
+VOZES={q:(_V[v],'+0%','+0Hz') for q,v in dict(narrador='antonio',alcides='andrew',seguranca='william',jefferson='william',mae='francisca',capivara='francisca',
+  velha='francisca',motoboy='brian',palhaco='william',noiva='thalita',pirata='william',surfista='brian',et='ava',galinha='thalita',coruja='francisca',todos='antonio').items()}
 falas=[c[col].strip() for c in linhas]
-async def falar(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
+async def falar_(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
     pal=[]
     with open(dst,'wb') as f:
         async for ch in edge_tts.Communicate(txt,voz,rate=rate,pitch=pitch,boundary='WordBoundary').stream():
             if ch['type']=='audio': f.write(ch['data'])
             elif ch['type']=='WordBoundary': pal.append((ch['offset']/1e7,(ch['offset']+ch['duration'])/1e7,ch['text']))
     return pal
+async def falar(*a,**k):  # o servico as vezes derruba a conexao: tenta de novo
+    for n in range(4):
+        try: return await falar_(*a,**k)
+        except edge_tts.exceptions.EdgeTTSException:
+            if n==3: raise
+            await asyncio.sleep(3*(n+1))
 def ler(f): return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-f','s16le','-ac','1','-ar',str(SR),'-'],capture_output=True,check=True).stdout,np.int16).astype(float)/32768
 rng=np.random.default_rng(5)
 def tt(d): return np.arange(int(d*SR))/SR
@@ -75,7 +81,7 @@ t=.3; cenas=[]; vozes=[]; legendas=[]; ditas=[]; ditos=[]
 for i,txt in enumerate(falas):
     pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3',*(VOZES[quem_[i]] if elenco else ()))); a=ler(f'{dirr}/f{i}.mp3')
     if elenco:  # tira o silencio das pontas para a fala entrar seca
-        u_=np.where(np.abs(a)>.01)[0]; c0=max(0,u_[0]-600); a=a[c0:u_[-1]+1800]; pal=[(max(0,p[0]-c0/SR),max(0,p[1]-c0/SR),p[2]) for p in pal]
+        u_=np.where(np.abs(a)>.01)[0]; c0=max(0,u_[0]-240); a=a[c0:u_[-1]+720]; pal=[(max(0,p[0]-c0/SR),max(0,p[1]-c0/SR),p[2]) for p in pal]
         if quem_[i]=='todos':
             for n_,v_ in enumerate(('velha','palhaco','pirata','noiva','motoboy')):
                 asyncio.run(falar(txt,f'{dirr}/c{i}_{n_}.mp3',*VOZES[v_])); b_=ler(f'{dirr}/c{i}_{n_}.mp3'); u2=np.where(np.abs(b_)>.01)[0]; b_=b_[max(0,u2[0]-600):u2[-1]+1800]
@@ -95,13 +101,13 @@ for i,txt in enumerate(falas):
         legendas.append((a0,a1,c_+' '.join(g).upper()))
     extra=3.0 if 'batidas' in marcas.split(';')[i] else 0
     if os.environ.get('PAUSAS'): extra=float(os.environ['PAUSAS'].split(',')[i])
-    ini_cena=t-.15 if i else 0
+    ini_cena=t-(.04 if elenco else .15) if i else 0
     for j,(quem,fala) in enumerate(dial[i] if i<len(dial) else []):
         fim+=.25; voz_,rate,pitch=timbre[quem]
         asyncio.run(falar(fala,f'{dirr}/d{i}_{j}.mp3',voz_,rate,pitch)); b=ler(f'{dirr}/d{i}_{j}.mp3')
         usados=np.where(np.abs(b)>.01)[0]; b=b[max(0,usados[0]-600):usados[-1]+1800]
         vozes.append((fim,b)); dur=len(b)/SR; ditas.append([round(fim,3),round(fim+dur,3),quem]); ditos.append((fim,fim+dur,quem,fala.upper())); fim+=dur
-    if elenco: cenas.append([ini_cena,fim+.2+extra]); t=fim+.35+extra
+    if elenco: cenas.append([ini_cena,fim+.02+extra]); t=fim+.05+extra
     else: cenas.append([ini_cena,fim+.65+extra]); t=fim+.8+extra
 fim=cenas[-1][1]+.6; cenas[-1][1]=fim; n=int(fim*SR)
 voz=np.zeros(n); sfx=np.zeros(n)
