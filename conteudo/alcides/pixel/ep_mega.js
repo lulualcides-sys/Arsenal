@@ -105,7 +105,7 @@ corpo('velha',festa,true,velhaO),
 (t,k,d)=>{rua(t);const x=-80+170*suave(k/(d*.75));capivara(t,x+4,226,.6,{coroa:true,maos:[[x-14,198],[x+22,198]]});limusine(x,252,t);return[90,190,1];},
 (t,k,d)=>{rua(t);capivara(t,90,306,1.08,{coroa:true,maos:[[58,262],[130,232]]});comprovante(130,218,1.1);elip(130,232,8,7,P.ruivo,{base:2.4});return[92,190,1.15+.2*suave(k/d)];},
 (t,k,d)=>{rua(t);const h=[122,112+Math.sin(t*10)*4];al(t,90,152,.9,{acordado:true,blink:.35,maos:[[46,274],h]});return[90,168,1.3+.15*suave(k/d)];},
-(t,k,d)=>{if(k<d*.65){rua(t);capivara(t,90,306,1.08,{coroa:true});const sobe=suave((k-d*.35)/(d*.28));caixa(30,326-74*sobe,120,140,8,P.azulc,{base:3.6,chato:true,contorno:true});for(let i=0;i<2;i++)sobr(46+i*16,312-74*sobe,64+i*16,290-74*sobe,82+i*16,268-74*sobe,1.4,1.4,'#ffffff');return[90,190,1.15];}
+(t,k,d)=>{if(k<d*.65){rua(t);capivara(t,90,306,1.08,{coroa:true});return[90,190,1.15];}
   loterica(t,true);turma(t,'serio');escurece(suave((k-d+.5)/.4));return[90,176,1.04+.06*suave((k-d*.65)/(d*.35))];}];
 window.render=t=>{let i=0;for(let j=0;j<T.length;j++)if(t>=T[j][0])i=j;const k=t-T[i][0],d=T[i][1]-T[i][0];const im=g.createImageData(W,H);buf=im.data;ids=new Int32Array(W*H);nid=0;
   const[cx,cy,z]=SHOTS[i](t,k,d);acabamento(t);g.putImageData(im,0,0);
