@@ -133,7 +133,7 @@ corpo('velha',festa,true,velhaO),
   else if(q===1){caixa(46,182,88,72,3,P.creme||P.velho,{base:3.2});forma(34,132,146,184,(a,b)=>Math.abs(a-90)<(b-132)*1.12?[(a-90)/80,-.4]:null,P.vermelho);caixa(78,214,24,40,3,P.ruivo,{base:2.4});for(const x of [54,110])caixa(x,198,18,18,2,P.azulc,{base:3.6});texto(90,106,'CASA','#ffffff',20);}
   else{caixa(28,204,124,48,22,P.azulc,{base:3.2});caixa(36,198,108,16,8,P.azulc,{base:4});for(let x=44;x<140;x+=20)elip(x,232,5,5,P.ouro,{base:4});texto(90,130,'PISCINA','#ffffff',20);}
   caixa(68,266,44,22,3,P.branco,{base:4,chato:true});texto(90,277,'67x','#90181c',12);return[90,180,1+.06*((k/d*3)%1)];},
-(t,k,d)=>{loterica(t);const e=suave(k/(d*.5));coruja(t,124,194,.95,{});balcao(72,176);comVolante(t,2+32*e,158,.62,{lx:1});return[90,180,1+.04*suave(k/d)];},
+(t,k,d)=>{loterica(t);const e=suave(k/(d*.5));coruja(t,124,194,.95,{});balcao(72,176);comVolante(t,8+32*e,158,.6,{lx:1});return[90,180,1+.04*suave(k/d)];},
 (t,k,d)=>{loterica(t,true);coruja(t,90,190,1.15,{});balcao(30,150);volante(132,214+Math.sin(t*2),.85);polegar([126,226],.9,P.velho);return[90,180,1.35+.2*suave(k/d)];},
 (t,k,d)=>{loterica(t,true);al(t,90,140,.95,{acordado:true,medo:.5});return[90,160,1.4+.15*suave(k/d)];},
 (t,k,d)=>{loterica(t,true);coruja(t,90,190,1.15,{});balcao(30,150);return[90,170,1.75+.2*suave(k/d)];},
