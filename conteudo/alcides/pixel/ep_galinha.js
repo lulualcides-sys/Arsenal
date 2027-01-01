@@ -54,7 +54,7 @@ function bode(t,x,y,s,o={}){const Q=v=>v*s;sombra(x,y,Q(28),Q(6));
   const hy=y-Q(112);for(const d of [-1,1]){tubo([[x+d*Q(9),hy-Q(18)],[x+d*Q(20),hy-Q(38)],[x+d*Q(32),hy-Q(36)]],[Q(6),Q(4),Q(1.5)],P.ouro,{base:2});tubo([[x+d*Q(16),hy-Q(8)],[x+d*Q(34),hy+Q(2)]],[Q(7),Q(3)],P.velho,{base:2});}
   elip(x,hy,Q(20),Q(24),P.velho,{base:2.8});elip(x,hy+Q(15),Q(12),Q(11),P.velho,{base:3.6});
   for(const d of [-1,1]){const ex=x+d*Q(9),ey=hy-Q(6);elip(ex,ey,Q(6),Q((t%3)<.12?1:6),P.ouro,{base:4.2});if((t%3)>=.12)pt(ex-Q(4),ey-Q(1.2),'#0a0408',Q(8),Q(2.6));sobr(ex-d*Q(5),ey-Q(9),ex,ey-Q(11),ex+d*Q(7),ey-Q(8),Q(2),Q(1),'#1a0e14');pt(x+d*Q(4)-Q(1),hy+Q(13),'#1a0e14',Q(2.4),Q(2.4));}
-  tubo([[x-Q(5),hy+Q(21)],[x,hy+Q(22)+(o.fala?Math.abs(Math.sin(t*12))*Q(3):0)],[x+Q(5),hy+Q(21)]],Q(1.2),P.preto);tubo([[x,hy+Q(25)],[x+Q(1),hy+Q(40)]],[Q(5),Q(1)],P.branco,{base:3});
+  tubo([[x,hy+Q(31)],[x+Q(1),hy+Q(45)]],[Q(4),Q(1)],P.branco,{base:3});const ab_=o.fala?Math.abs(Math.sin(t*12)):0;if(ab_>.15)elip(x,hy+Q(19),Q(5),Q(1.5+ab_*4),P.boca);else tubo([[x-Q(5),hy+Q(18)],[x,hy+Q(20)],[x+Q(5),hy+Q(18)]],Q(1.2),P.preto);
   const h=[[x-Q(36),y-Q(44)],[x+Q(36),y-Q(52)]];for(const d of [-1,1]){const m=h[d<0?0:1];tubo([[x+d*Q(20),y-Q(78)],[x+d*Q(34),y-Q(66)],m],[Q(8),Q(7),Q(5)],P.preto,{base:3});elip(m[0],m[1],Q(6),Q(7),P.velho,{base:2.4});}
   if(o.maleta){const[mx,my]=h[0];caixa(mx-Q(16),my+Q(5),Q(32),Q(22),Q(4),P.cabelo,{base:3});tubo([[mx-Q(6),my+Q(6)],[mx,my-Q(1)],[mx+Q(6),my+Q(6)]],Q(1.8),P.cabelo,{base:2});caixa(mx-Q(3),my+Q(13),Q(6),Q(5),1,P.ouro,{base:4});}}
 function pombo(t,x,y,s,i){const Q=v=>v*s,v=Math.sin(t*1.7+i*2.1)>0?1:-1,bic=((t+i*.7)%2.6)<.25?Q(7):0;
