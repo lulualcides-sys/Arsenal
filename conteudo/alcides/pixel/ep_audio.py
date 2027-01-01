@@ -11,7 +11,7 @@ col=4 if 'Tempo' in open(roteiro).read() else 3
 elenco='| Quem |' in open(roteiro).read()
 quem_=[c[2].strip() for c in linhas] if elenco else []
 if elenco: col=3
-VOZES={'narrador':('pt-BR-AntonioNeural','+0%','+0Hz'),'alcides':('pt-BR-AntonioNeural','+6%','+22Hz'),'capivara':('pt-BR-FranciscaNeural','-6%','-14Hz'),'jefferson':('pt-BR-AntonioNeural','-4%','-16Hz')}
+VOZES={'narrador':('pt-BR-AntonioNeural','+0%','+0Hz'),'alcides':('pt-BR-AntonioNeural','+6%','+22Hz'),'capivara':('pt-BR-FranciscaNeural','-6%','-14Hz'),'jefferson':('pt-BR-AntonioNeural','-4%','-16Hz'),'seguranca':('pt-BR-AntonioNeural','-8%','-22Hz'),'mae':('pt-BR-FranciscaNeural','+2%','+0Hz')}
 falas=[c[col].strip() for c in linhas]
 async def falar(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
     pal=[]
@@ -83,7 +83,7 @@ for i,txt in enumerate(falas):
         g=[orig[k]]
         while len(g)<3 and k+len(g)<len(orig) and not re.search(r'[.!?:,]$',g[-1]) and len(' '.join(g+[orig[k+len(g)]]))<=18: g.append(orig[k+len(g)])
         a0=t+tempos[k]; k+=len(g); a1=t+(tempos[k] if k<len(orig) else len(a)/SR)
-        c_={'alcides':'{\\c&H0040D0FF&}','capivara':'{\\c&H0080B0FF&}','jefferson':'{\\c&H0070E080&}'}.get(quem_[i],'') if elenco else ''
+        c_={'alcides':'{\\c&H0040D0FF&}','capivara':'{\\c&H0080B0FF&}','jefferson':'{\\c&H0070E080&}','seguranca':'{\\c&H0070E080&}','mae':'{\\c&H00C090FF&}'}.get(quem_[i],'') if elenco else ''
         legendas.append((a0,a1,c_+' '.join(g).upper()))
     extra=3.0 if 'batidas' in marcas.split(';')[i] else 0
     if os.environ.get('PAUSAS'): extra=float(os.environ['PAUSAS'].split(',')[i])
