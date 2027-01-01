@@ -79,10 +79,13 @@ dial=json.load(open(sys.argv[4])) if len(sys.argv)>4 else []
 timbre=json.load(open(os.path.join(aqui,'vozes.json'))) if dial else {}
 t=.3; cenas=[]; vozes=[]; legendas=[]; ditas=[]; ditos=[]
 for i,txt in enumerate(falas):
-    pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3',*(VOZES[quem_[i]] if elenco else ()))); a=ler(f'{dirr}/f{i}.mp3')
+    # VOZDIR: falas ja gravadas por outro gerador ({i}.wav + {i}.json com os tempos das palavras)
+    pronto=os.path.join(os.environ.get('VOZDIR','/nao'),f'{i}.wav')
+    if os.path.exists(pronto): a=ler(pronto); pal=json.load(open(pronto[:-3]+'json'))
+    else: pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3',*(VOZES[quem_[i]] if elenco else ()))); a=ler(f'{dirr}/f{i}.mp3')
     if elenco:  # tira o silencio das pontas para a fala entrar seca
         u_=np.where(np.abs(a)>.01)[0]; c0=max(0,u_[0]-240); a=a[c0:u_[-1]+720]; pal=[(max(0,p[0]-c0/SR),max(0,p[1]-c0/SR),p[2]) for p in pal]
-        if quem_[i]=='todos':
+        if quem_[i]=='todos' and not os.path.exists(pronto):
             for n_,v_ in enumerate(('velha','palhaco','pirata','noiva','motoboy')):
                 try: asyncio.run(falar(txt,f'{dirr}/c{i}_{n_}.mp3',*VOZES[v_]))
                 except edge_tts.exceptions.EdgeTTSException: print('coro sem',v_); continue
