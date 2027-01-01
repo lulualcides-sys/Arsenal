@@ -52,8 +52,8 @@ function capivara(t,x,y,s,o={}){const Q=v=>v*s,v=voz(t,'capivara');// y = chao
     elip(x+d*Q(8),hy+Q(8),Q(3),Q(2.2),P.preto,{base:2});}
   if(v>0)elip(x,hy+Q(24),Q(9),Q(2+v*7),P.boca);else sobr(x-Q(9),hy+Q(23),x,hy+Q(25),x+Q(9),hy+Q(23),Q(1.4),Q(1.4),'#2a0a10');
   pt(x-Q(1),hy+Q(11),'#5a1e0a',Q(2),Q(8));
-  // touca de cozinheiro
-  for(const[a,b,r]of[[-12,-40,12],[0,-46,14],[12,-40,12]])elip(x+Q(a),hy+Q(b),Q(r),Q(r),P.branco,{base:3.8});caixa(x-Q(18),hy-Q(36),Q(36),Q(13),Q(4),P.branco,{base:3.4});
+  if(o.coroa){forma(x-Q(22),hy-Q(52),x+Q(22),hy-Q(24),(a,b)=>{const u=Math.abs(((a-x)/Q(14.7))%1);return b>hy-Q(36)-Math.abs(u-.5)*2*Q(15)?[(a-x)/Q(30),-.2]:null;},P.ouro,{base:3.6});for(const a of [-12,0,12])elip(x+Q(a),hy-Q(30),Q(3),Q(3),a?P.azulc:P.vermelho,{base:3.6});}else{// touca de cozinheiro
+  for(const[a,b,r]of[[-12,-40,12],[0,-46,14],[12,-40,12]])elip(x+Q(a),hy+Q(b),Q(r),Q(r),P.branco,{base:3.8});caixa(x-Q(18),hy-Q(36),Q(36),Q(13),Q(4),P.branco,{base:3.4});}
   const m=o.maos||[[x-Q(40),y-Q(44)],[x+Q(40),y-Q(44)]];
   m.forEach((h,i)=>{const d=i?1:-1;tubo([[x+d*Q(28),y-Q(88)],[(x+d*Q(46)+h[0])/2,(y-Q(72)+h[1])/2+Q(6)],h],[Q(11),Q(8),Q(6)],PELO,{base:2.8});elip(h[0],h[1],Q(7.5),Q(7),PELO,{base:2.2});});}
 function bodeG(t,x,y,s,o={}){const Q=v=>v*s,v=voz(t,'seguranca');sombra(x,y,Q(28),Q(6));

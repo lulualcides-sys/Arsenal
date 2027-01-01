@@ -14,7 +14,7 @@ if elenco: col=3
 _V=dict(antonio='pt-BR-AntonioNeural',francisca='pt-BR-FranciscaNeural',thalita='pt-BR-ThalitaMultilingualNeural',andrew='en-US-AndrewMultilingualNeural',
   brian='en-US-BrianMultilingualNeural',william='en-AU-WilliamMultilingualNeural',ava='en-US-AvaMultilingualNeural',emma='en-US-EmmaMultilingualNeural')
 VOZES={q:(_V[v],'+0%','+0Hz') for q,v in dict(narrador='antonio',alcides='andrew',seguranca='william',jefferson='william',mae='francisca',capivara='francisca',
-  velha='francisca',motoboy='brian',palhaco='william',noiva='thalita',pirata='william',surfista='brian',et='ava',galinha='thalita',coruja='francisca',todos='antonio').items()}
+  primo='brian',ex='thalita',gerente='william',velha='francisca',motoboy='brian',palhaco='william',noiva='thalita',pirata='william',surfista='brian',et='ava',galinha='thalita',coruja='francisca',todos='antonio').items()}
 falas=[c[col].strip() for c in linhas]
 async def falar_(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
     pal=[]
@@ -84,7 +84,9 @@ for i,txt in enumerate(falas):
         u_=np.where(np.abs(a)>.01)[0]; c0=max(0,u_[0]-240); a=a[c0:u_[-1]+720]; pal=[(max(0,p[0]-c0/SR),max(0,p[1]-c0/SR),p[2]) for p in pal]
         if quem_[i]=='todos':
             for n_,v_ in enumerate(('velha','palhaco','pirata','noiva','motoboy')):
-                asyncio.run(falar(txt,f'{dirr}/c{i}_{n_}.mp3',*VOZES[v_])); b_=ler(f'{dirr}/c{i}_{n_}.mp3'); u2=np.where(np.abs(b_)>.01)[0]; b_=b_[max(0,u2[0]-600):u2[-1]+1800]
+                try: asyncio.run(falar(txt,f'{dirr}/c{i}_{n_}.mp3',*VOZES[v_]))
+                except edge_tts.exceptions.EdgeTTSException: print('coro sem',v_); continue
+                b_=ler(f'{dirr}/c{i}_{n_}.mp3'); u2=np.where(np.abs(b_)>.01)[0]; b_=b_[max(0,u2[0]-600):u2[-1]+1800]
                 vozes.append((t+.012*n_,b_*.2))
                 if len(b_)>len(a): a=np.pad(a,(0,len(b_)-len(a)))
         if quem_[i]!='narrador': ditas.append([round(t,3),round(t+len(a)/SR,3),quem_[i]])
