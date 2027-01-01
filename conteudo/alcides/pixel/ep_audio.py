@@ -7,6 +7,11 @@ SR=24000
 roteiro,dirr,marcas=sys.argv[1:4]; os.makedirs(dirr,exist_ok=True)
 linhas=[l.split('|') for l in open(roteiro) if re.match(r'\| \d',l) and len(l.split('|'))>=6]
 col=4 if 'Tempo' in open(roteiro).read() else 3
+# roteiro com coluna "Quem": cada linha tem um falante, com voz propria e cortes rapidos
+elenco='| Quem |' in open(roteiro).read()
+quem_=[c[2].strip() for c in linhas] if elenco else []
+if elenco: col=3
+VOZES={'narrador':('pt-BR-AntonioNeural','+0%','+0Hz'),'alcides':('pt-BR-AntonioNeural','+6%','+22Hz'),'capivara':('pt-BR-FranciscaNeural','-6%','-14Hz'),'jefferson':('pt-BR-AntonioNeural','-4%','-16Hz')}
 falas=[c[col].strip() for c in linhas]
 async def falar(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
     pal=[]
@@ -65,7 +70,10 @@ dial=json.load(open(sys.argv[4])) if len(sys.argv)>4 else []
 timbre=json.load(open(os.path.join(aqui,'vozes.json'))) if dial else {}
 t=.3; cenas=[]; vozes=[]; legendas=[]; ditas=[]; ditos=[]
 for i,txt in enumerate(falas):
-    pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3')); a=ler(f'{dirr}/f{i}.mp3')
+    pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3',*(VOZES[quem_[i]] if elenco else ()))); a=ler(f'{dirr}/f{i}.mp3')
+    if elenco:  # tira o silencio das pontas para a fala entrar seca
+        u_=np.where(np.abs(a)>.01)[0]; c0=max(0,u_[0]-600); a=a[c0:u_[-1]+1800]; pal=[(max(0,p[0]-c0/SR),max(0,p[1]-c0/SR),p[2]) for p in pal]
+        if quem_[i]!='narrador': ditas.append([round(t,3),round(t+len(a)/SR,3),quem_[i]])
     vozes.append((t,a)); fim=t+len(a)/SR
     # legendas em grupos de ate 3 palavras, no tempo real da fala
     orig=txt.split()
@@ -75,7 +83,8 @@ for i,txt in enumerate(falas):
         g=[orig[k]]
         while len(g)<3 and k+len(g)<len(orig) and not re.search(r'[.!?:,]$',g[-1]) and len(' '.join(g+[orig[k+len(g)]]))<=18: g.append(orig[k+len(g)])
         a0=t+tempos[k]; k+=len(g); a1=t+(tempos[k] if k<len(orig) else len(a)/SR)
-        legendas.append((a0,a1,' '.join(g).upper()))
+        c_={'alcides':'{\\c&H0040D0FF&}','capivara':'{\\c&H0080B0FF&}','jefferson':'{\\c&H0070E080&}'}.get(quem_[i],'') if elenco else ''
+        legendas.append((a0,a1,c_+' '.join(g).upper()))
     extra=3.0 if 'batidas' in marcas.split(';')[i] else 0
     if os.environ.get('PAUSAS'): extra=float(os.environ['PAUSAS'].split(',')[i])
     ini_cena=t-.15 if i else 0
@@ -84,7 +93,8 @@ for i,txt in enumerate(falas):
         asyncio.run(falar(fala,f'{dirr}/d{i}_{j}.mp3',voz_,rate,pitch)); b=ler(f'{dirr}/d{i}_{j}.mp3')
         usados=np.where(np.abs(b)>.01)[0]; b=b[max(0,usados[0]-600):usados[-1]+1800]
         vozes.append((fim,b)); dur=len(b)/SR; ditas.append([round(fim,3),round(fim+dur,3),quem]); ditos.append((fim,fim+dur,quem,fala.upper())); fim+=dur
-    cenas.append([ini_cena,fim+.65+extra]); t=fim+.8+extra
+    if elenco: cenas.append([ini_cena,fim+.2+extra]); t=fim+.35+extra
+    else: cenas.append([ini_cena,fim+.65+extra]); t=fim+.8+extra
 fim=cenas[-1][1]+.6; cenas[-1][1]=fim; n=int(fim*SR)
 voz=np.zeros(n); sfx=np.zeros(n)
 for ini,a in vozes: i=int(ini*SR); voz[i:i+len(a)]+=a[:n-i]
