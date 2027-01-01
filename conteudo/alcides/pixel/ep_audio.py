@@ -11,7 +11,10 @@ col=4 if 'Tempo' in open(roteiro).read() else 3
 elenco='| Quem |' in open(roteiro).read()
 quem_=[c[2].strip() for c in linhas] if elenco else []
 if elenco: col=3
-VOZES={'narrador':('pt-BR-AntonioNeural','+0%','+0Hz'),'alcides':('pt-BR-AntonioNeural','+6%','+22Hz'),'capivara':('pt-BR-FranciscaNeural','-6%','-14Hz'),'jefferson':('pt-BR-AntonioNeural','-4%','-16Hz'),'seguranca':('pt-BR-AntonioNeural','-8%','-22Hz'),'mae':('pt-BR-FranciscaNeural','+2%','+0Hz')}
+VOZES={'narrador':('pt-BR-AntonioNeural','+0%','+0Hz'),'alcides':('pt-BR-AntonioNeural','+6%','+22Hz'),'capivara':('pt-BR-FranciscaNeural','-6%','-14Hz'),'jefferson':('pt-BR-AntonioNeural','-4%','-16Hz'),'seguranca':('pt-BR-AntonioNeural','-8%','-22Hz'),'mae':('pt-BR-FranciscaNeural','+2%','+0Hz'),
+  'velha':('pt-BR-FranciscaNeural','-14%','-6Hz'),'motoboy':('pt-BR-AntonioNeural','+14%','+6Hz'),'palhaco':('pt-BR-AntonioNeural','+10%','+45Hz'),
+  'noiva':('pt-BR-ThalitaMultilingualNeural','+4%','+4Hz'),'pirata':('pt-BR-AntonioNeural','-12%','-32Hz'),'surfista':('pt-BR-AntonioNeural','-18%','-4Hz'),
+  'et':('pt-BR-ThalitaMultilingualNeural','-6%','-34Hz'),'galinha':('pt-BR-ThalitaMultilingualNeural','+14%','+30Hz'),'coruja':('pt-BR-FranciscaNeural','-4%','+10Hz'),'todos':('pt-BR-AntonioNeural','-6%','+0Hz')}
 falas=[c[col].strip() for c in linhas]
 async def falar(txt,dst,voz='pt-BR-AntonioNeural',rate='+0%',pitch='+0Hz'):
     pal=[]
@@ -73,6 +76,11 @@ for i,txt in enumerate(falas):
     pal=asyncio.run(falar(txt,f'{dirr}/f{i}.mp3',*(VOZES[quem_[i]] if elenco else ()))); a=ler(f'{dirr}/f{i}.mp3')
     if elenco:  # tira o silencio das pontas para a fala entrar seca
         u_=np.where(np.abs(a)>.01)[0]; c0=max(0,u_[0]-600); a=a[c0:u_[-1]+1800]; pal=[(max(0,p[0]-c0/SR),max(0,p[1]-c0/SR),p[2]) for p in pal]
+        if quem_[i]=='todos':
+            for n_,v_ in enumerate(('velha','palhaco','pirata','noiva','motoboy')):
+                asyncio.run(falar(txt,f'{dirr}/c{i}_{n_}.mp3',*VOZES[v_])); b_=ler(f'{dirr}/c{i}_{n_}.mp3'); u2=np.where(np.abs(b_)>.01)[0]; b_=b_[max(0,u2[0]-600):u2[-1]+1800]
+                vozes.append((t+.012*n_,b_*.2))
+                if len(b_)>len(a): a=np.pad(a,(0,len(b_)-len(a)))
         if quem_[i]!='narrador': ditas.append([round(t,3),round(t+len(a)/SR,3),quem_[i]])
     vozes.append((t,a)); fim=t+len(a)/SR
     # legendas em grupos de ate 3 palavras, no tempo real da fala
