@@ -1,11 +1,12 @@
 # Radar de créditos — última execução
 
-Verificado em UTC: 2026-12-31T18:49:39.714744+00:00
+Verificado em UTC: 2027-01-01T18:53:00.728794+00:00
 
 O monitor detecta alterações em páginas públicas. **Não confirma créditos, elegibilidade, valores ou prazos; exige revisão manual.**
 
 ## Alterações para verificar
 - **Possível alteração (revisão manual):** [Azure Free Account](https://azure.microsoft.com/en-us/pricing/purchase-options/azure-account)
+- **Possível alteração (revisão manual):** [GitHub Student Developer Pack](https://docs.github.com/pt/education/about-github-education/github-education-for-students/github-terms-and-conditions-for-the-student-developer-pack)
 
 ## Fontes
 | Programa | Status de acesso | URL |
