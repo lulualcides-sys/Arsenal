@@ -117,10 +117,10 @@ function loterica2(t){festa(t,150,true);}
 
 // ---------- Alcides com boca que abre ----------
 function alc(t,x,y,s,o={}){const v=o.mudo?0:voz(t,'alcides');y-=v>.2?2*s:0;
-  alcides(t,t,x,y,s,Object.assign({empe:true,blink:((t+.8)%3.1)<.13?1:0,lx:0,ly:0,medo:0,baixa:0,boca:0,semBoca:v>.1||o.feliz},o));
+  alcides(t,t,x,y,s,Object.assign({empe:true,blink:((t+.8)%3.1)<.13?1:0,lx:0,ly:0,medo:0,baixa:0,boca:0,semBoca:v>.1||o.feliz,fala:v},o));
   if(v>.1){const a=(2+v*6)*s;elip(x,y+31*s+a*.3,9*s,a,P.boca);pt(x-5*s,y+31*s+a*.3-a+1,'#f4ecd8',10*s,1.6*s);if(v>.35)elip(x,y+31*s+a*.75,5*s,a*.34,P.lingua,{contorno:false,base:3});}
   else if(o.feliz)sorriso(x,y+30*s,10*s,3*s,s);
-  if(o.bravo)for(const d of [-1,1])sobr(x+d*5*s,y-12*s,x+d*15*s,y-17*s,x+d*29*s,y-25*s,3.8*s,2*s,'#1a0e14');}
+}
 // ---------- ladrao: touca, mascara, camisa listrada; y = centro da cabeca ----------
 function ladrao(t,x,y,s,o={}){const Q=n=>n*s,v=o.mudo?0:voz(t,'ladrao'),tre=Math.sin(t*36)*(o.treme||0)*s,X=x+tre,hy=y-Q(v>.2?3:0),fx=X+Q(o.vira||0);
   const m=o.maos||[[X-Q(38),y+Q(96)],[X+Q(38),y+Q(96)]];
@@ -135,8 +135,8 @@ function ladrao(t,x,y,s,o={}){const Q=n=>n*s,v=o.mudo?0:voz(t,'ladrao'),tre=Math
   // mascara e touca
   caixa(X-Q(25.5),hy-Q(12),Q(51),Q(18),Q(7),P.preto,{base:2.2});
   for(const d of [-1,1]){const ex=fx+d*Q(10.5);olho(ex,hy-Q(3),Q(8),Q(o.arregala?9.4:7.6),((t+1.7)%2.9)<.12?1:0,o.lx||0,o.ly||0,P.azulc);}
-  forma(X-Q(30),hy-Q(40),X+Q(30),hy-Q(10),(a,c)=>{const u=(a-X)/Q(28),w=(c-hy+Q(10))/Q(27);return u*u+w*w<=1&&c<hy-Q(12)?[u,w]:null;},P.vermelho,{base:2.4});caixa(X-Q(29),hy-Q(20),Q(58),Q(9),Q(4),P.vermelho,{base:3.2});elip(X,hy-Q(39),Q(6),Q(6),P.branco,{base:3.6});
-  for(const d of [-1,1]){const ex=fx+d*Q(10.5);if(o.triste)sobr(ex-d*Q(7),hy-Q(17),ex,hy-Q(14),ex+d*Q(9),hy-Q(9),Q(2),Q(1.2),'#5a1e0a');else if(o.bravo)sobr(ex-d*Q(7),hy-Q(9),ex,hy-Q(13),ex+d*Q(9),hy-Q(16),Q(2),Q(1.2),'#5a1e0a');}
+  forma(X-Q(30),hy-Q(48),X+Q(30),hy-Q(18),(a,c)=>{const u=(a-X)/Q(27),w=(c-hy+Q(19))/Q(26);return u*u+w*w<=1&&c<hy-Q(20)?[u,w]:null;},P.vermelho,{base:2.4});caixa(X-Q(27.5),hy-Q(29),Q(55),Q(9),Q(4),P.vermelho,{base:3.2});elip(X,hy-Q(47),Q(6),Q(6),P.branco,{base:3.6});
+  for(const d of [-1,1]){const ex=fx+d*Q(10.5);sobrancelha(ex+d*Q(.6),hy-Q(o.bravo?14:14.6),s,d,{l:17,e:2.1,bravo:o.bravo?.75:0,triste:o.triste?.8:0,sobe:v*(o.bravo?-.5:1)});}
   nariz(fx,hy+Q(1),hy+Q(13),Math.max(1,Q(1.7)),Q(5),P.clara);
   if(v>.1){const a=Q(2+v*8);elip(fx,hy+Q(21),Q(8),a,P.boca);pt(fx-Q(4.5),hy+Q(21)-a+1,'#f4ecd8',Q(9),Q(1.6));if(v>.3)elip(fx,hy+Q(21)+a*.5,Q(4.4),a*.35,P.lingua,{contorno:false,base:3});}
   else if(o.triste)sobr(fx-Q(7),hy+Q(23),fx,hy+Q(17),fx+Q(7),hy+Q(23),Q(1.1),Q(1.1),'#3a0a16');else sobr(fx-Q(6),hy+Q(21),fx,hy+Q(20),fx+Q(6),hy+Q(21),Q(1.1),Q(1.1),'#3a0a16');
@@ -177,7 +177,7 @@ function caminhao(x,y,s){const Q=n=>n*s;sombra(x,y,Q(86),Q(8));
   caixa(x+Q(56),y-Q(74),Q(34),Q(62),Q(8),P.vermelho,{base:3});caixa(x+Q(62),y-Q(68),Q(24),Q(24),3,P.azulc,{base:4.4});for(const a of [-60,0,68]){elip(x+Q(a),y-Q(8),Q(12),Q(12),P.preto,{base:2.4});elip(x+Q(a),y-Q(8),Q(5),Q(5),P.branco,{base:3});}}
 function viatura(t,x,y,s){const Q=n=>n*s,p=((t*6)|0)%2;sombra(x,y,Q(48),Q(6));caixa(x-Q(24),y-Q(50),Q(48),Q(28),Q(10),P.branco,{base:3.6});for(const d of [-1,1])caixa(x+d*Q(11)-Q(9),y-Q(46),Q(18),Q(16),2,P.azulc,{base:2.4});caixa(x-Q(46),y-Q(30),Q(92),Q(24),Q(7),P.farda,{base:3.4});caixa(x-Q(46),y-Q(22),Q(92),Q(8),1,P.branco,{base:4,chato:true});texto(x,y-Q(18),'POLICIA','#12080c',Q(7.4));
   for(const d of [-1,1]){elip(x+d*Q(28),y-Q(5),Q(9),Q(9),P.preto,{base:2.4});elip(x+d*Q(28),y-Q(5),Q(4),Q(4),P.branco,{base:3});caixa(x+d*Q(7)-Q(6),y-Q(57),Q(12),Q(7),2,(d>0)===!!p?P.vermelho:P.azulc,{base:4});}luz(x,y-Q(56),Q(48),p?'#a01818':'#1838a0',.7);}
-function capiv(t,x,y,s,o={}){capivara(t,x,y,s,Object.assign({policia:true},o));const hy=y-132*s;if(o.brava)for(const d of [-1,1])sobr(x+d*7*s,hy-9*s,x+d*17*s,hy-16*s,x+d*28*s,hy-21*s,3*s,2*s,'#2a0a04');
+function capiv(t,x,y,s,o={}){capivara(t,x,y,s,Object.assign({policia:true},o));const hy=y-132*s;if(o.brava)for(const d of [-1,1])sobrancelha(x+d*17*s,hy-15.5*s,s,d,{l:20,e:2.8,bravo:.8,ruga:'#8e3a10'});
   const v=voz(t,'capivara');if(v>.1){elip(x,hy+23*s,11*s,(3+v*(o.brava?13:8))*s,P.boca);pt(x-5*s,hy+(21-v*6)*s,'#fff6dc',10*s,4*s);if(v>.3)elip(x,hy+(25+v*5)*s,6*s,3*s,P.lingua,{contorno:false,base:3});}}
 function prancheta(x,y,s,conta){caixa(x-15*s,y-20*s,30*s,40*s,2,P.ruivo,{base:2.6});caixa(x-12*s,y-15*s,24*s,33*s,1,P.branco,{base:4.4,chato:true});caixa(x-6*s,y-22*s,12*s,5*s,1,P.preto,{base:4});
   if(conta){texto(x,y-8*s,'FRETE','#2a0a10',6.4*s);texto(x,y+3*s,'R$ 670','#c42a26',6*s);texto(x,y+12*s,'+ cama','#2a0a10',4.6*s);}else for(let i=0;i<4;i++){pt(x-9*s,y+(-10+i*6.5)*s,i<3?'#26643c':'#c42a26',4*s,4*s);pt(x-3*s,y+(-9+i*6.5)*s,'#6c6a8c',12*s,1.4*s);}}

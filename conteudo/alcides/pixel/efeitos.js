@@ -35,3 +35,11 @@ function corrige(){if(!COR)return;const[a,b,f]=COR,A=hex(a),Z=hex(b);for(let i=0
 const _acab=acabamento;acabamento=function(t){oclusao();_acab(t);corrige();};
 // cotovelo por cinematica inversa: ombro, mao, comprimento do osso e lado
 function cotovelo(o,m,l,d){const dx=m[0]-o[0],dy=m[1]-o[1],D=Math.hypot(dx,dy)||1,h=Math.sqrt(Math.max(0,l*l-D*D/4)),nx=-dy/D,ny=dx/D,s=(nx*d+.35*ny>=0)?1:-1;return[(o[0]+m[0])/2+nx*h*s,(o[1]+m[1])/2+ny*h*s];}
+// sobrancelha com formato: grossa perto do nariz, arco e ponta fina, com fios. (cx,cy) = centro, d = lado (-1/1)
+// o: bravo, triste (0..1), sobe (levanta, em unidades), l comprimento, e espessura, claro (cor grisalha)
+function sobrancelha(cx,cy,s,d,o={}){const L_=(o.l||27)*s,e=(o.e||3.7)*s,b=+o.bravo||0,tr=+o.triste||0,r=o.claro?P.branco:P.cabelo,x0=cx-d*L_*.47,yb=cy-(o.sobe||0)*s;
+  const k=L_/27,y=u=>yb+k*(-(4.6-b*2.6-tr*1.5)*Math.sin(Math.PI*Math.min(1,Math.pow(u,1.25)*.86+.06))+1.6*u*u*u+b*(5.2-10.5*u)+tr*(-5+8.5*u)),g_=u=>e*(u<.1?.36+6.4*u:.14+.86*(1-Math.pow((u-.1)/.9,2.1)));
+  forma(Math.min(x0,x0+d*L_)-1,yb-L_*.55,Math.max(x0,x0+d*L_)+1,yb+L_*.45,(a,c_)=>{const u=(a-x0)*d/L_;if(u<0||u>1)return null;const q=(c_-y(u))/g_(u);return Math.abs(q)<=1?[0,q*.55]:null;},r,{base:o.claro?2.2:.9,forca:1.5,contorno:false});
+  const esc_=rgb(r[o.claro?1:0]),cl_=rgb(r[o.claro?4:3]),w=Math.max(.34,.34*s);
+  for(let i=0;i<11;i++){const u=.03+i*.085,a=x0+d*L_*u,yy=y(u),g1=g_(u);const u2=Math.min(1,u+.13);sobr(a,yy-g1*.7,a+d*L_*.06,yy-g1*1.02,a+d*L_*.13,y(u2)-g_(u2)*(1.22-u*.15),w,w*.6,esc_);if(i%2&&u<.8)sobr(a,yy+g1*.5,a+d*L_*.03,yy,a+d*L_*.08,yy-g1*.45,w*.7,w*.7,cl_);}
+  if(b>.6)sobr(x0-d*1.6*s,yb+1*s,x0-d*2.6*s,yb+4*s,x0-d*1.8*s,yb+7*s,.5*s,.4*s,o.ruga||'#7a3c24');}
