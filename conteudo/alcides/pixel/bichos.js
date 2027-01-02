@@ -58,11 +58,11 @@ function capivara(t,x,y,s,o={}){const Q=v=>v*s,v=voz(t,'capivara');// y = chao
   m.forEach((h,i)=>{const d=i?1:-1;tubo([[x+d*Q(28),y-Q(88)],[(x+d*Q(46)+h[0])/2,(y-Q(72)+h[1])/2+Q(6)],h],[Q(11),Q(8),Q(6)],PELO,{base:2.8});elip(h[0],h[1],Q(7.5),Q(7),PELO,{base:2.2});});}
 function bodeG(t,x,y,s,o={}){const Q=v=>v*s,v=voz(t,'seguranca');sombra(x,y,Q(28),Q(6));
   for(const d of [-1,1]){tubo([[x+d*Q(10),y-Q(38)],[x+d*Q(12),y-Q(4)]],Q(6),P.preto,{base:2.8});elip(x+d*Q(13),y-Q(2),Q(7),Q(4),P.cabelo,{base:2});}
-  caixa(x-Q(24),y-Q(88),Q(48),Q(56),Q(14),P.farda,{base:3});caixa(x+Q(6),y-Q(76),Q(9),Q(9),2,P.ouro,{base:4});
+  caixa(x-Q(24),y-Q(88),Q(48),Q(56),Q(14),o.civil?P.laranja:P.farda,{base:3});if(!o.civil)caixa(x+Q(6),y-Q(76),Q(9),Q(9),2,P.ouro,{base:4});
   const hy=y-Q(112);for(const d of [-1,1]){tubo([[x+d*Q(9),hy-Q(18)],[x+d*Q(22),hy-Q(38)],[x+d*Q(32),hy-Q(34)]],[Q(6),Q(4),Q(1.5)],P.ouro,{base:2});tubo([[x+d*Q(16),hy-Q(8)],[x+d*Q(34),hy+Q(2)]],[Q(7),Q(3)],P.velho,{base:2});}
   elip(x,hy,Q(20),Q(24),P.velho,{base:2.8});elip(x,hy+Q(15),Q(12),Q(11),P.velho,{base:3.6});
-  caixa(x-Q(17),hy-Q(32),Q(34),Q(14),Q(5),P.farda,{base:3.4});caixa(x-Q(20),hy-Q(20),Q(40),Q(4),1,P.preto);elip(x,hy-Q(26),Q(3),Q(3),P.ouro,{base:4});
+  if(o.civil)elip(x,hy-Q(22),Q(9),Q(6),P.branco,{base:3.4});else{caixa(x-Q(17),hy-Q(32),Q(34),Q(14),Q(5),P.farda,{base:3.4});caixa(x-Q(20),hy-Q(20),Q(40),Q(4),1,P.preto);elip(x,hy-Q(26),Q(3),Q(3),P.ouro,{base:4});}
   for(const d of [-1,1]){const ex=x+d*Q(9),ey=hy-Q(8);elip(ex,ey,Q(5.6),Q((t%3)<.12?1:5),P.ouro,{base:4.2});if((t%3)>=.12)pt(ex-Q(4),ey-Q(1.2),'#0a0408',Q(8),Q(2.4));pt(x+d*Q(4)-Q(1),hy+Q(13),'#1a0e14',Q(2.4),Q(2.4));}
   tubo([[x,hy+Q(31)],[x+Q(1),hy+Q(45)]],[Q(4),Q(1)],P.branco,{base:3});if(v)elip(x,hy+Q(19),Q(6),Q(1.5+v*4),P.boca);else sobr(x-Q(5),hy+Q(19),x,hy+Q(21),x+Q(5),hy+Q(19),Q(1.1),Q(1.1),'#2a0a10');
-  const h=o.maos||[[x-Q(36),y-Q(44)],[x+Q(36),y-Q(48)]];h.forEach((m,i)=>{const d=i?1:-1;tubo([[x+d*Q(20),y-Q(78)],[(x+d*Q(38)+m[0])/2,(y-Q(62)+m[1])/2+Q(6)],m],[Q(8),Q(7),Q(5)],P.farda,{base:3});elip(m[0],m[1],Q(6),Q(6.4),P.velho,{base:2.4});});
+  const h=o.maos||[[x-Q(36),y-Q(44)],[x+Q(36),y-Q(48)]];h.forEach((m,i)=>{const d=i?1:-1;tubo([[x+d*Q(20),y-Q(78)],[(x+d*Q(38)+m[0])/2,(y-Q(62)+m[1])/2+Q(6)],m],[Q(8),Q(7),Q(5)],o.civil?P.laranja:P.farda,{base:3});elip(m[0],m[1],Q(6),Q(6.4),P.velho,{base:2.4});});
   if(o.lanterna){const[mx,my]=h[0],[ax,ay]=o.lanterna,dx=ax-mx,dy=ay-my,n=Math.hypot(dx,dy),ux=dx/n,uy=dy/n;tubo([[mx-ux*4,my-uy*4],[mx+ux*16,my+uy*16]],[4,6],P.preto,{base:3.4});luz(mx+ux*22,my+uy*22,15,'#ffe8a0',.8);luz(ax,ay,34,'#c0a860',.55);polegar([mx,my],1,P.velho);}}
