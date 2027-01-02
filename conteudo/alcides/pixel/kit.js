@@ -6,7 +6,7 @@ function texto(cx,cy,str,cor,tam=9){cx*=S;cy*=S;tam*=S;_tg.clearRect(0,0,W,H);_t
 // cartaz preso na parede, com uma ou mais linhas
 function cartaz(cx,cy,linhas,o={}){const tam=o.tam||7,w=o.w||Math.max(...linhas.map(l=>l.length))*tam*.62+8,h=linhas.length*(tam+2)+7;
   caixa(cx-w/2,cy-h/2,w,h,2,o.papel||P.branco,{chato:true,base:o.base??3.6});linhas.forEach((l,i)=>texto(cx,cy-h/2+4+tam/2+i*(tam+2),l,o.cor||'#2a0a10',tam));
-  pt(cx-1,cy-h/2+1,'#c42a26',3,3);}
+  pt(cx-1,cy-h/2-1.5,'#c42a26',3,3);}
 // ---- cenarios detalhados ----
 const mix=(a,b,u)=>a.map((v,i)=>Math.max(0,Math.min(255,Math.round(v+(b[i]-v)*u))));
 // pinta pixel a pixel em resolucao cheia: f(x,y) em coordenadas logicas devolve [cor] ou null
@@ -48,9 +48,11 @@ function ceuNoite(t){const c2=['#05030f','#0a0720','#120c30','#1c1042','#2a1452'
 // detalhes de roupa do Alcides por cima do desenho aprovado
 const _alc=alcides;
 alcides=function(t,k,x,y,s,o){sombra(x,y+212*s,60*s,11*s);_alc(t,k,x,y,s,o);const Q=v=>v*s,claro=rgb(P.mostarda[4]),escuro=rgb(P.mostarda[1]);
-  sobr(x-Q(25),y+Q(116),x,y+Q(110),x+Q(25),y+Q(116),.35,.35,escuro);for(const d of [-1,1]){sobr(x+d*Q(36),y+Q(84),x+d*Q(30),y+Q(104),x+d*Q(36),y+Q(124),.4,.2,escuro);
-    sobr(x+d*Q(47),y+Q(96),x+d*Q(52),y+Q(108),x+d*Q(46),y+Q(118),.5,.3,escuro);sobr(x+d*Q(40),y+Q(60),x+d*Q(49),y+Q(78),x+d*Q(52),y+Q(96),.3,.3,claro);
-    pt(x+d*Q(13)-1,y+Q(95),'#f2c230',2,4);const sx=x+d*Q(25),sy=y+Q(204);for(let i=0;i<3;i++)sobr(sx-Q(6),sy-Q(6-i*3),sx,sy-Q(4-i*3),sx+Q(6),sy-Q(6-i*3),.35,.35,'#6c6a8c');pt(sx-Q(13),sy+Q(4),'#c42a26',Q(26),Math.max(.5,Q(1.6)));
+  sobr(x-Q(25),y+Q(116),x,y+Q(110),x+Q(25),y+Q(116),.35,.35,escuro);// costuras da manga so com o braco parado; com a mao em outro lugar elas ficavam soltas no ar
+  const cord=d=>{const i=(Math.round((y+Q(93))*S)*W+Math.round((x+d*Q(13))*S))*4;return buf[i]===undefined||buf[i+2]>130;};
+  for(const d of [-1,1]){if(!o.maos){sobr(x+d*Q(36),y+Q(84),x+d*Q(30),y+Q(104),x+d*Q(36),y+Q(124),.4,.2,escuro);
+    sobr(x+d*Q(47),y+Q(96),x+d*Q(52),y+Q(108),x+d*Q(46),y+Q(118),.5,.3,escuro);sobr(x+d*Q(40),y+Q(60),x+d*Q(49),y+Q(78),x+d*Q(52),y+Q(96),.3,.3,claro);}
+    if(!o.maos||cord(d))pt(x+d*Q(13)-1,y+Q(95),'#f2c230',2,4);const sx=x+d*Q(25),sy=y+Q(204);for(let i=0;i<3;i++)sobr(sx-Q(6),sy-Q(6-i*3),sx,sy-Q(4-i*3),sx+Q(6),sy-Q(6-i*3),.35,.35,'#6c6a8c');pt(sx-Q(13),sy+Q(4),'#c42a26',Q(26),Math.max(.5,Q(1.6)));
     sobr(x+d*Q(20),y+Q(166),x+d*Q(17),y+Q(180),x+d*Q(21),y+Q(194),.4,.3,rgb(P.jeans[4]));}};
 const _fig=figurante;
 figurante=function(x,y,nome,o={}){const s=o.s??1;const f=window.FALA;if(f&&f.quem===nome){o=Object.assign({},o,{fala:f.v});y-=Math.round(f.v*3);}if(!o.semSombra)sombra(x,y+130*s,34*s,8*s);_fig(x,y,nome,o);const c=ELENCO[nome],w=c.corpo*s,oy=y+((c.baixo||0)-(c.alto||0)+c.ry*.98)*s,r=P[c.roupa];

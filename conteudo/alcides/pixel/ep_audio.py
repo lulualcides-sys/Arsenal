@@ -102,7 +102,7 @@ for i,txt in enumerate(falas):
         g=[orig[k]]
         while len(g)<3 and k+len(g)<len(orig) and not re.search(r'[.!?:,]$',g[-1]) and len(' '.join(g+[orig[k+len(g)]]))<=18: g.append(orig[k+len(g)])
         a0=t+tempos[k]; k+=len(g); a1=t+(tempos[k] if k<len(orig) else len(a)/SR)
-        c_={'ladrao':'{\\c&H00FFC070&}','geladeira':'{\\c&H00FFE8A0&}','cachorro':'{\\c&H0060B0FF&}','jessica':'{\\c&H00FFA0E0&}','suspeito':'{\\c&H0040D0FF&}','alcides':'{\\c&H0040D0FF&}','capivara':'{\\c&H0080B0FF&}','jefferson':'{\\c&H0070E080&}','seguranca':'{\\c&H0070E080&}','mae':'{\\c&H00C090FF&}'}.get(quem_[i],'') if elenco else ''
+        c_={'aluno':'{\\c&H00FFD060&}','ladrao':'{\\c&H00FFC070&}','geladeira':'{\\c&H00FFE8A0&}','cachorro':'{\\c&H0060B0FF&}','jessica':'{\\c&H00FFA0E0&}','suspeito':'{\\c&H0040D0FF&}','alcides':'{\\c&H0040D0FF&}','capivara':'{\\c&H0080B0FF&}','jefferson':'{\\c&H0070E080&}','seguranca':'{\\c&H0070E080&}','mae':'{\\c&H00C090FF&}'}.get(quem_[i],'') if elenco else ''
         legendas.append((a0,a1,c_+' '.join(g).upper()))
     extra=3.0 if 'batidas' in marcas.split(';')[i] else 0
     if os.environ.get('PAUSAS'): extra=float(os.environ['PAUSAS'].split(',')[i])
